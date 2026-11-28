@@ -31,13 +31,13 @@
   }
 
   function dongLech(m, d) {
-    return h("tr", {}, h("td", {}, m.item_code), h("td", {}, SM.noiDungMuc(m.game, m.noi_dung)), h("td", {}, SM.diemChu(m.diem_a)), h("td", {}, SM.diemChu(m.diem_b)));
+    return h("tr", {}, h("td", {}, m.bai_ma || "—"), h("td", {}, m.item_code), h("td", {}, SM.noiDungMuc(m.game, m.noi_dung)), h("td", {}, SM.diemChu(m.diem_a)), h("td", {}, SM.diemChu(m.diem_b)));
   }
 
   function bangLech(d, t) {
     if (!d.muc_lech.length) return h("p", {class: "mo-ta"}, t.khong_lech);
     return h("div", {}, h("p", {class: "mo-ta"}, t.lech_g1 + " " + SM.thayThe(t.lech_g3, {n: d.nguong_lech_game3})),
-      h("div", {class: "cuon-ngang"}, h("table", {class: "bang"}, h("thead", {}, h("tr", {}, [t.cot_ma, t.cot_noi_dung, d.raters[0], d.raters[1]].map(function (x) { return h("th", {}, x); }))),
+      h("div", {class: "cuon-ngang"}, h("table", {class: "bang"}, h("thead", {}, h("tr", {}, [t.cot_bai, t.cot_ma, t.cot_noi_dung, d.raters[0], d.raters[1]].map(function (x) { return h("th", {}, x); }))),
         h("tbody", {}, d.muc_lech.map(function (m) { return dongLech(m, d); })))));
   }
 

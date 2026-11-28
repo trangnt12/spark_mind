@@ -41,7 +41,7 @@ def tao_dot(db, ten, nhan, **them):
 def dot_co_diem(he, ten, nhan, nguoi="r1"):
     """Rút một đợt nhãn nhan (cần người chơi cùng nhãn) rồi cho một người chấm hết."""
     nguoi_choi(he["db"], nhan)
-    rut(he["db"], nhan=nhan, ten_dot=ten, n_game1=2, n_game3=2)
+    rut(he["db"], nhan=nhan, ten_dot=ten, n_nguoi=1, toi_da_y1=2)
     for m in muc_cua(he["db"], ten):
         diem = {"nhom": "A"} if m["game"] == 1 else {"them_y_moi": 3, "khac_goc": 3, "kha_thi": 3}
         assert he[nguoi].put(f"/api/rate/items/{m['item_code']}/rating", json={"diem": diem}, headers=GOC).status_code == 200
@@ -86,8 +86,8 @@ def test_bo_nguoi_da_cham_phai_xac_nhan_va_diem_van_con(he):
     assert db["rating_batches"].find_one({"name": "dot1"})["raters"] == ["cham1", "cham2"]
     assert sua(he["admin"], "dot1", ["cham1"], chac=True).status_code == 200
     assert db["ratings"].count_documents({"rater": "cham2"}) == so_diem          # điểm KHÔNG bị xóa
-    assert he["r2"].get("/api/rate/items").json()["tong"] == 0                   # nhưng người đó không còn thấy đợt
-    assert he["r1"].get("/api/rate/items").json()["tong"] == 10
+    assert he["r2"].get("/api/rate/bai").json()["tong"] == 0                   # nhưng người đó không còn thấy đợt
+    assert he["r1"].get("/api/rate/bai").json()["tong"] == 2
     assert list(db["audit_log"].find({"action": "rating_raters_edit"}))[-1]["detail"]["bo_da_cham"] == {"cham2": 10}   # dòng nhật ký mới nhất
 
 
@@ -149,7 +149,7 @@ def test_that_diem_lot_vao_luc_xoa_thi_dung_lai_dot(he, monkeypatch):
     """Điểm lọt vào giữa lúc kiểm tra và lúc xóa: đợt that được dựng lại, không mất điểm nào."""
     db = he["db"]
     nguoi_choi(db, "that")
-    rut(db, nhan="that", ten_dot="dot_that", n_game1=2, n_game3=0)
+    rut(db, nhan="that", ten_dot="dot_that", n_nguoi=1, toi_da_y1=2)
     ma = muc_cua(db, "dot_that")[0]["item_code"]
     goc, lan = rating_batch_admin.dem_noi_dung_dot, []
 
@@ -163,7 +163,7 @@ def test_that_diem_lot_vao_luc_xoa_thi_dung_lai_dot(he, monkeypatch):
         rating_batch_admin.xoa_dot(db, "dot_that", "dot_that")
     assert e.value.noi_dung == "dot_that_co_diem"
     assert db["rating_batches"].count_documents({"name": "dot_that"}) == 1 and db["ratings"].count_documents({"rating_batch": "dot_that"}) == 1
-    assert db["rating_items"].count_documents({"rating_batch": "dot_that"}) == 2
+    assert db["rating_items"].count_documents({"rating_batch": "dot_that"}) == 4
 
 
 def test_khong_xoa_duoc_dot_khoa(he):
@@ -225,7 +225,7 @@ MAU = "/api/admin/rating/sample"
 
 
 def rut_web(c, dot, raters, thu=False, nhan="thu"):
-    return c.post(MAU, json={"data_label": nhan, "rating_batch": dot, "n_game1": 4, "n_game3": 4, "seed": 3, "dry_run": thu, "raters": raters}, headers=GOC)
+    return c.post(MAU, json={"data_label": nhan, "rating_batch": dot, "n_nguoi": 2, "toi_da_y1": 1, "seed": 3, "dry_run": thu, "raters": raters}, headers=GOC)
 
 
 def test_danh_sach_rater_chi_co_rater_dang_hoat_dong_va_chi_username(he):
@@ -255,24 +255,28 @@ def test_rut_mau_chon_nhieu_ten_va_de_trong_la_moi_nguoi(he):
     assert db["rating_batches"].find_one({"name": "dot_hai"})["raters"] == ["cham1", "cham2"]
     assert rut_web(he["admin"], "dot_moi_nguoi", []).status_code == 200
     assert db["rating_batches"].find_one({"name": "dot_moi_nguoi"})["raters"] == []
-    assert he["r1"].get("/api/rate/items").json()["tong"] == 10 + 8 + 8              # dot1 (mọi người) + hai đợt mới, mỗi đợt 8 mục
+    assert he["r1"].get("/api/rate/bai").json()["tong"] == 2 + 2 + 2                # dot1 (mọi người) + hai đợt mới, mỗi đợt 2 bài
     assert db["audit_log"].find_one({"action": "rating_sample", "doc_id": "dot_hai"})["detail"]["raters"] == ["cham1", "cham2"]
 
 
-def test_xem_truoc_khong_ghi_gi_va_co_so_lieu_tung_tinh_huong(he):
+def test_xem_truoc_khong_ghi_gi_va_co_so_lieu_theo_nguoi(he):
     db = he["db"]
     truoc = {b: db[b].count_documents({}) for b in ("rating_batches", "rating_items", "ratings", "audit_log")}
     r = rut_web(he["admin"], "dot_xem", ["cham1"], thu=True)
     d = r.json()
-    assert r.status_code == 200 and d["dry_run"] is True and d["da_rut"] == {"1": 4, "3": 4} and d["thieu"] == {"1": 0, "3": 0}
-    assert len(d["tinh_huong"]) == 2 and sum(x["da_rut"] for x in d["tinh_huong"]) == 4 and all(x["tieu_de"] for x in d["tinh_huong"])
+    assert r.status_code == 200 and d["dry_run"] is True and (d["so_nguoi"], d["thieu"], d["tong_y1"], d["tong_bai2"], d["tb_y1"]) == (2, 0, 2, 4, 1)
     assert {b: db[b].count_documents({}) for b in truoc} == truoc
 
 
 def test_giao_dien_co_o_chon_nguoi_cham_va_chu_moi(he):
     ui = he["admin"].get("/api/auth/ui").json()["mau_cham"]
-    for khoa in ("chon_tat_ca", "bo_chon", "chon_de_trong", "canh_bao_de_trong_that", "xac_nhan_rut", "chon_khong_ton_tai", "ket_qua_tinh_huong"):
+    for khoa in ("chon_tat_ca", "bo_chon", "chon_de_trong", "canh_bao_de_trong_that", "xac_nhan_rut", "chon_khong_ton_tai", "ket_qua_xem_truoc", "ket_qua_that", "canh_bao_thieu"):
         assert ui[khoa]
+    ui_chung = he["admin"].get("/api/auth/ui").json()
+    for khoa in ("mau_cham", "xem_tra_loi", "tien_do_cham"):
+        assert ui_chung[khoa]["kieu_cu"] == "Đợt này rút theo kiểu cũ, hãy xóa và rút lại."          # cảnh báo đợt rút theo mục
+    assert ui["n_nguoi"] == "Số người (bài)" and ui["toi_da_y1"] == "Tối đa số ý game 1 mỗi người (để trống = lấy hết)"
+    assert ui_chung["xem_tra_loi"]["cot_bai"] == "Bài" and ui_chung["xem_tra_loi"]["loc_bai"]
     assert ui["chon_tat_ca"] == "Chọn tất cả" and ui["bo_chon"] == "Bỏ chọn tất cả" and "mọi người chấm" in ui["chon_de_trong"]
     assert "rating-nguoi-cham.js" in he["admin"].get("/admin/").text
     mau = (Path(__file__).resolve().parents[1] / "web/admin/js/page-rating-samples.js").read_text(encoding="utf-8")

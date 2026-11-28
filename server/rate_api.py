@@ -1,4 +1,4 @@
-"""Route của người chấm (/api/rate/*): chỉ vai trò rater, chỉ thấy mục trong đợt được giao và điểm của chính mình.
+"""Route của người chấm (/api/rate/*): chỉ thấy BÀI trong đợt được giao và điểm của chính mình. Rater chấm được; admin xem thử trang chủ, hướng dẫn, danh sách bài (rỗng); viewer thì không.
 
 Mọi trường trả ra qua danh sách trắng (rating_store.muc_cho_nguoi_cham): không participant_id, email, IP, cờ, nhãn dữ liệu, điểm người kia, điểm AI.
 Có giới hạn tốc độ theo tài khoản (trong bộ nhớ server).
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from server.auth import chay_ma, loi, require_role
 from server.content_api import bo_ghi_chu
-from sparkmind import rater_home, rating_content, rating_store
+from sparkmind import rater_home, rating_bai, rating_content, rating_store
 from sparkmind.security import GioiHanTocDo
 
 router = APIRouter(prefix="/api/rate")
@@ -31,6 +31,17 @@ def _gioi_han(bo_dem: GioiHanTocDo, quyen=chi_nguoi_cham):
 
 doc, ghi = _gioi_han(gioi_han_doc), _gioi_han(gioi_han_ghi)
 doc_chung, ghi_chung = _gioi_han(gioi_han_doc, nguoi_cham_hoac_admin), _gioi_han(gioi_han_ghi, nguoi_cham_hoac_admin)
+
+
+class MucBody(BaseModel):
+    item_code: str = Field(max_length=20)
+    diem: dict = Field(max_length=10)
+    ghi_chu: str = Field(default="", max_length=1000)
+    thoi_gian_cham_giay: int = Field(default=0, ge=0, le=86400)
+
+
+class BaiBody(BaseModel):
+    muc: list[MucBody] = Field(max_length=60)
 
 
 class DiemBody(BaseModel):
@@ -63,14 +74,26 @@ def da_xem_huong_dan(ctx=Depends(ghi_chung)):
     return rater_home.danh_dau_da_xem(ctx["db"], ctx["user"])
 
 
-@router.get("/items")
-def danh_sach(ctx=Depends(doc)):
-    return rating_store.danh_sach_muc(ctx["db"], ctx["user"]["username"])
+@router.get("/bai")
+def danh_sach_bai(ctx=Depends(doc_chung)):
+    """Danh sách bài của người gọi (không có nội dung) kèm tiến độ. Admin xem thử thì danh sách rỗng."""
+    if ctx["user"]["role"] != "rater":
+        return rating_bai.RONG
+    return rating_bai.danh_sach_bai(ctx["db"], ctx["user"]["username"])
 
 
-@router.get("/items/{item_code}")
-def mot_muc(item_code: str, ctx=Depends(doc)):
-    return chay_ma(rating_store.lay_muc_de_cham, ctx["db"], ctx["user"]["username"], item_code[:20])
+@router.get("/bai/{bai_ma}")
+def mot_bai(bai_ma: str, ctx=Depends(doc_chung)):
+    """Nội dung một bài (các mục Phần 1 rồi Phần 2) và điểm của CHÍNH người gọi."""
+    if ctx["user"]["role"] != "rater":
+        raise loi(404, "bai_khong_co")   # admin không được giao bài nên không có gì để xem
+    return chay_ma(rating_bai.lay_bai, ctx["db"], ctx["user"]["username"], bai_ma[:20])
+
+
+@router.put("/bai/{bai_ma}")
+def luu_bai(bai_ma: str, body: BaiBody, ctx=Depends(ghi)):
+    """Lưu điểm các mục đã đổi của một bài (hoặc ghi hết, hoặc không ghi gì). Trả trạng thái bài và bài chưa xong kế tiếp."""
+    return chay_ma(rating_bai.luu_bai, ctx["db"], ctx["user"]["username"], bai_ma[:20], [m.model_dump() for m in body.muc])
 
 
 @router.put("/items/{item_code}/rating")

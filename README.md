@@ -24,8 +24,8 @@ Dự đoán năng lực tư duy sáng tạo (tự nhận thức) của học sin
 Tạo tài khoản người chấm (admin: trang Người dùng, vai trò `rater`). Rút mẫu bằng nút ở trang "Mẫu chấm" hoặc bằng script (mặc định chỉ xem, thêm `--apply` để ghi):
 
 ```bash
-python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-game1 30 --n-game3 20 --seed 1
-python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-game1 30 --n-game3 20 --seed 1 --apply
+python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-people 30 --seed 1
+python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-people 30 --max-ideas 8 --seed 1 --apply
 ```
 
 Người chấm vào `/admin/#/rate`. Admin xem "Tiến độ chấm", "Độ đồng thuận" (kappa), "Xem câu trả lời" và tải CSV (chỉ admin). Hướng dẫn chấm nằm ở `content/rating_guide.json`. Chi tiết: `docs/decisions.md` mục "Chấm điểm trên web".

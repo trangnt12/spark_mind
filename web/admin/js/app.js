@@ -10,7 +10,8 @@
   var TRANG = [
     {duong: "/", vaiTro: ["admin", "viewer"], icon: "home", ten: function (u) { return u.dieu_huong.trang_chu; }, nhom: "tong_quan", ve: function (g) { SM.trang.tongQuan(g); }},
     {duong: "/rate-home", vaiTro: ["rater", "admin"], menuVaiTro: ["rater"], icon: "home", ten: function (u) { return u.dieu_huong.trang_chu; }, nhom: "rater", ve: function (g) { SM.trang.rateHome(g); }},
-    {duong: "/rate", vaiTro: ["rater"], icon: "rate", ten: function (u) { return u.dieu_huong.cham_bai; }, nhom: "rater", ve: function (g) { SM.trang.chamBai(g); }},
+    {duong: "/rate", vaiTro: ["rater"], icon: "rate", ten: function (u) { return u.dieu_huong.cham_bai; }, nhom: "rater", ve: function (g) { SM.trang.danhSachBai(g); }},
+    {duong: "/rate/bai", vaiTro: ["rater"], an: true, ve: function (g) { SM.trang.chamBai(g); }},
     {duong: "/rate-guide", vaiTro: ["rater", "admin"], menuVaiTro: ["rater"], icon: "book", ten: function (u) { return u.dieu_huong.huong_dan; }, nhom: "rater", ve: function (g) { SM.trang.huongDan(g, "slide"); }},
     {duong: "/rate-guide/all", vaiTro: ["rater", "admin"], an: true, ve: function (g) { SM.trang.huongDan(g, "doc"); }},
     {duong: "/rating/samples", vaiTro: ["admin", "viewer"], icon: "rate", ten: function (u) { return u.dieu_huong.mau_cham; }, nhom: "cham_diem", ve: function (g) { SM.trang.mauCham(g); }},
@@ -106,9 +107,9 @@
     var duong = duongHienTai(), noiDung = document.getElementById("noi-dung");
     if (!noiDung) return;
     document.body.classList.remove("mo-ngan-keo");
-    if (!/^\/rate(\/|$)/.test(duong) && SM.trang.roiChamBai) SM.trang.roiChamBai();   // rời trang chấm: lưu điểm đang dở
+    if (SM.trang.roiChamBai) SM.trang.roiChamBai();   // mỗi lần đổi trang: lưu nháp bài đang chấm dở (nếu có)
     danhDauMenu(duong);
-    var trang = TRANG.filter(function (t) { return t.duong === duong.replace(/^\/rate\/[A-Za-z0-9-]+$/, "/rate"); })[0];   // /rate/<mã mục> dùng chung trang chấm (F5 vẫn đúng mục)
+    var trang = TRANG.filter(function (t) { return t.duong === duong.replace(/^\/rate\/[A-Za-z0-9-]+$/, "/rate/bai"); })[0];   // /rate/<mã bài> dùng trang chấm một bài (F5 vẫn đúng bài)
     if (!trang && /^\/data\//.test(duong)) { veTrangBang(noiDung, duong); noiDung.focus(); return; }
     if (!trang) { SM.trang.khongTim(noiDung); return; }
     if (trang.vaiTro.indexOf(SM.me.role) < 0) { SM.trang.cam(noiDung, vaoTrangChu); return; }

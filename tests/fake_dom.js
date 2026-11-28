@@ -29,7 +29,8 @@ class Nut extends Goc {
   get disabled() { return "disabled" in this.attrs; }
   set textContent(v) { this._text = v; this.kids = []; }
   get textContent() { return this._text + this.kids.map((k) => k.textContent).join(""); }
-  get hidden() { return /(^| )an( |$)/.test(this.attrs.class || ""); }
+  get hidden() { return /(^| )an( |$)/.test(this.attrs.class || "") || "hidden" in this.attrs; }
+  set hidden(v) { delete this.attrs.hidden; this.classList.toggle("an", !!v); }   // như trình duyệt: gán true thì ẩn, false thì hiện
   find(f, kq = []) { if (f(this)) kq.push(this); this.kids.forEach((k) => k.find && k.find(f, kq)); return kq; }
   /** Chỉ hiểu các bộ chọn đơn giản mã trang dùng: "button:not([disabled]), a[href]". */
   querySelectorAll(sel) {
@@ -56,7 +57,8 @@ function taoMoiTruong({ ids, api }) {
   Object.assign(global, {
     Node: Goc, document: mt.document, location: { hash: "", href: "" },
     localStorage: kho(() => mt.luuLocal), sessionStorage: kho(() => mt.luuSession),
-    window: { scrollTo() {}, addEventListener: (e, f) => { mt.ham[e] = f; } },
+    window: { scrollTo() {}, addEventListener: (e, f) => { mt.ham[e] = f; }, removeEventListener: (e, f) => { if (mt.ham[e] === f) delete mt.ham[e]; } },
+    alert: (m) => { (mt.canhBao = mt.canhBao || []).push(m); },
     fetch: async (url) => { const r = mt.api[url]; if (!r) throw new Error("không có " + url); return { status: r.status, json: async () => r.body }; },
   });
   mt.nho = () => new Promise((r) => setTimeout(r, 20));

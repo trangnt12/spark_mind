@@ -260,10 +260,12 @@ Table rating_items {
   noi_dung json [not null, note: 'chép từ game_responses. Game 1: {do_vat, cong_dung}; game 3: {tinh_huong, ai_goc, y_tuong}']
   participant_id objectid [note: 'CHỈ quản trị: để đối chiếu. Không bao giờ trả cho người chấm']
   nguon_khoa varchar [note: 'game 1: y<số thứ tự ý trong bài>; game 3: tinh_huong_id. Cùng participant_id tạo khóa chống rút lại']
+  bai_ma varchar [note: 'B-0001... mã BÀI ẩn danh (một bài = toàn bộ phần của một người chơi: các ý game 1 rồi hai ô game 3); cấp sau khi trộn. Người chấm thấy mã này. Đợt cũ (rút theo mục) không có trường này nên người chấm không thấy']
+  thu_tu_bai int [note: 'thứ tự bài đã trộn trong đợt (1, 2, ...); rút bổ sung nối thêm ở cuối']
   prompt_id varchar [note: 'CHỈ quản trị: id đồ vật (game 1) hoặc tinh_huong_id (game 3)']
   data_label varchar
   rating_batch varchar [not null]
-  thu_tu int [note: 'thứ tự đã trộn trong đợt; mọi người chấm thấy cùng thứ tự']
+  thu_tu int [note: 'thứ tự mục trong đợt, liên tục theo bài đã trộn (Phần 1 rồi Phần 2 trong mỗi bài); mọi người chấm thấy cùng thứ tự']
   rut_luc datetime
   seed int
   indexes { item_code [unique] (rating_batch, participant_id, game, nguon_khoa) [unique] }

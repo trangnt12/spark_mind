@@ -1,6 +1,7 @@
 """Chấm điểm trên web: đợt chấm (rating_batches), mục cần chấm (rating_items), điểm (ratings). Cấu trúc theo docs/erd.dbml.
 
 Người chấm CHỈ nhận dữ liệu qua `muc_cho_nguoi_cham` (danh sách trắng): không có participant_id, nhãn dữ liệu, cờ hay điểm người kia.
+Danh sách và nội dung theo BÀI (mỗi bài = phần làm của một người chơi) nằm ở rating_bai.py; điểm vẫn lưu theo từng mục ở đây.
 Điểm AI (ai_scores, khóa item_code) làm sau, chưa có code ở đây.
 """
 import re
@@ -22,6 +23,8 @@ def tao_chi_muc_cham(db) -> None:
     db[COL_DOT].create_index("name", unique=True)
     db[COL_MUC].create_index("item_code", unique=True)
     db[COL_MUC].create_index([("rating_batch", 1), ("participant_id", 1), ("game", 1), ("nguon_khoa", 1)], unique=True)
+    db[COL_MUC].create_index([("rating_batch", 1), ("thu_tu_bai", 1), ("thu_tu", 1)])
+    db[COL_MUC].create_index("bai_ma")
     db[COL_DIEM].create_index([("item_code", 1), ("rater", 1)], unique=True)
 
 
@@ -32,6 +35,11 @@ def lay_dot(db, ten: str) -> dict | None:
 def dot_cua_nguoi_cham(db, username: str) -> list:
     """Các đợt giao cho người chấm này: đợt có danh sách raters rỗng (giao cho mọi người chấm) hoặc có tên người này."""
     return list(db[COL_DOT].find({"$or": [{"raters": []}, {"raters": username}]}).sort("name", 1))
+
+
+def dot_kieu_cu(db, ten: str) -> bool:
+    """Đợt rút theo kiểu cũ (theo mục, chưa có mã bài): người chấm không thấy; admin phải xóa và rút lại."""
+    return db[COL_MUC].count_documents({"rating_batch": ten, "bai_ma": {"$exists": False}}) > 0
 
 
 def dat_khoa_dot(db, ten: str, khoa: bool) -> dict:
@@ -49,31 +57,11 @@ def muc_cho_nguoi_cham(muc: dict) -> dict:
 
 def _muc_cua_nguoi_cham(db, username: str, item_code: str) -> tuple:
     """Trả (mục, đợt). Mục không tồn tại hoặc thuộc đợt không giao cho người này: cùng một lỗi 404 (không đoán được qua mã)."""
-    muc = db[COL_MUC].find_one({"item_code": item_code})
+    muc = db[COL_MUC].find_one({"item_code": item_code, "bai_ma": {"$exists": True}})   # mục của đợt kiểu cũ (chưa có bai_ma) người chấm không thấy
     dot = next((d for d in dot_cua_nguoi_cham(db, username) if muc and d["name"] == muc["rating_batch"]), None)
     if not muc or not dot:
         raise LoiNghiepVu(404, "muc_khong_co")
     return muc, dot
-
-
-def danh_sach_muc(db, username: str) -> dict:
-    """Danh sách mục theo thứ tự cố định (đợt, rồi thu_tu), kèm trạng thái của CHÍNH người này: xong / nhap / chua. Không có nội dung."""
-    dot = dot_cua_nguoi_cham(db, username)
-    ten_dot = [d["name"] for d in dot]
-    muc = list(db[COL_MUC].find({"rating_batch": {"$in": ten_dot}}, {"item_code": 1, "game": 1, "rating_batch": 1}).sort([("rating_batch", 1), ("thu_tu", 1)]))
-    hoan_tat = {r["item_code"]: bool(r.get("hoan_tat")) for r in db[COL_DIEM].find({"rater": username}, {"item_code": 1, "hoan_tat": 1})}
-    ds = [{"item_code": m["item_code"], "game": m["game"], "dot": m["rating_batch"], "da_cham": hoan_tat.get(m["item_code"], False),
-           "trang_thai": "xong" if hoan_tat.get(m["item_code"]) else ("nhap" if m["item_code"] in hoan_tat else "chua")} for m in muc]
-    return {"muc": ds, "tong": len(ds), "da_cham": sum(1 for m in ds if m["da_cham"]),
-            "dot": [{"name": d["name"], "locked": bool(d.get("locked"))} for d in dot]}
-
-
-def lay_muc_de_cham(db, username: str, item_code: str) -> dict:
-    """Nội dung một mục (danh sách trắng) và điểm của CHÍNH người này (nếu có)."""
-    muc, dot = _muc_cua_nguoi_cham(db, username, item_code)
-    r = db[COL_DIEM].find_one({"item_code": item_code, "rater": username})
-    cua_toi = {"diem": r["diem"], "ghi_chu": r.get("ghi_chu", ""), "hoan_tat": r["hoan_tat"]} if r else None
-    return {**muc_cho_nguoi_cham(muc), "locked": bool(dot.get("locked")), "rating": cua_toi}
 
 
 def _giay(v) -> int:

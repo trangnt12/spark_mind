@@ -1,238 +1,174 @@
-/* Trang chấm bài (#/rate/<mã mục>). Chấm theo HAI PHẦN riêng: Phần 1 (game 1) và Phần 2 (game 3); một phần = các mục cùng đợt, cùng game, theo thứ tự đã trộn.
-   Bố cục rộng: trái là nội dung cần đọc, phải là khung chấm điểm cố định khi cuộn (màn hẹp thì xếp dọc).
-   Người chấm chỉ thấy mục được giao và điểm của chính mình. Điểm được lưu khi bấm "Lưu và tiếp theo", khi chuyển mục, hoặc khi rời trang.
-   Thời gian chấm đo ở trình duyệt (trừ lúc ẩn tab). Cách lưu điểm, thang điểm, mã nhóm không đổi: chỉ đổi cách hiển thị. */
+/* Trang chấm chi tiết MỘT BÀI (#/rate/<mã bài>): toàn bộ phần làm của một người chơi (ẩn danh), cuộn một trang.
+   Phần 1: các ý game 1, mỗi ý chọn một nhóm. Phần 2: hai tình huống game 3, mỗi tình huống ba ô điểm. Thanh dưới cố định: Bài trước, Lưu, Lưu và bài tiếp theo.
+   Điểm vẫn lưu theo TỪNG MỤC (server nhận một lần cả bài, chỉ các mục đã đổi). Thời gian chấm ghi cho từng mục (trừ lúc ẩn tab).
+   Người chấm chỉ thấy bài được giao và điểm của chính mình. Bảng nhóm và bảng mốc lấy từ rating_guide.json qua /api/rate/guide. */
 (function () {
   "use strict";
   var SM = (window.SM = window.SM || {});
   var h = SM.h;
-  var huongDan = null;     // hướng dẫn chấm (content/rating_guide.json), tải một lần
-  var dangMo = null;       // mục đang mở: {code, lay(): thân yêu cầu lưu, ban: có thay đổi chưa lưu, tg: bộ đo giờ}
+  var huongDan = null;     // rating_guide.json, tải một lần
+  var dangMo = null;       // bài đang mở: {ban(): còn điểm chưa lưu, luu(): lưu nháp, thoat(): gỡ bộ đo giờ và cảnh báo rời trang}
   SM.trang = SM.trang || {};
 
-  function P() { return SM.ratePhan; }
+  function maBai(duong) { var m = /^\/rate\/([A-Za-z0-9-]+)$/.exec(duong); return m ? m[1] : null; }
 
-  /* Bộ đo thời gian: cộng dồn giây khi tab đang hiện. */
-  function boDoGio() {
-    var tong = 0, bat = document.hidden ? null : Date.now();
-    function dung() { if (bat !== null) { tong += Date.now() - bat; bat = null; } }
-    function chay() { if (bat === null && !document.hidden) bat = Date.now(); }
-    function ghi() { if (document.hidden) dung(); else chay(); }
-    document.addEventListener("visibilitychange", ghi);
-    return {giay: function () { dung(); chay(); return Math.round(tong / 1000); },
-      xong: function () { document.removeEventListener("visibilitychange", ghi); }};
+  function soBan(nc) { return Object.keys(nc.ban).length; }
+
+  /* Gửi các mục đã đổi lên server (một lần cho cả bài). Thành công thì bỏ cờ "đã đổi" của đúng những mục vừa gửi và trừ giờ đã gửi. */
+  function luuDoi(nc) {
+    var chup = Object.assign({}, nc.ban);
+    var gui = nc.cac.filter(function (c) { return chup[c.ma]; }).map(function (c) { return Object.assign(c.lay(), {thoi_gian_cham_giay: nc.tg.giay(c.ma)}); });
+    return SM.api("PUT", "/api/rate/bai/" + encodeURIComponent(nc.d.bai_ma), {muc: gui}).then(function (kq) {
+      if (kq.ok) gui.forEach(function (g) { if (nc.ban[g.item_code] === chup[g.item_code]) delete nc.ban[g.item_code]; nc.tg.tru(g.item_code, g.thoi_gian_cham_giay); });
+      return kq;
+    });
   }
 
-  function luu(m, khiXong) {
-    var t = m.tg.giay();
-    return SM.api("PUT", "/api/rate/items/" + encodeURIComponent(m.code) + "/rating", {diem: m.lay().diem, ghi_chu: m.lay().ghi_chu, thoi_gian_cham_giay: m.daGui ? 0 : t})
-      .then(function (kq) { if (kq.ok) { m.daGui = true; m.ban = false; } if (khiXong) khiXong(kq); return kq; });
-  }
-
-  /* Lưu mục trước đó nếu còn thay đổi (khi người dùng bấm Back, đổi menu...). */
+  /* Rời bài (lưu nháp nếu còn thay đổi). Gọi khi người chấm sang trang khác; lưu hỏng thì báo bằng hộp thoại vì trang cũ đã đóng. */
   function luuNeuBan() {
     var m = dangMo;
     if (!m) return Promise.resolve();
     dangMo = null;
-    m.tg.xong();
-    return m.ban && !m.khoa ? luu(m) : Promise.resolve();
+    var xong = m.ban() ? m.luu() : Promise.resolve({ok: true});
+    return xong.then(function (kq) { m.thoat(); if (!kq.ok) alert(SM.ui.cham_bai.loi_luu_roi); });
   }
-  SM.trang.roiChamBai = luuNeuBan;   // app.js gọi khi người chấm sang trang khác
+  SM.trang.roiChamBai = luuNeuBan;   // app.js gọi mỗi lần đổi trang
 
-  function chonMa(duong) { var m = /^\/rate\/([A-Za-z0-9-]+)$/.exec(duong); return m ? m[1] : null; }
+  function baoLoi(nc, kq) { nc.loi.textContent = nc.t.loi_luu + " " + SM.chuLoi(kq.ma); nc.tinNhan.textContent = ""; }
 
-  function chon(id, giaTri, lua, khoa, t) {
-    var s = h("select", {id: id, disabled: khoa}, h("option", {value: ""}, t.chua_chon), lua.map(function (o) { return h("option", {value: String(o.v)}, o.t); }));
-    s.value = giaTri === undefined || giaTri === null ? "" : String(giaTri);
-    return s;
-  }
-
-  function nhan(chu, o, phu) {
-    return h("label", {class: "truong-nhap", for: o.id}, h("span", {}, chu), phu ? h("span", {class: "mo-ta"}, phu) : null, o);
+  function danhDauChuaDu(nc) {
+    var thieu = nc.cac.filter(function (c) { return !c.du(); });
+    nc.cac.forEach(function (c) { c.danhDau(!c.du()); });
+    if (thieu.length && thieu[0].el.scrollIntoView) thieu[0].el.scrollIntoView({block: "center", behavior: "smooth"});
+    return thieu.length;
   }
 
-  function noiDungGame1(muc, t) {
-    var c = muc.noi_dung, g = t.g1;
-    return [h("p", {class: "o-nhan"}, g.do_vat), h("p", {class: "gt-muc gt-lon"}, c.do_vat),
-      h("p", {class: "o-nhan"}, g.cong_dung), h("p", {class: "gt-muc gt-lon"}, c.cong_dung)];
+  /* Cập nhật thanh tiến độ của bài theo các ô đang chọn (đã chấm đủ / tổng mục). */
+  function capNhatTienDo(nc) {
+    var n = SM.rateBai.soMucDu(nc.cac), chu = SM.thayThe(nc.t.tien_do_bai, {n: n, tong: nc.cac.length});
+    nc.tienDo.value = n;
+    nc.tienDo.setAttribute("aria-label", chu);
+    nc.tienChu.textContent = chu;
   }
 
-  function noiDungGame3(muc, t) {
-    var c = muc.noi_dung, g = t.g3;
-    return [h("p", {class: "o-nhan"}, g.tinh_huong), h("p", {class: "gt-muc gt-lon"}, c.tinh_huong),
-      h("p", {class: "o-nhan"}, g.ai_goc), h("blockquote", {class: "khung-ai-goc gt-lon"}, c.ai_goc),
-      h("p", {class: "o-nhan"}, g.y_tuong), h("p", {class: "gt-muc gt-lon y-nguoi-choi"}, c.y_tuong)];
+  function khiDoi(nc, c) {
+    nc.ban[c.ma] = (nc.ban[c.ma] || 0) + 1;
+    nc.daBao = false;
+    nc.loi.textContent = ""; nc.tinNhan.textContent = ""; nc.canhBao.hidden = true;
+    c.danhDau(false);
+    nc.tg.chon(c.ma);
+    capNhatTienDo(nc);
   }
 
-  /* Các ô chọn điểm của mục (cách chọn không đổi so với trước). */
-  function cacO(muc, cu, khoa, t) {
-    var o = {}, hang = [];
-    if (muc.game === 1) {
-      var lua = huongDan.game1.nhom.map(function (n) { return {v: n.ma, t: n.ma + " · " + n.ten}; }).concat([{v: "X", t: "X · " + huongDan.game1.khong_cham_duoc.ten}]);
-      o.nhom = chon("o-nhom", cu.nhom, lua, khoa, t);
-      hang.push(nhan(t.g1.nhom, o.nhom));
-    } else {
-      var thang = [1, 2, 3, 4, 5].map(function (d) { return {v: d, t: String(d)}; }).concat([{v: "X", t: "X"}]);
-      huongDan.game3.tieu_chi.forEach(function (c) { o[c.ma] = chon("o-" + c.ma, cu[c.ma], thang, khoa, t); hang.push(nhan(c.ten, o[c.ma], c.hoi)); });
-    }
-    return {o: o, hang: hang};
+  /* Chuyển trang sau khi đã lưu: dọn bộ đo giờ trước để việc đổi trang không lưu lần nữa. */
+  function chuyen(nc, ma, xongHet) {
+    dangMo = null;
+    nc.thoat();
+    if (xongHet) sessionStorage.setItem("sm_rate_xong_het", "1");
+    location.hash = ma ? "#/rate/" + ma : "#/rate";
   }
 
-  /* Khung chấm điểm; trả {phanTu, o, ghiChu, lay(), du(): đã chọn đủ các ô chưa}. */
-  function oChonDiem(muc, t) {
-    var cu = (muc.rating && muc.rating.diem) || {}, khoa = muc.locked, ghiChu = h("textarea", {id: "ghi-chu", rows: 2, maxlength: 1000, disabled: khoa});
-    ghiChu.value = (muc.rating && muc.rating.ghi_chu) || "";
-    var c = cacO(muc, cu, khoa, t), o = c.o;
-    return {phanTu: [h("div", {class: "luoi-chon"}, c.hang), nhan(t.ghi_chu, ghiChu)], o: o, ghiChu: ghiChu,
-      du: function () { return Object.keys(o).every(function (k) { return o[k].value !== ""; }); },
-      lay: function () {
-        var diem = {};
-        Object.keys(o).forEach(function (k) { if (o[k].value !== "") diem[k] = /^\d$/.test(o[k].value) ? Number(o[k].value) : o[k].value; });
-        return {diem: diem, ghi_chu: ghiChu.value};
-      }};
-  }
-
-  function chuyenToi(ds, i) { if (i >= 0 && i < ds.length) location.hash = "#/rate/" + ds[i].item_code; }
-
-  /* Hàng số mục có màu: đã chấm, nháp, chưa chấm, mục đang xem. Bấm số để nhảy tới mục đó. */
-  function hangSoMuc(ds, i, t, nhay) {
-    var ten = {xong: t.tt_xong, nhap: t.tt_nhap, chua: t.tt_chua};
-    var nut = ds.map(function (m, k) {
-      var dang = k === i;
-      return h("button", {type: "button", class: "so-muc so-" + m.trang_thai + (dang ? " so-dang" : ""), "aria-current": dang ? "true" : null,
-        "aria-label": SM.thayThe(t.muc_nhay, {i: k + 1, tt: dang ? t.tt_dang : ten[m.trang_thai]}), onclick: function () { nhay(k); }}, String(k + 1));
+  function luuNut(nc, khiXong) {
+    nc.tinNhan.textContent = nc.t.dang_luu; nc.loi.textContent = "";
+    luuDoi(nc).then(function (kq) {
+      if (!kq.ok) { baoLoi(nc, kq); return; }
+      nc.tinNhan.textContent = nc.t.da_luu;
+      khiXong(kq.data);
     });
-    var thich = ["xong", "nhap", "chua", "dang"].map(function (k) {
-      return h("span", {class: "chu-thich"}, h("i", {class: "so-mau so-" + (k === "dang" ? "chua so-dang" : k), "aria-hidden": "true"}), t["tt_" + k]);
+  }
+
+  /* "Lưu": lưu nháp; nếu còn mục chưa đủ thì đánh dấu rõ (vẫn đã lưu). */
+  function bamLuu(nc) {
+    luuNut(nc, function () {
+      var n = danhDauChuaDu(nc);
+      nc.canhBao.hidden = n === 0;
+      nc.canhBao.textContent = SM.thayThe(nc.t.chua_du, {n: n});
     });
-    return h("nav", {class: "the so-muc-khung", "aria-label": t.ds_muc}, h("div", {class: "luoi-so-muc"}, nut), h("p", {class: "mo-ta chu-thich-dong"}, thich));
   }
 
-  function thanhTienDoPhan(ds, game, t) {
-    var k = P().dem(ds), chu = SM.thayThe(SM.ui.rate_home.tien_do, {n: k.xong, tong: ds.length});
-    return h("div", {class: "tien-do-cham"}, h("p", {class: "mo-ta"}, P().tenPhan(t, game) + " · " + chu), h("progress", {max: ds.length || 1, value: k.xong, "aria-label": chu}));
+  /* "Lưu và bài tiếp theo": bài còn mục chưa đủ thì cảnh báo một lần (đã lưu nháp), bấm lần nữa mới sang bài sau. */
+  function bamLuuTiep(nc) {
+    if (nc.khoa) { chuyen(nc, nc.d.sau_ma, false); return; }
+    luuNut(nc, function (kq) {
+      var n = danhDauChuaDu(nc);
+      if (n && !nc.daBao) { nc.daBao = true; nc.canhBao.hidden = false; nc.canhBao.textContent = SM.thayThe(nc.t.chua_du, {n: n}); return; }
+      chuyen(nc, kq.tiep_ma, !kq.tiep_ma && kq.trang_thai === "xong");
+    });
   }
 
-  /* Nút "Xem bảng mốc": mở ngăn kéo cạnh trang, đúng bảng của loại mục đang chấm (lấy từ rating_guide.json). */
-  function nutBangMoc(game, t) {
-    var tt = SM.ui.rate_guide, tieu = game === 1 ? t.bang_nhom_tieu_de : t.bang_moc_tieu_de;
-    var nut = h("button", {type: "button", class: "phu", onclick: function () {
-      var bang = game === 1 ? SM.rateBang.nhom(huongDan.game1, tt) : SM.rateBang.moc(huongDan.game3);
-      SM.rateNganKeo.mo(document.getElementById("trang-cham"), tieu, bang, nut);
-    }}, t.xem_bang_moc);
+  /* "Bài trước": lưu nháp nếu có thay đổi (lưu hỏng thì ở lại và báo), rồi sang bài trước. */
+  function bamTruoc(nc) {
+    if (nc.khoa || !soBan(nc)) { chuyen(nc, nc.d.truoc_ma, false); return; }
+    luuNut(nc, function () { chuyen(nc, nc.d.truoc_ma, false); });
+  }
+
+  function thanhDuoi(nc) {
+    var t = nc.t, khoa = nc.khoa;
+    var truoc = h("button", {type: "button", class: "phu", disabled: !nc.d.truoc_ma, onclick: function () { bamTruoc(nc); }}, t.bai_truoc);
+    var luu = h("button", {type: "button", class: "phu", disabled: khoa, onclick: function () { bamLuu(nc); }}, t.luu);
+    var tiep = h("button", {type: "button", onclick: function () { bamLuuTiep(nc); }}, t.luu_tiep);
+    return h("div", {class: "thanh-duoi"}, truoc, h("div", {class: "thanh-duoi-giua"}, nc.canhBao, nc.tinNhan, nc.loi), luu, tiep);
+  }
+
+  /* Ngăn kéo "Bảng mốc": hai bảng lấy từ rating_guide.json, mở cạnh trang (không rời trang). */
+  function nutBangMoc(nc) {
+    var t = nc.t, tt = SM.ui.rate_guide;
+    var nut = h("button", {type: "button", class: "phu nho", onclick: function () {
+      var noi = h("div", {}, h("h3", {}, t.bang_nhom_tieu_de), SM.rateBang.nhom(huongDan.game1, tt), h("h3", {}, t.bang_diem_tieu_de), SM.rateBang.moc(huongDan.game3));
+      SM.rateNganKeo.mo(document.getElementById("trang-cham"), t.bang_tieu_de, noi, nut);
+    }}, t.bang_moc);
     return nut;
   }
 
-  /* Ngữ cảnh `nc` gom mọi thứ của mục đang chấm: goc, d (danh sách), ds (các mục của phần), muc, i, t, m (trạng thái lưu), cho (ô điểm). */
-  function veMuc(goc, d, ds, muc, i, t) {
-    var cho = oChonDiem(muc, t), baoLoi = h("p", {class: "loi", role: "alert"}), canhBao = h("p", {class: "the the-vang canh-bao", role: "status", hidden: true}, t.canh_bao_chua_du);
-    var m = {code: muc.item_code, lay: cho.lay, ban: false, khoa: muc.locked, tg: boDoGio(), daGui: false, daBao: false};
-    dangMo = m;
-    var danh = function () { m.ban = true; m.daBao = false; baoLoi.textContent = ""; canhBao.hidden = true; };
-    Object.keys(cho.o).forEach(function (k) { cho.o[k].addEventListener("change", danh); });
-    cho.ghiChu.addEventListener("input", danh);
-    dungTrang({goc: goc, d: d, ds: ds, muc: muc, i: i, t: t, m: m, cho: cho, baoLoi: baoLoi, canhBao: canhBao});
+  function thanTren(nc) {
+    var t = nc.t, d = nc.d;
+    nc.tienDo = h("progress", {max: nc.cac.length || 1, value: 0});
+    nc.tienChu = h("span", {class: "mo-ta"});
+    return h("div", {class: "thanh-bai"}, h("h1", {}, SM.thayThe(t.bai_so, {i: d.vi_tri, tong: d.tong_bai})),
+      h("div", {class: "tien-do-bai"}, nc.tienDo, nc.tienChu), nutBangMoc(nc));
   }
 
-  /* Sang mục thứ k của phần (lưu trước nếu có thay đổi; lưu lỗi thì ở lại và báo). */
-  function den(nc, k) {
-    var moi = function () { dangMo = null; nc.m.tg.xong(); chuyenToi(nc.ds, k); };
-    if (nc.m.ban && !nc.m.khoa) luu(nc.m, function (kq) { if (kq.ok) moi(); else nc.baoLoi.textContent = t_loi(nc, kq); }); else moi();
+  function khoiPhan(nc, ten, ds, lop) {
+    return h("section", {class: "khoi-phan"}, h("h2", {}, ten), h("div", {class: lop}, ds.map(function (c) { return c.el; })));
   }
 
-  function t_loi(nc, kq) { return nc.t.loi_luu + " " + SM.chuLoi(kq.ma); }
-
-  /* Cập nhật trạng thái mục vừa lưu để hàng số mục đúng. */
-  function datTrangThai(nc, kq) { nc.ds[nc.i].trang_thai = kq.data && kq.data.hoan_tat ? "xong" : "nhap"; }
-
-  /* "Lưu và tiếp theo": chưa chọn đủ ô thì cảnh báo một lần (bấm lần nữa mới lưu nháp). */
-  function bamLuuTiep(nc) {
-    var cuoi = nc.i + 1 >= nc.ds.length;
-    if (!nc.cho.du() && !nc.m.daBao) { nc.m.daBao = true; nc.canhBao.hidden = false; return; }
-    luu(nc.m, function (kq) {
-      if (!kq.ok) { nc.baoLoi.textContent = t_loi(nc, kq); return; }
-      datTrangThai(nc, kq);
-      if (cuoi) hoanThanhCuoi(nc); else den(nc, nc.i + 1);
-    });
+  function veBai(nc) {
+    var phan = {p1: nc.cac.filter(function (c) { return c.game === 1; }), p2: nc.cac.filter(function (c) { return c.game === 3; })};
+    nc.goc.replaceChildren(h("section", {class: "trang trang-cham", id: "trang-cham"}, thanTren(nc),
+      nc.khoa ? h("p", {class: "the the-vang"}, nc.t.da_khoa) : null,
+      phan.p1.length ? khoiPhan(nc, nc.t.phan1, phan.p1, "ds-y") : null, phan.p2.length ? khoiPhan(nc, nc.t.phan2, phan.p2, "ds-bai2") : null, thanhDuoi(nc)));
+    capNhatTienDo(nc);
   }
 
-  /* Đã lưu mục cuối: hết nháp và hết mục chưa chấm thì chúc mừng; còn không thì nhắc và chỉ tới mục chưa xong. */
-  function hoanThanhCuoi(nc) {
-    var con = nc.ds.filter(function (m) { return m.trang_thai !== "xong"; }), vt = P().dauChuaXong(nc.ds);
-    if (!con.length) { dangMo = null; nc.m.tg.xong(); veXong(nc); return; }
-    var nut = nc.ds[vt].item_code === nc.muc.item_code ? null : h("button", {type: "button", class: "nho", onclick: function () { den(nc, vt); }}, nc.t.toi_muc_chua_xong);
-    nc.baoLoi.replaceChildren(h("span", {}, SM.thayThe(nc.t.con_chua_xong, {n: con.length}) + " ", nut));   // h bỏ qua nut=null (replaceChildren(null) sẽ in chữ "null")
-    capNhatHangSo(nc);
+  /* Dựng trạng thái của bài đang mở: các ô chấm, bộ đo giờ, cảnh báo rời trang. */
+  function moBai(goc, d, t) {
+    var nc = {goc: goc, d: d, t: t, khoa: d.locked, ban: {}, daBao: false, tg: SM.rateDoGio(), loi: h("p", {class: "loi", role: "alert"}),
+      tinNhan: h("p", {class: "mo-ta tin-nhan", role: "status"}), canhBao: h("p", {class: "canh-bao", role: "status", hidden: true})};
+    var ctx = {huongDan: huongDan, t: t, khoa: d.locked, khiDoi: function (c) { khiDoi(nc, c); }};
+    nc.cac = d.muc.map(function (m) { return SM.rateMuc.dung(m, ctx); });
+    if (nc.cac.length) nc.tg.chon(nc.cac[0].ma);
+    nc.cac.forEach(function (c) { c.el.addEventListener("focusin", function () { nc.tg.chon(c.ma); }); c.el.addEventListener("pointerdown", function () { nc.tg.chon(c.ma); }); });
+    var roi = function (e) { if (soBan(nc)) { e.preventDefault(); e.returnValue = t.chua_luu_roi; } };
+    window.addEventListener("beforeunload", roi);
+    nc.thoat = function () { nc.tg.xong(); window.removeEventListener("beforeunload", roi); };
+    dangMo = {ban: function () { return soBan(nc) > 0 && !nc.khoa; }, luu: function () { return luuDoi(nc); }, thoat: nc.thoat};
+    veBai(nc);
   }
 
-  function capNhatHangSo(nc) {
-    var cu = nc.goc.querySelector(".so-muc-khung");
-    if (cu && cu.parentNode) cu.parentNode.replaceChild(hangSoMuc(nc.ds, nc.i, nc.t, function (k) { den(nc, k); }), cu);
+  function veLoi(goc, ma) {
+    goc.replaceChildren(h("section", {class: "trang"}, h("p", {class: "loi"}, ma === "bai_khong_co" ? SM.ui.cham_bai.khong_bai : SM.chuLoi(ma)),
+      h("a", {class: "nut-lien", href: "#/rate"}, SM.ui.cham_bai.ve_danh_sach)));
   }
-
-  /* Màn chúc mừng khi chấm xong một phần: số mục đã chấm, về trang chủ hoặc sang phần kia. */
-  function veXong(nc) {
-    var t = nc.t, game = nc.muc.game, kia = P().loc(nc.d.muc, nc.muc.dot, P().khac(game));
-    var kiaChua = kia.length && kia.some(function (m) { return m.trang_thai !== "xong"; });
-    var sang = kiaChua ? h("a", {class: "nut-lien", href: "#/rate/" + kia[P().dauChuaXong(kia)].item_code}, SM.thayThe(t.sang_phan, {phan: P().tenPhan(t, P().khac(game))})) : null;
-    nc.goc.replaceChildren(h("section", {class: "trang trang-xong"}, h("div", {class: "the the-xong"}, h("h1", {}, SM.thayThe(t.xong_tieu_de, {phan: P().tenPhan(t, game)})),
-      h("p", {class: "gt-muc"}, SM.thayThe(t.xong_so, {n: nc.ds.length})),
-      h("div", {class: "thao-tac"}, h("a", {class: "nut-chinh", href: "#/rate-home"}, t.ve_trang_chu), sang,
-        h("a", {class: "nut-lien", href: "#/rate/" + nc.ds[0].item_code}, t.xem_lai_phan)))));
-  }
-
-  function nhanNutLuu(nc) {
-    var t = nc.t;
-    return nc.i + 1 >= nc.ds.length ? t.luu_hoan_thanh : (nc.cho.du() ? t.luu_tiep : t.luu_nhap_tiep);
-  }
-
-  function khungDiem(nc) {
-    var t = nc.t, muc = nc.muc, cuoi = nc.i + 1 >= nc.ds.length;
-    var nutLuu = h("button", {type: "button", class: "nut-luu-chinh", disabled: muc.locked, onclick: function () { bamLuuTiep(nc); }}, nhanNutLuu(nc));
-    Object.keys(nc.cho.o).forEach(function (k) { nc.cho.o[k].addEventListener("change", function () { nutLuu.textContent = nhanNutLuu(nc); }); });
-    return h("aside", {class: "the cham-diem", "aria-label": t.khung_cham}, nc.cho.phanTu, muc.locked ? h("p", {class: "the the-vang"}, t.da_khoa) : null, nc.canhBao,
-      h("div", {class: "thao-tac hang-nut-cham"}, h("button", {type: "button", class: "phu", disabled: nc.i === 0, onclick: function () { den(nc, nc.i - 1); }}, t.truoc), nutLuu,
-        h("button", {type: "button", class: "phu", disabled: cuoi, onclick: function () { den(nc, nc.i + 1); }}, t.sau)), nc.baoLoi,
-      h("div", {class: "thao-tac cham-tien-ich"}, nutBangMoc(muc.game, t),
-        h("a", {class: "nut-lien", href: "#/rate-guide/all", target: "_blank", rel: "noopener"}, t.mo_huong_dan)));
-  }
-
-  function dungTrang(nc) {
-    var t = nc.t, muc = nc.muc, doc = muc.game === 1 ? noiDungGame1(muc, t) : noiDungGame3(muc, t);
-    nc.goc.replaceChildren(h("section", {class: "trang trang-cham", id: "trang-cham"},
-      h("div", {class: "dong-tieu-de"}, h("h1", {}, P().tieuDe(t, muc.game, nc.i + 1, nc.ds.length)), h("p", {class: "mo-ta"}, SM.thayThe(t.dot_ten, {ten: muc.dot}))),
-      thanhTienDoPhan(nc.ds, muc.game, t), hangSoMuc(nc.ds, nc.i, t, function (k) { den(nc, k); }),
-      h("div", {class: "cham-luoi"}, h("article", {class: "the cham-doc"}, doc), khungDiem(nc))));
-  }
-
-  function veLoi(goc, ma) { goc.replaceChildren(h("section", {class: "trang"}, h("p", {class: "loi"}, SM.chuLoi(ma)))); }
 
   function taiHuongDan() {
     return huongDan ? Promise.resolve(true) : SM.api("GET", "/api/rate/guide").then(function (kq) { if (kq.ok) huongDan = kq.data; return kq.ok; });
   }
 
-  function veKhongCoPhan(goc, t) {
-    goc.replaceChildren(h("section", {class: "trang"}, h("p", {class: "loi"}, t.khong_phan), h("a", {class: "nut-lien", href: "#/rate-home"}, t.ve_trang_chu)));
-  }
-
-  function moMuc(goc, d, code, t) {
-    var vt = P().viTri(d.muc, code);
-    if (vt < 0) { veKhongCoPhan(goc, t); return; }
-    var dot = d.muc[vt].dot, ds = P().loc(d.muc, dot, d.muc[vt].game);
-    SM.api("GET", "/api/rate/items/" + encodeURIComponent(code)).then(function (r) {
-      if (r.ok) veMuc(goc, d, ds, Object.assign({}, r.data, {dot: dot}), P().viTri(ds, code), t); else veLoi(goc, r.ma);
-    });
-  }
-
   SM.trang.chamBai = function (goc) {
-    var t = SM.ui.cham_bai, code = chonMa((location.hash || "#/").slice(1));
+    var t = SM.ui.cham_bai, ma = maBai((location.hash || "#/").slice(1));
     goc.replaceChildren(h("section", {class: "trang"}, SM.ui.dang_tai));
     luuNeuBan().then(function () {
-      if (!code) { SM.trang.chonPhan(goc); return null; }
-      return taiHuongDan().then(function (ok) { return ok ? SM.api("GET", "/api/rate/items") : {ok: false, ma: "khac"}; });
-    }).then(function (kq) {
-      if (!kq) return;
-      if (kq.ok) moMuc(goc, kq.data, code, t); else veLoi(goc, kq.ma);
-    });
+      return taiHuongDan().then(function (ok) { return ok ? SM.api("GET", "/api/rate/bai/" + encodeURIComponent(ma)) : {ok: false, ma: "khac"}; });
+    }).then(function (kq) { if (kq.ok) moBai(goc, kq.data, t); else veLoi(goc, kq.ma); });
   };
 })();

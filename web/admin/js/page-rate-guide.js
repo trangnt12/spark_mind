@@ -28,15 +28,10 @@
       khiDoi: function (i) { if (i === slides.length - 1) SM.rateGuide.danhDauDaXem(); }});
   };
 
-  function dongThoiGian(hd, ca, tt, ten, khoa) {
-    var p = ca[khoa];
-    return h("li", {}, SM.thayThe(hd.thoi_gian.dong, {phan: ten, tb: SM.thoiLuong(p.tb_giay, SM.ui.rate_home.thoi_gian), con: SM.thoiLuong(p.con_lai_giay, SM.ui.rate_home.thoi_gian)}));
-  }
-
   /* Mục "Thời gian ước tính": số liệu của CHÍNH người chấm lấy từ trang chủ (không viết cứng số giờ). */
-  function mucThoiGian(hd, ca, tt) {
-    var co = ca && (ca.phan1.tb_giay !== null || ca.phan2.tb_giay !== null), cb = SM.ui.cham_bai;
-    var noi = co ? h("ul", {}, dongThoiGian(hd, ca, tt, cb.ten_phan1, "phan1"), dongThoiGian(hd, ca, tt, cb.ten_phan2, "phan2"), h("li", {class: "mo-ta"}, hd.thoi_gian.chi_ban))
+  function mucThoiGian(hd, ca) {
+    var tg = SM.ui.rate_home.thoi_gian, co = ca && ca.tb_giay !== null && ca.tb_giay !== undefined;
+    var noi = co ? h("ul", {}, h("li", {}, SM.thayThe(hd.thoi_gian.dong, {tb: SM.thoiLuong(ca.tb_giay, tg), con: SM.thoiLuong(ca.con_lai_giay, tg)})), h("li", {class: "mo-ta"}, hd.thoi_gian.chi_ban))
       : h("p", {}, hd.thoi_gian.chua_co);
     return h("section", {class: "the", id: "hd-thoi-gian"}, h("h2", {}, hd.thoi_gian.tieu_de), noi);
   }
@@ -49,7 +44,7 @@
       }}, m.ten)); })));
     var phan = ds.map(function (s) {
       return h("section", {class: "the hd-muc", id: "hd-" + s.id, tabindex: "-1"}, h("h2", {}, s.tieu_de), SM.noiDungHuongDan.cuaSlide(s, du.bang, tt)); });
-    return h("div", {class: "hd-doc-het"}, mucLuc, phan, mucThoiGian(hd, ca, tt));
+    return h("div", {class: "hd-doc-het"}, mucLuc, phan, mucThoiGian(hd, ca));
   }
 
   function veNutChuyen(che, tt) {
@@ -70,7 +65,7 @@
     var ca = che === "doc" ? SM.api("GET", "/api/rate/home") : Promise.resolve({ok: false});
     Promise.all([SM.rateGuide.tai(), ca]).then(function (kq) {
       if (!kq[0].ok) { goc.replaceChildren(h("section", {class: "trang"}, h("p", {class: "loi"}, SM.chuLoi(kq[0].ma)))); return; }
-      veTrang(goc, kq[0].data, kq[1].ok ? kq[1].data.ca_nhan : null, che);
+      veTrang(goc, kq[0].data, kq[1].ok ? kq[1].data : null, che);
     });
   };
 })();

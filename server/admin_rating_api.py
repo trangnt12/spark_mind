@@ -34,8 +34,8 @@ admin_nang, xem_nang = _nang(chi_admin), _nang(admin_hoac_xem)
 class RutMauBody(BaseModel):
     data_label: str = Field(max_length=10)
     rating_batch: str = Field(max_length=40)
-    n_game1: int = Field(ge=0, le=5000)
-    n_game3: int = Field(ge=0, le=5000)
+    n_nguoi: int = Field(ge=1, le=5000)
+    toi_da_y1: int | None = Field(default=None, ge=1, le=500)
     seed: int = Field(ge=0, le=5000)
     dry_run: bool = True
     raters: list[str] = Field(default_factory=list, max_length=20)
@@ -49,7 +49,7 @@ def danh_sach_dot(ctx=Depends(admin_hoac_xem)):
 @router.post("/sample")
 def rut_mau(body: RutMauBody, ctx=Depends(admin_nang)):
     """Rút mẫu (dry_run=true: chỉ xem trước, không ghi)."""
-    return chay_ma(rating_sample.rut_mau, ctx["db"], body.data_label, body.rating_batch, body.n_game1, body.n_game3, body.seed,
+    return chay_ma(rating_sample.rut_mau, ctx["db"], body.data_label, body.rating_batch, body.n_nguoi, body.toi_da_y1, body.seed,
                    body.dry_run, ctx["user"], body.raters)
 
 
@@ -73,7 +73,8 @@ def cau_tra_loi(ten: str, request: Request, ctx=Depends(admin_hoac_xem)):
     q = request.query_params
     game = int(q["game"]) if q.get("game", "").isdigit() else None
     trang = int(q["page"]) if q.get("page", "").isdigit() else 1
-    return chay_ma(rating_report.xem_cau_tra_loi, ctx["db"], ten[:40], game, max(1, trang), 50, ctx["user"]["role"] == "admin")
+    bai = q.get("bai", "").strip()[:20] or None
+    return chay_ma(rating_report.xem_cau_tra_loi, ctx["db"], ten[:40], game, max(1, trang), 50, ctx["user"]["role"] == "admin", bai)
 
 
 @router.get("/batches/{ten}/agreement")

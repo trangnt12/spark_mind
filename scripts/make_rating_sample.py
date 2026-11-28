@@ -1,9 +1,10 @@
-"""Rút mẫu để 2 người chấm chấm (game 1 và game 3). Cùng hàm với nút "Rút mẫu" ở trang quản trị.
+"""Rút mẫu THEO NGƯỜI để 2 người chấm chấm: mỗi người chơi là một bài (Phần 1 = các ý game 1, Phần 2 = hai ô game 3).
+Cùng hàm với nút "Rút mẫu" ở trang quản trị.
 
-  python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-game1 30 --n-game3 20 --seed 1            # chỉ XEM (mặc định)
-  python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-game1 30 --n-game3 20 --seed 1 --apply    # ghi thật
+  python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-people 30 --seed 1                        # chỉ XEM (mặc định)
+  python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-people 30 --max-ideas 8 --seed 1 --apply  # ghi thật
 
-Cùng seed và cùng dữ liệu thì ra đúng cùng mẫu. Không rút lại mục đã có trong cùng đợt. Không in chuỗi kết nối MongoDB.
+Cùng seed và cùng dữ liệu thì ra đúng cùng mẫu. Không rút lại người đã có trong cùng đợt. Không in chuỗi kết nối MongoDB.
 """
 import argparse
 import sys
@@ -20,8 +21,8 @@ def doc_tham_so(argv=None):
     p = argparse.ArgumentParser(description="Rút mẫu chấm điểm")
     p.add_argument("--label", required=True, choices=["thu", "pilot", "that"], help="nhãn dữ liệu cần rút")
     p.add_argument("--batch", required=True, help="tên đợt chấm, ví dụ pilot_28_11")
-    p.add_argument("--n-game1", type=int, default=0, help="số ý game 1")
-    p.add_argument("--n-game3", type=int, default=0, help="số bài game 3 (chia đều hai tình huống)")
+    p.add_argument("--n-people", type=int, required=True, help="số người (mỗi người một bài)")
+    p.add_argument("--max-ideas", type=int, default=None, help="tối đa số ý game 1 mỗi người (bỏ trống = lấy hết ý hợp lệ)")
     p.add_argument("--seed", type=int, required=True, help="số cố định để lặp lại đúng mẫu")
     p.add_argument("--dry-run", action="store_true", help="chỉ xem, không ghi (mặc định)")
     p.add_argument("--apply", action="store_true", help="ghi thật")
@@ -36,11 +37,11 @@ def main(argv=None) -> None:
     if a.apply:
         rating_store.tao_chi_muc_cham(db)
     try:
-        kq = rating_sample.rut_mau(db, a.label, a.batch, a.n_game1, a.n_game3, a.seed, dry_run=not a.apply, user=NGUOI_SCRIPT)
+        kq = rating_sample.rut_mau(db, a.label, a.batch, a.n_people, a.max_ideas, a.seed, dry_run=not a.apply, user=NGUOI_SCRIPT)
     except LoiNghiepVu as e:
         sys.exit(f"Không rút được: {e.noi_dung}")
     print(f"{'DRY-RUN (chưa ghi gì)' if kq['dry_run'] else 'ĐÃ GHI'}: đợt {a.batch}, nhãn {a.label}, seed {a.seed}")
-    print(f"  game 1: {kq['da_rut'][1]} ý (thiếu {kq['thieu'][1]}); game 3: {kq['da_rut'][3]} bài (thiếu {kq['thieu'][3]}); tổng {kq['tong']}")
+    print(f"  {kq['so_nguoi']} người (thiếu {kq['thieu']}); Phần 1: {kq['tong_y1']} ý (trung bình {kq['tb_y1']} ý/người); Phần 2: {kq['tong_bai2']} bài; tổng {kq['tong']} mục")
 
 
 if __name__ == "__main__":

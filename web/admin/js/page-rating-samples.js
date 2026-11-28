@@ -12,21 +12,22 @@
   }
 
   function thanBody(f, nhan, raters, thu) {
-    return {data_label: nhan.value, rating_batch: f.dot.value.trim(), n_game1: Number(f.n1.value), n_game3: Number(f.n3.value),
+    var toiDa = f.toida.value.trim();   // để trống = lấy hết ý hợp lệ
+    return {data_label: nhan.value, rating_batch: f.dot.value.trim(), n_nguoi: Number(f.nguoi.value), toi_da_y1: toiDa === "" ? null : Number(toiDa),
       seed: Number(f.seed.value), dry_run: thu, raters: raters};
   }
 
-  /* Kết quả xem trước/rút thật: tổng theo game và từng tình huống game 3. */
+  /* Kết quả xem trước/rút thật: số người, tổng ý Phần 1, tổng bài Phần 2, số ý trung bình mỗi người, cảnh báo nếu thiếu người. */
   function chuKetQua(d, thu, t) {
-    var chinh = SM.thayThe(thu ? t.ket_qua_xem_truoc : t.ket_qua_that, {g1: d.da_rut["1"], g3: d.da_rut["3"], t1: d.thieu["1"], t3: d.thieu["3"]});
-    var ct = (d.tinh_huong || []).map(function (x) { return SM.thayThe(t.ket_qua_tinh_huong, {ten: x.tieu_de, n: x.da_rut, thieu: x.thieu}); });
-    return h("div", {}, h("p", {}, chinh), ct.length ? h("ul", {class: "mo-ta"}, ct.map(function (x) { return h("li", {}, x); })) : null);
+    var chinh = SM.thayThe(thu ? t.ket_qua_xem_truoc : t.ket_qua_that, {n: d.so_nguoi, y1: d.tong_y1, b2: d.tong_bai2, tb: d.tb_y1});
+    var thieu = d.thieu > 0 ? h("p", {class: "the the-vang", role: "alert"}, SM.thayThe(t.canh_bao_thieu, {n: d.so_nguoi, thieu: d.thieu})) : null;
+    return h("div", {}, h("p", {}, chinh), thieu);
   }
 
   function formRut(t, sauRut) {
     var nhan = h("select", {id: "nhan", name: "nhan"}, ["thu", "pilot", "that"].map(function (x) { return h("option", {value: x}, x); }));
     var f = h("form", {class: "form-ngang"}, h("label", {class: "truong-nhap", for: "nhan"}, h("span", {}, t.nhan), nhan), o(t.dot, "dot"),
-      o(t.n1, "n1", "30"), o(t.n3, "n3", "20"), o(t.seed, "seed", "1"));
+      o(t.n_nguoi, "nguoi", "30"), o(t.toi_da_y1, "toida", ""), o(t.seed, "seed", "1"));
     var tb = h("div", {role: "status"}), loi = h("p", {class: "loi", role: "alert"}), canhBao = h("p", {class: "the the-vang", role: "alert", hidden: true}, t.canh_bao_de_trong_that);
     var chon = SM.chonNguoiCham(t, [], capNhatCanhBao);
     function capNhatCanhBao(ds) { canhBao.hidden = !(nhan.value === "that" && !(ds || chon && chon.lay()).length); }
@@ -34,7 +35,7 @@
     function gui(thu) {
       var raters = chon.lay();
       loi.textContent = ""; tb.replaceChildren();
-      if (!thu && !confirm(SM.thayThe(t.xac_nhan_rut, {nhan: nhan.value, dot: f.dot.value.trim(), muc: Number(f.n1.value) + Number(f.n3.value), nguoi: raters.length ? raters.join(", ") : t.moi_nguoi}))) return;
+      if (!thu && !confirm(SM.thayThe(t.xac_nhan_rut, {nhan: nhan.value, dot: f.dot.value.trim(), n: Number(f.nguoi.value), nguoi: raters.length ? raters.join(", ") : t.moi_nguoi}))) return;
       SM.api("POST", "/api/admin/rating/sample", thanBody(f, nhan, raters, thu)).then(function (kq) {
         if (!kq.ok) { loi.textContent = SM.chuLoiChiTiet(kq, t); return; }
         tb.replaceChildren(chuKetQua(kq.data, thu, t));
@@ -63,14 +64,14 @@
 
   function dongDot(d, t, laAdmin, taiLai, khu) {
     var xem = h("button", {class: "nho phu", type: "button", onclick: function () { sessionStorage.setItem("sm_dot", d.name); location.hash = "#/rating/answers"; }}, t.xem_muc);
-    return h("tr", {}, h("td", {}, h("strong", {}, d.name)), h("td", {}, h("span", {class: "nhan nhan-" + d.data_label}, d.data_label)),
-      h("td", {class: "so"}, d.so_muc["1"] + " / " + d.so_muc["3"]), h("td", {class: "so"}, SM.so(d.so_diem)), h("td", {}, d.raters.join(", ")),
+    return h("tr", {}, h("td", {}, h("strong", {}, d.name), d.kieu_cu ? h("p", {class: "loi", role: "alert"}, t.kieu_cu) : null), h("td", {}, h("span", {class: "nhan nhan-" + d.data_label}, d.data_label)),
+      h("td", {class: "so"}, SM.so(d.so_bai)), h("td", {class: "so"}, d.so_muc["1"] + " / " + d.so_muc["3"]), h("td", {class: "so"}, SM.so(d.so_diem)), h("td", {}, d.raters.join(", ")),
       h("td", {}, h("span", {class: "nhan " + (d.locked ? "nhan-do" : "nhan-xanh")}, d.locked ? t.da_khoa : t.dang_mo)),
       h("td", {}, h("div", {class: "thao-tac"}, xem, laAdmin ? menuDot(d, t, taiLai, khu) : null)));
   }
 
   function bangDot(dot, t, laAdmin, taiLai, khu) {
-    var c = t.cot, tieuDe = [c.dot, c.nhan, c.muc, c.diem, c.nguoi, c.trang_thai, c.thao_tac];
+    var c = t.cot, tieuDe = [c.dot, c.nhan, c.bai, c.muc, c.diem, c.nguoi, c.trang_thai, c.thao_tac];
     return h("div", {}, h("div", {class: "cuon-ngang"}, h("table", {class: "bang"}, h("thead", {}, h("tr", {}, tieuDe.map(function (x) { return h("th", {}, x); }))),
       h("tbody", {}, dot.map(function (d) { return dongDot(d, t, laAdmin, taiLai, khu); })))), laAdmin ? h("p", {class: "mo-ta"}, t.canh_bao_khoa) : null);
   }

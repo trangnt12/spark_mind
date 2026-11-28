@@ -88,7 +88,7 @@ def muc_lech(cap: list) -> list:
     kq = []
     for m, da, db_ in cap:
         if (_lech_game1 if m["game"] == 1 else _lech_game3)(da, db_):
-            kq.append({"item_code": m["item_code"], "game": m["game"], "noi_dung": m["noi_dung"], "diem_a": da, "diem_b": db_})
+            kq.append({"item_code": m["item_code"], "bai_ma": m.get("bai_ma"), "game": m["game"], "noi_dung": m["noi_dung"], "diem_a": da, "diem_b": db_})
     return kq
 
 
