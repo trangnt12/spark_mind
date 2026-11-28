@@ -7,48 +7,57 @@
       {
         "ma": "A",
         "ten": "Xây dựng",
-        "vi_du": "Xây bếp, lót đường"
+        "vi_du": "Xây bếp, lót đường",
+        "ten_ngan": "Xây dựng"
       },
       {
         "ma": "B",
         "ten": "Trang trí",
-        "vi_du": "Làm chặn sách để trang trí, xếp thành bồn hoa"
+        "vi_du": "Làm chặn sách để trang trí, xếp thành bồn hoa",
+        "ten_ngan": "Trang trí"
       },
       {
         "ma": "C",
         "ten": "Đồ dùng gia đình",
-        "vi_du": "Kê nồi, chặn cửa"
+        "vi_du": "Kê nồi, chặn cửa",
+        "ten_ngan": "Gia dụng"
       },
       {
         "ma": "D",
         "ten": "Thể thao và trò chơi",
-        "vi_du": "Làm cột gôn, xếp hình trò chơi"
+        "vi_du": "Làm cột gôn, xếp hình trò chơi",
+        "ten_ngan": "Thể thao – trò chơi"
       },
       {
         "ma": "E",
         "ten": "Nghệ thuật",
-        "vi_du": "Nghiền làm bột màu vẽ, tạc tượng"
+        "vi_du": "Nghiền làm bột màu vẽ, tạc tượng",
+        "ten_ngan": "Nghệ thuật"
       },
       {
         "ma": "F",
         "ten": "Công cụ",
-        "vi_du": "Đập vỡ vật cứng, làm búa"
+        "vi_du": "Đập vỡ vật cứng, làm búa",
+        "ten_ngan": "Công cụ"
       },
       {
         "ma": "G",
         "ten": "Đựng và chứa",
-        "vi_du": "Khoét làm chậu cây nhỏ"
+        "vi_du": "Khoét làm chậu cây nhỏ",
+        "ten_ngan": "Đựng – chứa"
       },
       {
         "ma": "H",
         "ten": "Khác",
-        "vi_du": "Ý có nghĩa nhưng không xếp được vào nhóm nào ở trên"
+        "vi_du": "Ý có nghĩa nhưng không xếp được vào nhóm nào ở trên",
+        "ten_ngan": "Khác"
       }
     ],
     "khong_cham_duoc": {
       "ma": "X",
       "ten": "Không chấm được",
-      "mo_ta": "Ý vô nghĩa, chỉ là tên đồ vật, hoặc không phải một cách dùng."
+      "mo_ta": "Ý vô nghĩa, chỉ là tên đồ vật, hoặc không phải một cách dùng.",
+      "ten_ngan": "Không chấm được"
     }
   },
   "game3": {
@@ -65,7 +74,8 @@
           "3": "Có một ý mới rõ nhưng đơn giản, phổ biến",
           "4": "Mức trung gian",
           "5": "Nhiều ý mới đáng chú ý, mở ra hướng mới"
-        }
+        },
+        "hoi_ngan": "Bản gốc chưa có điều gì?"
       },
       {
         "ma": "khac_goc",
@@ -77,7 +87,8 @@
           "3": "Giữ khung cũ nhưng đổi một phần đáng kể",
           "4": "Mức trung gian",
           "5": "Cách tiếp cận hoàn toàn khác"
-        }
+        },
+        "hoi_ngan": "Cách làm khác bản gốc đến đâu?"
       },
       {
         "ma": "kha_thi",
@@ -89,7 +100,8 @@
           "3": "Làm được nếu có thêm điều kiện",
           "4": "Mức trung gian",
           "5": "Làm được ngay, cách làm rõ ràng"
-        }
+        },
+        "hoi_ngan": "Trường hoặc nhóm sinh viên làm được không?"
       }
     ],
     "khong_cham_duoc": {

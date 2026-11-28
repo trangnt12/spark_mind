@@ -1,76 +1,138 @@
-/* Ô chấm của MỘT mục trong trang chấm bài: Phần 1 là một dòng gọn (đồ vật, ý, ô chọn nhóm), Phần 2 là một thẻ (tình huống, bản gốc của AI, ý tưởng, ba ô điểm).
-   Nhóm A–H, X và tên ba tiêu chí lấy từ rating_guide.json (tham số ctx.huongDan). ctx = {huongDan, t (SM.ui.cham_bai), khoa, khiDoi(c)}. */
+/* Ô chấm của MỘT mục trong trang chấm bài. Phần 1: một thẻ gọn (đồ vật, ý của người chơi, hàng nút chọn nhóm). Phần 2: một thẻ rộng
+   (tình huống, "AI viết" và "Người chơi viết" cạnh nhau, ba hàng chấm điểm). Nhóm A–H, X, tên tiêu chí, câu hỏi ngắn và mốc 1/3/5 đều lấy từ
+   rating_guide.json (ctx.huongDan), không viết cứng chữ. ctx = {huongDan, t (SM.ui.cham_bai), khoa, khiDoi(c)}. */
 (function () {
   "use strict";
   var SM = (window.SM = window.SM || {});
   var h = SM.h;
+  var DIEM = ["1", "2", "3", "4", "5", "X"];
 
   function luaNhom(g) {
-    return g.game1.nhom.map(function (n) { return {v: n.ma, t: n.ma + " · " + n.ten}; }).concat([{v: "X", t: "X · " + g.game1.khong_cham_duoc.ten}]);
+    return g.game1.nhom.concat([g.game1.khong_cham_duoc]).map(function (n) {
+      return {v: n.ma, lop: n.ma === "X" ? "nut-x" : "", noi: [h("b", {class: "chu-nhom"}, n.ma), " ", n.ten_ngan || n.ten]};
+    });
   }
 
   function luaDiem() {
-    return [1, 2, 3, 4, 5].map(function (d) { return {v: d, t: String(d)}; }).concat([{v: "X", t: "X"}]);
+    return DIEM.map(function (d) { return {v: d, lop: "diem-" + d.toLowerCase(), noi: d}; });
   }
 
-  function chon(id, giaTri, lua, ctx, nhan) {
-    var s = h("select", {id: id, "aria-label": nhan, disabled: ctx.khoa}, h("option", {value: ""}, ctx.t.chua_chon), lua.map(function (o) { return h("option", {value: String(o.v)}, o.t); }));
-    s.value = giaTri === undefined || giaTri === null ? "" : String(giaTri);
-    return s;
+  function phimTat(lua) {
+    var p = {};
+    lua.forEach(function (l) { p[String(l.v).toLowerCase()] = String(l.v); });
+    return p;
   }
 
+  function nutChon(id, nhan, giaTri, lua, ctx, lop) {
+    return SM.rateNutChon.dung({id: id, nhan: nhan, lua: lua, giaTri: giaTri, khoa: ctx.khoa, lop: lop, phim: phimTat(lua), khiDoi: function () { ctx.khiDoiO(); }});
+  }
+
+  /* Ô ghi chú ẩn: có nút chữ "+ Ghi chú" để mở/đóng. Có sẵn ghi chú đã lưu thì mở sẵn. */
   function oGhiChu(muc, ctx) {
-    var o = h("input", {type: "text", class: "o-ghi-chu", maxlength: 1000, placeholder: ctx.t.ghi_chu_goi_y, "aria-label": ctx.t.ghi_chu, disabled: ctx.khoa});
+    var t = ctx.t, o = h("input", {type: "text", class: "o-ghi-chu", maxlength: 1000, placeholder: t.ghi_chu_goi_y, "aria-label": t.ghi_chu, disabled: ctx.khoa});
     o.value = (muc.rating && muc.rating.ghi_chu) || "";
-    return o;
+    o.hidden = o.value === "";
+    var nut = h("button", {type: "button", class: "nut-chu nho-chu", "aria-expanded": "false"});
+    var ve = function () {
+      var mo = !o.hidden;
+      nut.textContent = mo ? t.ghi_chu_an : (o.value ? t.ghi_chu_co : t.ghi_chu_them);
+      nut.setAttribute("aria-expanded", mo ? "true" : "false");
+    };
+    nut.addEventListener("click", function () { o.hidden = !o.hidden; ve(); if (!o.hidden) o.focus(); });
+    ve();
+    return {o: o, vung: h("div", {class: "vung-ghi-chu"}, nut, o)};
   }
 
-  /* Các ô chọn điểm của mục: {khóa điểm: <select>}. */
-  function cacO(muc, ctx) {
-    var cu = (muc.rating && muc.rating.diem) || {}, id = "o-" + muc.item_code;
-    if (muc.game === 1) return {nhom: chon(id, cu.nhom, luaNhom(ctx.huongDan), ctx, ctx.t.nhom)};
-    var o = {};
-    ctx.huongDan.game3.tieu_chi.forEach(function (c) { o[c.ma] = chon(id + "-" + c.ma, cu[c.ma], luaDiem(), ctx, c.ten); });
-    return o;
+  /* Dấu tick xanh "đã chấm đủ" (kèm chữ cho trình đọc màn hình, không chỉ dựa vào màu). */
+  function dauTick(t) {
+    return h("span", {class: "dau-tick"}, SM.icon("check", 18), h("span", {class: "chi-doc"}, t.da_cham_du));
   }
 
   function veY(muc, c, ctx) {
     var n = muc.noi_dung;
-    return h("div", {class: "hang-y", "data-ma": muc.item_code},
+    return h("article", {class: "hang-y", "data-ma": muc.item_code}, dauTick(ctx.t),
       h("div", {class: "y-noi"}, h("span", {class: "y-do-vat"}, ctx.t.do_vat + ": " + n.do_vat), h("span", {class: "y-chu"}, n.cong_dung)),
-      h("div", {class: "y-chon"}, c.o.nhom), c.ghiChu);
+      h("div", {class: "y-chon"}, c.o.nhom.el, c.ghiChuVung));
   }
 
-  function veOChon(muc, c, ctx) {
-    return ctx.huongDan.game3.tieu_chi.map(function (tc) {
-      return h("label", {class: "truong-nhap o-diem", for: c.o[tc.ma].id}, h("span", {}, tc.ten), h("span", {class: "mo-ta"}, tc.hoi), c.o[tc.ma]);
-    });
+  /* Biểu tượng "?" cạnh tên tiêu chí: rê chuột, chạm hoặc Tab tới để xem mốc 1, 3, 5 ngắn gọn. */
+  function goiYMoc(tc, id, ctx) {
+    var noi = h("span", {class: "noi-goi-y", role: "tooltip", id: id}, ["1", "3", "5"].map(function (d) { return h("span", {class: "dong-moc"}, h("b", {}, d + ": "), tc.moc[d]); }));
+    var vung = h("span", {class: "goi-y-moc"});
+    var nut = h("button", {type: "button", class: "nut-hoi", "aria-label": SM.thayThe(ctx.t.xem_moc, {ten: tc.ten}), "aria-describedby": id}, "?");
+    nut.addEventListener("click", function () { vung.classList.toggle("mo"); });
+    nut.addEventListener("blur", function () { vung.classList.remove("mo"); });
+    nut.addEventListener("keydown", function (e) { if (e.key === "Escape") vung.classList.remove("mo"); });
+    vung.append(nut, noi);
+    return vung;
+  }
+
+  function veHangDiem(tc, c, muc, ctx) {
+    var g = c.o[tc.ma];
+    return h("div", {class: "hang-diem", "data-tc": tc.ma},
+      h("div", {class: "hang-diem-chu"}, h("div", {class: "hang-diem-ten"}, h("strong", {}, tc.ten), goiYMoc(tc, "goi-y-" + muc.item_code + "-" + tc.ma, ctx)),
+        h("p", {class: "cau-hoi"}, tc.hoi_ngan)), g.el);
   }
 
   function veBai2(muc, c, ctx) {
     var n = muc.noi_dung, t = ctx.t;
-    return h("article", {class: "the the-bai2", "data-ma": muc.item_code}, h("h3", {}, n.tinh_huong),
-      h("p", {class: "o-nhan"}, t.ai_goc), h("blockquote", {class: "khung-ai-goc"}, n.ai_goc),
-      h("p", {class: "o-nhan"}, t.y_tuong), h("p", {class: "y-tuong-nguoi-choi"}, n.y_tuong),
-      h("div", {class: "luoi-diem"}, veOChon(muc, c, ctx)), c.ghiChu);
+    return h("article", {class: "the the-bai2", "data-ma": muc.item_code}, dauTick(t), h("h3", {}, n.tinh_huong),
+      h("div", {class: "hai-khung"},
+        h("div", {class: "khung-ai"}, h("p", {class: "o-nhan"}, t.ai_goc), h("p", {class: "chu-khung"}, n.ai_goc)),
+        h("div", {class: "khung-nguoi"}, h("p", {class: "o-nhan"}, t.y_tuong), h("p", {class: "y-tuong-nguoi-choi"}, n.y_tuong))),
+      ctx.huongDan.game3.tieu_chi.map(function (tc) { return veHangDiem(tc, c, muc, ctx); }), c.ghiChuVung);
   }
 
-  SM.rateMuc = {
-    /* Dựng ô chấm của một mục. Trả {ma, game, el, o, ghiChu, du(), lay(), danhDau(bool)}. */
-    dung: function (muc, ctx) {
-      var c = {ma: muc.item_code, game: muc.game, o: cacO(muc, ctx), ghiChu: oGhiChu(muc, ctx)};
-      var khoa = SM.rateBai.khoaDiem(muc.game, ctx.huongDan);
-      c.el = muc.game === 1 ? veY(muc, c, ctx) : veBai2(muc, c, ctx);
-      c.lay = function () {
-        var diem = {};
-        Object.keys(c.o).forEach(function (k) { if (c.o[k].value !== "") diem[k] = /^\d$/.test(c.o[k].value) ? Number(c.o[k].value) : c.o[k].value; });
-        return {item_code: c.ma, diem: diem, ghi_chu: c.ghiChu.value};
-      };
-      c.du = function () { return SM.rateBai.duDiem(khoa, c.lay().diem); };
-      c.danhDau = function (chua) { c.el.classList.toggle("chua-du", chua); };
-      Object.keys(c.o).forEach(function (k) { c.o[k].addEventListener("change", function () { ctx.khiDoi(c); }); });
-      c.ghiChu.addEventListener("input", function () { ctx.khiDoi(c); });
-      return c;
-    }
-  };
+  /* Các hàng nút của mục: {khóa điểm: nhóm nút}. Phần 1 chỉ có "nhom". */
+  function cacO(muc, ctx) {
+    var cu = (muc.rating && muc.rating.diem) || {}, id = "o-" + muc.item_code;
+    if (muc.game === 1) return {nhom: nutChon(id, ctx.t.nhom, cu.nhom, luaNhom(ctx.huongDan), ctx, "nhom-nhom")};
+    var o = {};
+    ctx.huongDan.game3.tieu_chi.forEach(function (tc) { o[tc.ma] = nutChon(id + "-" + tc.ma, tc.ten, cu[tc.ma], luaDiem(), ctx, "nhom-diem"); });
+    return o;
+  }
+
+  /* Dải chú thích nhóm cố định phía trên Phần 1: tên nhóm, rê chuột hoặc chạm (focus) để xem ví dụ rất ngắn. */
+  function chuThichNhom(huongDan, t) {
+    var g = huongDan.game1;
+    return h("ul", {class: "chu-thich-nhom", "aria-label": t.chu_thich_nhom}, g.nhom.concat([g.khong_cham_duoc]).map(function (n) {
+      var vd = n.vi_du || n.mo_ta || "";
+      return h("li", {class: "chip-nhom", tabindex: "0", "data-goi-y": vd, "aria-label": n.ma + " " + (n.ten_ngan || n.ten) + (vd ? ": " + vd : "")},
+        h("b", {class: "chu-nhom"}, n.ma), " ", n.ten_ngan || n.ten);
+    }));
+  }
+
+  /* Nối các hàng nút của cả bài thành một chuỗi: bấm phím tắt xong thì tiêu điểm nhảy sang hàng kế. */
+  function noiHang(cac) {
+    var ds = [];
+    cac.forEach(function (c) { c.dsO.forEach(function (g) { ds.push(g); }); });
+    ds.forEach(function (g, i) { g.ke = ds[i + 1] || null; });
+  }
+
+  function dung(muc, ctx) {
+    var gc = oGhiChu(muc, ctx), c = {ma: muc.item_code, game: muc.game, ghiChu: gc.o, ghiChuVung: gc.vung};
+    var khoa = SM.rateBai.khoaDiem(muc.game, ctx.huongDan), cx = Object.assign({}, ctx, {khiDoiO: function () { c.capNhat(); ctx.khiDoi(c); }});
+    c.o = cacO(muc, cx);
+    c.dsO = Object.keys(c.o).map(function (k) { return c.o[k]; });
+    c.el = muc.game === 1 ? veY(muc, c, ctx) : veBai2(muc, c, ctx);
+    c.lay = function () {
+      var diem = {};
+      Object.keys(c.o).forEach(function (k) { var v = c.o[k].lay(); if (v !== "") diem[k] = /^\d$/.test(v) ? Number(v) : v; });
+      return {item_code: c.ma, diem: diem, ghi_chu: c.ghiChu.value};
+    };
+    c.du = function () { return SM.rateBai.duDiem(khoa, c.lay().diem); };
+    c.capNhat = function () { c.el.classList.toggle("da-du", c.du()); };
+    c.danhDau = function (chua) {
+      c.el.classList.toggle("chua-du", chua);
+      Object.keys(c.o).forEach(function (k) {
+        var hang = c.o[k].el.parentNode;
+        if (hang && hang.classList) hang.classList.toggle("hang-thieu", chua && c.o[k].lay() === "");
+      });
+    };
+    c.ghiChu.addEventListener("input", function () { ctx.khiDoi(c); });
+    c.capNhat();
+    return c;
+  }
+
+  SM.rateMuc = {dung: dung, noiHang: noiHang, chuThichNhom: chuThichNhom};
 })();

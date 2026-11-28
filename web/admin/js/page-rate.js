@@ -1,5 +1,5 @@
 /* Trang chấm chi tiết MỘT BÀI (#/rate/<mã bài>): toàn bộ phần làm của một người chơi (ẩn danh), cuộn một trang.
-   Phần 1: các ý game 1, mỗi ý chọn một nhóm. Phần 2: hai tình huống game 3, mỗi tình huống ba ô điểm. Thanh dưới cố định: Bài trước, Lưu, Lưu và bài tiếp theo.
+   Phần 1: các ý game 1, mỗi ý bấm chọn một nhóm. Phần 2: hai tình huống game 3, mỗi tình huống ba hàng nút điểm. Thanh dưới cố định: Bài trước, Lưu, Lưu và bài tiếp theo.
    Điểm vẫn lưu theo TỪNG MỤC (server nhận một lần cả bài, chỉ các mục đã đổi). Thời gian chấm ghi cho từng mục (trừ lúc ẩn tab).
    Người chấm chỉ thấy bài được giao và điểm của chính mình. Bảng nhóm và bảng mốc lấy từ rating_guide.json qua /api/rate/guide. */
 (function () {
@@ -128,15 +128,17 @@
       h("div", {class: "tien-do-bai"}, nc.tienDo, nc.tienChu), nutBangMoc(nc));
   }
 
-  function khoiPhan(nc, ten, ds, lop) {
-    return h("section", {class: "khoi-phan"}, h("h2", {}, ten), h("div", {class: lop}, ds.map(function (c) { return c.el; })));
+  /* Một khối của trang (Phần 1 hoặc Phần 2): tiêu đề, (Phần 1: dải chú thích nhóm), danh sách thẻ. */
+  function khoiPhan(nc, ten, ds, lop, chuThich) {
+    return h("section", {class: "khoi-phan"}, h("h2", {}, ten), chuThich || null, h("div", {class: lop}, ds.map(function (c) { return c.el; })));
   }
 
   function veBai(nc) {
     var phan = {p1: nc.cac.filter(function (c) { return c.game === 1; }), p2: nc.cac.filter(function (c) { return c.game === 3; })};
     nc.goc.replaceChildren(h("section", {class: "trang trang-cham", id: "trang-cham"}, thanTren(nc),
       nc.khoa ? h("p", {class: "the the-vang"}, nc.t.da_khoa) : null,
-      phan.p1.length ? khoiPhan(nc, nc.t.phan1, phan.p1, "ds-y") : null, phan.p2.length ? khoiPhan(nc, nc.t.phan2, phan.p2, "ds-bai2") : null, thanhDuoi(nc)));
+      phan.p1.length ? khoiPhan(nc, nc.t.phan1, phan.p1, "ds-y", SM.rateMuc.chuThichNhom(huongDan, nc.t)) : null,
+      phan.p2.length ? khoiPhan(nc, nc.t.phan2, phan.p2, "ds-bai2") : null, thanhDuoi(nc)));
     capNhatTienDo(nc);
   }
 
@@ -146,6 +148,7 @@
       tinNhan: h("p", {class: "mo-ta tin-nhan", role: "status"}), canhBao: h("p", {class: "canh-bao", role: "status", hidden: true})};
     var ctx = {huongDan: huongDan, t: t, khoa: d.locked, khiDoi: function (c) { khiDoi(nc, c); }};
     nc.cac = d.muc.map(function (m) { return SM.rateMuc.dung(m, ctx); });
+    SM.rateMuc.noiHang(nc.cac);   // phím tắt xong một hàng thì nhảy sang hàng kế
     if (nc.cac.length) nc.tg.chon(nc.cac[0].ma);
     nc.cac.forEach(function (c) { c.el.addEventListener("focusin", function () { nc.tg.chon(c.ma); }); c.el.addEventListener("pointerdown", function () { nc.tg.chon(c.ma); }); });
     var roi = function (e) { if (soBan(nc)) { e.preventDefault(); e.returnValue = t.chua_luu_roi; } };

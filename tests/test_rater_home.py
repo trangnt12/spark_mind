@@ -178,7 +178,7 @@ def test_js_khong_viet_cung_chu_cua_bang_nhom_va_bang_moc():
 def test_trang_khung_nap_du_script_va_route_moi_nam_trong_quet_quyen(he):
     from test_admin_auth import duyet_route, route_thieu_kiem_quyen
     trang = he["admin"].get("/admin/").text
-    for f in ("rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-muc.js", "page-rate-guide.js", "page-rate-home.js", "page-rate-list.js", "page-rate.js"):
+    for f in ("rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-nut-chon.js", "rate-muc.js", "page-rate-guide.js", "page-rate-home.js", "page-rate-list.js", "page-rate.js"):
         assert f"js/{f}" in trang
     cac = {d for d, r, _ in duyet_route(main.app.routes)}
     assert {"/api/rate/home", "/api/rate/rater-guide", "/api/rate/guide-seen", "/api/rate/bai", "/api/rate/bai/{bai_ma}"} <= cac

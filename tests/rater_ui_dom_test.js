@@ -11,7 +11,7 @@ const { kiem, ketThuc } = boKiem();
 const ma = (f) => fs.readFileSync(path.join(thuMuc, "js", f), "utf-8");
 
 const mt = taoMoiTruong({ ids: [], api: {} });
-(0, eval)(["dom.js", "charts.js", "rating-chung.js", "rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "page-rate-home.js", "page-rate-guide.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-muc.js", "page-rate.js", "page-rate-list.js"].map(ma).join("\n"));
+(0, eval)(["dom.js", "charts.js", "rating-chung.js", "rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "page-rate-home.js", "page-rate-guide.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-nut-chon.js", "rate-muc.js", "page-rate.js", "page-rate-list.js"].map(ma).join("\n"));
 const SM = global.window.SM;
 SM.ui = UI;
 SM.chuLoi = (m) => "LOI:" + m;
@@ -62,15 +62,19 @@ const baiMau = (kt) => Object.assign({ bai_ma: "B-0002", vi_tri: 2, tong_bai: 5,
   { item_code: "G3-0001", game: 3, noi_dung: { tinh_huong: "Rác nhựa", ai_goc: "Đặt thùng rác", y_tuong: "Giảm giá cốc riêng" }, rating: null },
   { item_code: "G3-0002", game: 3, noi_dung: { tinh_huong: "Học nhóm", ai_goc: "Lập nhóm chat", y_tuong: "Bảng phân công" }, rating: null }] }, kt);
 const moTrang = async (d) => {
-  goi = []; traLoi = { "GET /api/rate/guide": { ok: true, data: BANG }, "GET /api/rate/bai/B-0002": { ok: true, data: d || baiMau() } };
+  const dangDo = { ok: true, data: { ok: true, trang_thai: "dang_do", so_cham: 0, tong_muc: 4, tiep_ma: null } };   // trả lời mặc định khi rời bài đang dở (tự lưu nháp)
+  goi = []; traLoi = { "GET /api/rate/guide": { ok: true, data: BANG }, "GET /api/rate/bai/B-0002": { ok: true, data: d || baiMau() }, "PUT /api/rate/bai/B-0002": dangDo };
   location.hash = "#/rate/B-0002";
   const goc = new (global.document.createElement("div").constructor)("div", mt);
   SM.trang.chamBai(goc);
   await cho(); await cho(); await cho();
   return goc;
 };
-const o = (goc, id) => tim(goc, (n) => n.attrs.id === id)[0];
-const chonO = (goc, id, v) => { const s = o(goc, id); s.value = v; s.dispatch("change"); };
+const o = (goc, id) => tim(goc, (n) => n.attrs.id === id)[0];                                  // hàng nút (radiogroup) theo id
+const nutO = (goc, id, v) => o(goc, id).find((n) => n.tag === "button" && n.attrs["data-v"] === String(v))[0];
+const gia = (goc, id) => { const d = o(goc, id).find((n) => n.attrs["aria-checked"] === "true")[0]; return d ? d.attrs["data-v"] : ""; };
+const chonO = (goc, id, v) => nutO(goc, id, v).click();                                         // bấm nút nhóm hoặc nút điểm
+const phim = (goc, id, key, dich) => o(goc, id).dispatch("keydown", { key, target: dich || o(goc, id).find((n) => n.attrs.tabindex === "0")[0] });
 const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc", "kha_thi"].forEach((k) => ["G3-0001", "G3-0002"].forEach((m) => chonO(goc, `o-${m}-${k}`, "4"))); };
 
 (async () => {
@@ -78,11 +82,57 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   kiem(goc.textContent.includes("Bài 2 / 5") && goc.textContent.includes(UI.cham_bai.phan1) && goc.textContent.includes(UI.cham_bai.phan2), "tiêu đề Bài 2 / 5 và hai khối Phần 1, Phần 2");
   kiem(goc.textContent.includes("Giảm giá cốc riêng") && goc.textContent.includes("Đặt thùng rác") && goc.textContent.includes("Viên gạch"), "hiện ý người chơi, bản gốc AI, đồ vật");
   kiem(["participant", "data_label", "seed", "kappa"].every((c) => !goc.textContent.toLowerCase().includes(c)), "trang không có dữ liệu cấm");
-  kiem(o(goc, "o-G1-0002").value === "C", "điểm đã lưu được nạp lại vào ô");
+  kiem(gia(goc, "o-G1-0002") === "C", "điểm đã lưu được nạp lại vào hàng nút");
   kiem(tim(goc, (n) => n.tag === "progress")[0].value === 1 && goc.textContent.includes("Đã chấm 1/4 mục"), "tiến độ bài: 1/4 mục");
   kiem(["Bài trước", "Lưu", "Lưu và bài tiếp theo"].every((c) => nut(goc, c)), "thanh dưới có ba nút");
   kiem(nut(goc, "Bảng mốc") !== undefined, "có nút Bảng mốc");
-  kiem(tim(goc, (n) => n.tag === "select" && n.attrs.id === "o-G1-0001")[0].kids.length === 1 + 9, "ô nhóm có A–H, X và dòng Chọn…");
+  kiem(tim(goc, (n) => n.tag === "select").length === 0 && !goc.textContent.includes("Chọn…"), "không còn ô dropdown ở nhóm và điểm");
+  kiem(o(goc, "o-G1-0001").find((n) => n.tag === "button").length === 9 && o(goc, "o-G1-0001").attrs.role === "radiogroup" && o(goc, "o-G1-0001").attrs["aria-label"], "hàng nhóm: 9 nút A–H, X, có role radiogroup và nhãn aria");
+  kiem(o(goc, "o-G3-0001-kha_thi").find((n) => n.tag === "button").map((n) => n.attrs["data-v"]).join() === "1,2,3,4,5,X", "hàng điểm: nút 1 2 3 4 5 X");
+  kiem(BANG.game1.nhom.every((n) => o(goc, "o-G1-0001").textContent.includes(n.ten_ngan)) && o(goc, "o-G1-0001").textContent.includes("Không chấm được"), "nút nhóm hiện tên rút gọn (ten_ngan) từ rating_guide.json");
+  kiem(nutO(goc, "o-G1-0002", "C").attrs["aria-checked"] === "true" && nutO(goc, "o-G1-0002", "A").attrs["aria-checked"] === "false" && nutO(goc, "o-G1-0002", "C").classList.contains("chon"), "nút đã chọn đọc được bằng aria-checked và tô đậm");
+  kiem(tim(goc, (n) => n.attrs.role === "radiogroup").length === 8, "8 hàng nút: 2 ý Phần 1 + 2 tình huống × 3 tiêu chí");
+  kiem(BANG.game3.tieu_chi.every((c) => goc.textContent.includes(c.hoi_ngan) && !goc.textContent.includes(c.hoi)), "mỗi tiêu chí chỉ một câu hỏi ngắn, mô tả dài không còn lặp");
+  kiem(tim(goc, (n) => n.attrs.role === "tooltip").length === 6 && BANG.game3.tieu_chi.every((c) => ["1", "3", "5"].every((d) => goc.textContent.includes(c.moc[d]))) && tim(goc, (n) => (n.attrs.class || "").includes("nut-hoi")).length === 6, "dấu ? có mốc 1, 3, 5 của từng tiêu chí");
+  kiem(tim(goc, (n) => (n.attrs.class || "").includes("chip-nhom")).length === 9 && !goc.textContent.includes(BANG.game1.nhom[0].vi_du), "dải chú thích 9 nhóm (ví dụ nằm ở data-goi-y, hiện khi rê chuột)");
+  kiem(tim(goc, (n) => (n.attrs.class || "").includes("chip-nhom"))[0].attrs["data-goi-y"] === BANG.game1.nhom[0].vi_du, "ví dụ của nhóm lấy từ rating_guide.json");
+  kiem(goc.textContent.includes("AI viết") && goc.textContent.includes("Người chơi viết"), "Phần 2 có hai khung AI viết và Người chơi viết");
+  const the = (m) => tim(goc, (n) => n.attrs["data-ma"] === m && n.tag === "article")[0];
+  kiem(the("G1-0002").classList.contains("da-du") && !the("G1-0001").classList.contains("da-du"), "mục đủ điểm có dấu hiệu da-du, mục chưa chấm thì không");
+  chonO(goc, "o-G1-0001", "A");
+  kiem(the("G1-0001").classList.contains("da-du") && gia(goc, "o-G1-0001") === "A", "chấm xong thì mục hiện dấu tick (da-du)");
+  nutO(goc, "o-G1-0001", "A").click();
+  kiem(gia(goc, "o-G1-0001") === "A", "bấm lại nút đang chọn không bỏ chọn");
+
+  // phím tắt: chọn rồi tự sang hàng kế; không chạy khi gõ ghi chú; mũi tên đi lại trong hàng
+  const dangFocus = () => global.document.activeElement;
+  const nutDau = (id) => o(goc, id).find((n) => n.tag === "button")[0];
+  nutO(goc, "o-G1-0001", "A").focus(); phim(goc, "o-G1-0001", "d");
+  kiem(gia(goc, "o-G1-0001") === "D" && dangFocus() === nutO(goc, "o-G1-0002", "C"), "Phần 1: bấm chữ D chọn nhóm D và sang ý kế (nút đang chọn của ý kế nhận tiêu điểm)");
+  phim(goc, "o-G1-0002", "H"); kiem(gia(goc, "o-G1-0002") === "H" && dangFocus() === nutDau("o-G3-0001-them_y_moi"), "Phần 1: chữ hoa H chọn nhóm H, ý cuối sang hàng điểm đầu của Phần 2");
+  phim(goc, "o-G3-0001-them_y_moi", "4"); kiem(gia(goc, "o-G3-0001-them_y_moi") === "4" && dangFocus() === nutDau("o-G3-0001-khac_goc"), "Phần 2: bấm 4 chọn điểm 4 và sang hàng kế");
+  phim(goc, "o-G3-0001-khac_goc", "x"); kiem(gia(goc, "o-G3-0001-khac_goc") === "X", "Phần 2: bấm X chọn Không chấm được");
+  phim(goc, "o-G3-0001-kha_thi", "9"); phim(goc, "o-G3-0001-kha_thi", "z"); kiem(gia(goc, "o-G3-0001-kha_thi") === "", "phím không hợp lệ (9, z) bị bỏ qua");
+  const oGhi = tim(goc, (n) => n.tag === "input" && n.attrs["aria-label"] === UI.cham_bai.ghi_chu)[0];
+  phim(goc, "o-G3-0001-kha_thi", "5", oGhi); kiem(gia(goc, "o-G3-0001-kha_thi") === "", "đang gõ trong ô ghi chú thì phím tắt không chạy");
+  phim(goc, "o-G3-0001-kha_thi", "1", nutDau("o-G3-0001-kha_thi"));
+  o(goc, "o-G3-0001-kha_thi").dispatch("keydown", { key: "ArrowRight", target: nutO(goc, "o-G3-0001-kha_thi", "1") });
+  kiem(gia(goc, "o-G3-0001-kha_thi") === "2" && dangFocus() === nutO(goc, "o-G3-0001-kha_thi", "2"), "mũi tên phải chọn và đưa tiêu điểm sang nút kế");
+  o(goc, "o-G3-0001-kha_thi").dispatch("keydown", { key: "ArrowLeft", target: nutO(goc, "o-G3-0001-kha_thi", "2") });
+  o(goc, "o-G3-0001-kha_thi").dispatch("keydown", { key: "ArrowLeft", target: nutO(goc, "o-G3-0001-kha_thi", "1") });
+  kiem(gia(goc, "o-G3-0001-kha_thi") === "1", "mũi tên trái đi lại và không vượt quá nút đầu");
+  kiem(nutO(goc, "o-G3-0001-kha_thi", "1").attrs.tabindex === "0" && nutO(goc, "o-G3-0001-kha_thi", "2").attrs.tabindex === "-1", "chỉ nút đang chọn nằm trong thứ tự Tab");
+  goc = await moTrang(); goi = [];   // bài mới (bỏ lần tự lưu nháp lúc rời bài cũ), để các kiểm tra sau không phụ thuộc phím tắt
+
+  // ghi chú ẩn: có liên kết "+ Ghi chú" mở và đóng ô nhập
+  const the2 = (m) => tim(goc, (n) => n.attrs["data-ma"] === m && n.tag === "article")[0];
+  const nutGhi = (m) => tim(the2(m), (n) => n.tag === "button" && (n.attrs.class || "").includes("nut-chu"))[0];
+  const oNhap = (m) => tim(the2(m), (n) => n.tag === "input" && n.attrs.type === "text")[0];
+  kiem(oNhap("G1-0001").hidden && nutGhi("G1-0001").textContent === UI.cham_bai.ghi_chu_them && nutGhi("G1-0001").attrs["aria-expanded"] === "false", "ghi chú mặc định ẩn, có liên kết + Ghi chú");
+  kiem(!oNhap("G1-0002").hidden && oNhap("G1-0002").value === "ok", "ý đã có ghi chú thì mở sẵn");
+  nutGhi("G1-0001").click();
+  kiem(!oNhap("G1-0001").hidden && nutGhi("G1-0001").attrs["aria-expanded"] === "true" && dangFocus() === oNhap("G1-0001"), "bấm + Ghi chú mở ô nhập và đưa tiêu điểm vào");
+  nutGhi("G1-0001").click(); kiem(oNhap("G1-0001").hidden, "bấm lần nữa thì đóng ô ghi chú");
 
   // chấm đủ rồi Lưu và bài tiếp theo: gửi đúng các mục đã đổi, sang bài chưa chấm kế tiếp
   thoiGian.now = 0; dien(goc);
@@ -103,6 +153,7 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   kiem(goc.textContent.includes("Còn 2 mục chưa chấm đủ"), "hiện cảnh báo số mục chưa đủ");
   const dau = tim(goc, (n) => (n.attrs.class || "").includes("chua-du"));
   kiem(dau.length === 2 && dau.every((n) => n.attrs["data-ma"] === "G3-0001" || n.attrs["data-ma"] === "G3-0002"), "mục chưa đủ được đánh dấu rõ");
+  kiem(tim(goc, (n) => (n.attrs.class || "").includes("hang-thieu")).length === 5, "trong thẻ chưa đủ, đúng 5 hàng điểm còn thiếu được tô nhạt");
   nut(goc, "Lưu và bài tiếp theo").click(); await cho();
   kiem(location.hash === "#/rate/B-0003", "bấm lần nữa mới sang bài sau");
 
@@ -117,7 +168,7 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   traLoi["PUT /api/rate/bai/B-0002"] = { ok: false, ma: "mang" };
   nut(goc, "Lưu và bài tiếp theo").click(); await cho();
   kiem(location.hash === "#/rate/B-0002" && goc.textContent.includes(UI.cham_bai.loi_luu) && goc.textContent.includes("LOI:mang"), "lưu hỏng: ở lại và báo lỗi");
-  kiem(o(goc, "o-G1-0001").value === "B", "điểm đã chọn vẫn còn khi lưu hỏng");
+  kiem(gia(goc, "o-G1-0001") === "B", "điểm đã chọn vẫn còn khi lưu hỏng");
 
   // chặn rời trang khi chưa lưu
   const roi = mt.ham.beforeunload; let chan = 0;
@@ -152,7 +203,7 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
 
   // đợt đã khóa: không sửa được
   goc = await moTrang(baiMau({ locked: true }));
-  kiem(o(goc, "o-G1-0001").disabled && nut(goc, "Lưu").disabled && goc.textContent.includes(UI.cham_bai.da_khoa), "đợt khóa: ô và nút Lưu bị khóa, có thông báo");
+  kiem(tim(goc, (n) => n.attrs.role === "radio").every((n) => n.disabled) && nut(goc, "Lưu").disabled && goc.textContent.includes(UI.cham_bai.da_khoa), "đợt khóa: ô và nút Lưu bị khóa, có thông báo");
 
   // bài không tồn tại: báo lỗi và có đường về danh sách
   goi = []; traLoi = { "GET /api/rate/guide": { ok: true, data: BANG }, "GET /api/rate/bai/B-0002": { ok: false, ma: "bai_khong_co" } };
