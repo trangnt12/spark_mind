@@ -317,3 +317,16 @@ Chi tiết từng phát hiện, mức độ và việc cần Trang quyết đị
 - Lưu trong `participants.flags` như các cờ khác, tính lại toàn bộ mỗi lần nộp nên chạy lại `compute_flags.py` luôn cho cùng kết quả. Không đổi cấu trúc MongoDB.
 - Nằm trong danh sách cột CẤM của mô hình (`modeling.CAM_TEN`, có test); hiện ở danh sách người tham gia (cột Cờ, bộ lọc) và thống kê tổng quan (nhãn "tham khảo", không vào "Có ít nhất một cờ").
 - Dry-run trên pilot: P1 bị gắn (chọn cả 12 ý). Chưa ghi lên Atlas, chờ Trang chạy `python scripts/compute_flags.py` khi đồng ý.
+
+## Quản trị đợt chấm: sửa người chấm và xóa đợt (28/11/2026, `src/sparkmind/rating_batch_admin.py`)
+- **Chỉ admin**, có CSRF + Origin, mỗi lần ghi `audit_log` (`rating_raters_edit`, `rating_batch_delete`: người làm, tên đợt, số mục, số điểm; KHÔNG ghi nội dung bài làm). Route: `PUT /api/admin/rating/batches/{tên}/raters`, `POST /api/admin/rating/delete-batch`.
+- **Sửa người chấm:** mỗi tên phải là tài khoản có thật, vai trò `rater`, đang hoạt động (sai thì 422 kèm danh sách tên sai). Để trống = mọi người chấm. Đợt khóa thì không sửa. Bỏ một người khỏi danh sách thì họ không thấy đợt nữa (và không hiện ở tiến độ, độ đồng thuận) nhưng **điểm họ đã chấm KHÔNG bị xóa**. Nếu người bị bỏ đã có điểm, server trả 409 kèm tên và số điểm; giao diện hiện cảnh báo, admin bấm "Vẫn lưu" thì mới lưu.
+- **Xóa đợt** (phải gõ lại đúng tên đợt, server kiểm tra lại):
+  - Đợt khóa: không xóa.
+  - Đợt rỗng, hoặc có mục nhưng chưa có điểm: xóa được (kèm các mục trong `rating_items`).
+  - Đợt đã có điểm: chỉ xóa được nếu nhãn của đợt là `thu` hoặc `pilot`; xóa cả `rating_items` và `ratings` của đợt.
+  - **Đợt nhãn `that` (hoặc thiếu nhãn, coi như `that`) đã có điểm: KHÔNG BAO GIỜ xóa qua web.** Trả lỗi 409 giải thích phải dùng quy trình khác (xuất CSV, hỏi Trang).
+  - Không đụng `game_responses`, `participants`, `survey_form1`.
+- **An toàn khi có người chấm đúng lúc xóa:** xóa bản ghi đợt trước (người chấm không lưu thêm được), đếm lại điểm, nếu có điểm lọt vào mà đợt không được phép xóa thì dựng lại đợt, không mất gì.
+- Giao diện: nút "Xóa đợt" màu cảnh báo; khung xác nhận nêu số mục và số điểm sẽ xóa. Chữ trong `content/admin_ui.json` (`mau_cham`, `loi`).
+

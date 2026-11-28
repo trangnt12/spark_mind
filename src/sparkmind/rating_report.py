@@ -28,7 +28,7 @@ def danh_sach_dot(db) -> list:
     kq = []
     for d in db[COL_DOT].find().sort("created_at", -1):
         n = {g: db[COL_MUC].count_documents({"rating_batch": d["name"], "game": g}) for g in (1, 3)}
-        kq.append({"name": d["name"], "data_label": d["data_label"], "locked": bool(d.get("locked")), "raters": nguoi_cham_cua_dot(db, d),
+        kq.append({"name": d["name"], "data_label": d["data_label"], "locked": bool(d.get("locked")), "raters": nguoi_cham_cua_dot(db, d), "raters_goc": sorted(d.get("raters", [])),
                    "so_muc": n, "tong": n[1] + n[3], "created_at": d["created_at"].isoformat(), "so_diem": db[COL_DIEM].count_documents({"rating_batch": d["name"]})})
     return kq
 
