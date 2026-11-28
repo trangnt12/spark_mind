@@ -1,5 +1,8 @@
 """Kiểm tra hai chức năng quản trị đợt chấm: sửa danh sách người chấm và xóa đợt. Dùng DB giả (mongomock), không chạm MongoDB thật."""
 import datetime
+import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -270,7 +273,17 @@ def test_giao_dien_co_o_chon_nguoi_cham_va_chu_moi(he):
     ui = he["admin"].get("/api/auth/ui").json()["mau_cham"]
     for khoa in ("chon_tat_ca", "bo_chon", "chon_de_trong", "canh_bao_de_trong_that", "xac_nhan_rut", "chon_khong_ton_tai", "ket_qua_tinh_huong"):
         assert ui[khoa]
-    assert ui["chon_tat_ca"] == "Chọn tất cả" and ui["bo_chon"] == "Bỏ chọn" and "mọi người chấm" in ui["chon_de_trong"]
+    assert ui["chon_tat_ca"] == "Chọn tất cả" and ui["bo_chon"] == "Bỏ chọn tất cả" and "mọi người chấm" in ui["chon_de_trong"]
     assert "rating-nguoi-cham.js" in he["admin"].get("/admin/").text
     mau = (Path(__file__).resolve().parents[1] / "web/admin/js/page-rating-samples.js").read_text(encoding="utf-8")
     assert 'id: "raters"' not in mau and 'o(t.raters' not in mau                       # không còn ô gõ tên tự do
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="không có node")
+def test_o_chon_nguoi_cham_chay_tren_dom_gia():
+    """Ô chọn nhiều người chấm: lọc, chọn/bỏ, chip, chọn tất cả, bàn phím, giá trị gửi lên, không bao giờ hiện chuỗi [object."""
+    goc = Path(__file__).resolve().parents[1]
+    ui = json.loads((goc / "content/admin_ui.json").read_text(encoding="utf-8"))["mau_cham"]
+    r = subprocess.run([shutil.which("node"), str(Path(__file__).with_name("nguoi_cham_dom_test.js")), str(goc / "web/admin"), json.dumps(ui)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr

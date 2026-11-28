@@ -331,7 +331,7 @@ Chi tiết từng phát hiện, mức độ và việc cần Trang quyết đị
 - Giao diện: nút "Xóa đợt" màu cảnh báo; khung xác nhận nêu số mục và số điểm sẽ xóa. Chữ trong `content/admin_ui.json` (`mau_cham`, `loi`).
 
 ### Bổ sung 28/11/2026: ô chọn người chấm, rút mẫu và xem trước
-- **Người chấm chọn từ danh sách, không gõ tay.** `GET /api/admin/rating/raters` (chỉ admin) trả username của mọi tài khoản `rater` đang hoạt động (không email, không mật khẩu). Form rút mẫu và khung "Sửa người chấm" dùng cùng ô chọn (`web/admin/js/rating-nguoi-cham.js`): chip bấm chọn, có "Chọn tất cả" và "Bỏ chọn".
+- **Người chấm chọn từ danh sách, không gõ tay.** `GET /api/admin/rating/raters` (chỉ admin) trả username của mọi tài khoản `rater` đang hoạt động (không email, không mật khẩu). Form rút mẫu và khung "Sửa người chấm" dùng cùng ô chọn (`web/admin/js/rating-nguoi-cham.js`): ô chọn nhiều có tìm kiếm (combobox, chip trong ô, "Chọn tất cả"/"Bỏ chọn tất cả" cuối danh sách, bàn phím đầy đủ). Lỗi cũ hiện "[object HTMLLabelElement]" do đưa mảng lồng vào `replaceChildren`; đã sửa và có test JS (`tests/nguoi_cham_dom_test.js`).
 - **Server kiểm tra mọi tên** (rút mẫu, kể cả "Xem trước", và sửa đợt): tên không phải rater thật đang hoạt động thì 422 kèm danh sách tên sai, không lưu gì. Script `make_rating_sample.py` dùng chung hàm nên cũng bị kiểm tra.
 - **Không chọn ai = mọi người chấm đều thấy đợt** (ghi dưới ô chọn). Nhãn `that` mà để trống thì hiện cảnh báo vàng.
 - **Tên đã lưu trong đợt nhưng không còn hợp lệ** (ví dụ gõ nhầm từ trước) hiện nhãn "không tồn tại", mặc định bỏ chọn nên bị gỡ khi lưu.

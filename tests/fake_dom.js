@@ -19,7 +19,10 @@ class Nut extends Goc {
   addEventListener(e, f) { (this.on[e] = this.on[e] || []).push(f); }
   dispatch(e, ev = {}) { (this.on[e] || []).forEach((f) => f({ target: this, preventDefault() {}, ...ev })); }
   click() { this.dispatch("click"); }
-  append(...c) { c.forEach((k) => { if (k.parentNode !== undefined) k.parentNode = this; }); this.kids.push(...c); }
+  /** Như trình duyệt thật: thứ không phải nút (chuỗi, mảng, đối tượng) bị đổi thành chuỗi, nên mảng lồng sẽ hiện "[object ...]". */
+  append(...c) { c = c.map((k) => (k instanceof Goc ? k : new Chu(String(k)))); c.forEach((k) => { if (k.parentNode !== undefined) k.parentNode = this; }); this.kids.push(...c); }
+  appendChild(k) { this.append(k); return k; }
+  get nodeType() { return 1; }
   replaceChildren(...c) { this.kids = []; this.append(...c); }
   remove() { if (this.parentNode) this.parentNode.kids = this.parentNode.kids.filter((k) => k !== this); this.parentNode = null; }
   focus() { this.mt.document.activeElement = this; }
@@ -35,7 +38,7 @@ class Nut extends Goc {
   }
 }
 
-class Chu extends Goc { constructor(t) { super(); this.textContent = t; } }
+class Chu extends Goc { constructor(t) { super(); this.textContent = t; } get nodeType() { return 3; } }
 
 /** Tạo môi trường toàn cục giả. ids: danh sách id có sẵn trong HTML khung. api: {đường dẫn: {status, body}}. */
 function taoMoiTruong({ ids, api }) {

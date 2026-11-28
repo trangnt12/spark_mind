@@ -208,12 +208,34 @@ textarea:focus { border-color: var(--xanh-dam); outline: none; }
 /* Ô chọn người chấm và hàng hai nút Xem trước / Rút thật */
 .chon-nguoi-cham { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
 .nhan-truong { font-weight: 700; }
-.chip-khung { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; font-weight: 700; background: var(--trang); border: 2px solid var(--vien); border-radius: 99px; cursor: pointer; }
-.chip input { width: 20px; height: 20px; margin: 0; }
-.chip.chip-chon { color: var(--xanh-dam); background: var(--xanh-nhat); border-color: var(--xanh-dam); }
-.chip.chip-sai { color: var(--loi-chu); background: var(--loi-nhat); cursor: default; }
-.chip:focus-within { outline: 3px solid var(--vang); outline-offset: 2px; }
-.hai-nut { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 14px 0; }
+/* Ô chọn nhiều người chấm có tìm kiếm: cùng kiểu với ô chọn trường/lớp của web (viền xanh nhạt, mũi tên, danh sách thả bo tròn) */
+.cnc-goc { position: relative; }
+.cnc-khung {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 48px; padding: 6px 44px 6px 10px; cursor: text;
+  background: var(--trang) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%231F7A2E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 14px center / 20px no-repeat;
+  border: 2px solid var(--vien); border-radius: 12px;
+}
+.cnc-khung:focus-within { border-color: var(--xanh-dam); outline: 3px solid var(--vang); outline-offset: 2px; }
+.cnc-chips { display: contents; }
+.cnc-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 4px 2px 12px; font-weight: 700; color: var(--xanh-dam); background: var(--xanh-nhat); border: 2px solid var(--xanh-dam); border-radius: 99px; overflow-wrap: anywhere; }
+.cnc-chip.cnc-sai { padding: 2px 12px; color: var(--loi-chu); background: var(--loi-nhat); border-color: var(--loi-chu); }
+.cnc-hang-sai { display: flex; flex-wrap: wrap; gap: 6px; }
+button.cnc-x { min-height: 28px; width: 28px; padding: 0; font-size: 20px; line-height: 1; color: var(--xanh-dam); background: transparent; border-radius: 50%; box-shadow: none; }
+button.cnc-x:hover { background: #fff; }
+button.cnc-x:active:not(:disabled) { transform: none; box-shadow: none; }
+input.cnc-nhap { flex: 1 1 120px; width: auto; min-width: 90px; min-height: 34px; padding: 0 4px; border: 0; background: transparent; outline: none; }
+.cnc-hop { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin-top: 6px; overflow: hidden; background: var(--trang); border: 2px solid var(--vien); border-radius: 14px; box-shadow: 0 8px 20px rgba(31, 45, 36, .15); }
+.cnc-hop.an { display: none; }
+.cnc-ds { max-height: 240px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.cnc-dong, .cnc-trong { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border-bottom: 1px solid var(--xanh-nhat); cursor: pointer; overflow-wrap: anywhere; }
+.cnc-trong { color: var(--chu-phu); cursor: default; }
+.cnc-dong.chon { font-weight: 800; color: var(--xanh-dam); background: var(--xanh-nhat); }
+.cnc-dong.act { box-shadow: inset 4px 0 0 var(--xanh-dam); background: var(--vang-nhat); }
+.cnc-tick { flex: none; width: 22px; height: 22px; line-height: 18px; text-align: center; font-weight: 800; color: #fff; background: var(--trang); border: 2px solid var(--vien); border-radius: 6px; }
+.cnc-dong.chon .cnc-tick { background: var(--xanh); border-color: var(--xanh-dam); }
+.cnc-chan { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px; background: var(--xanh-nhat); border-top: 2px solid var(--vien); }
+.cnc-chan button { margin-top: 0; }
+.cnc-doc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hai-nut { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
 .hai-nut button { width: 100%; }
 
