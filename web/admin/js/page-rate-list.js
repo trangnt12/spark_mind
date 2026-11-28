@@ -54,7 +54,7 @@
       khung.replaceChildren(boLoc(dem, k, ve, t), ds.length ? bang(ds, t) : h("p", {class: "mo-ta"}, t.loc_trong));
     };
     var khung = h("div", {});
-    goc.replaceChildren(h("section", {class: "trang"}, h("h1", {}, t.tieu_de), xongHet ? h("p", {class: "the the-vang", role: "status"}, SM.ui.cham_bai.xong_het) : null, khung));
+    goc.replaceChildren(h("section", {class: "trang"}, h("h1", {}, t.tieu_de), xongHet ? h("p", {class: "the the-vang the-hep giua-chu", role: "status"}, SM.ui.cham_bai.xong_het) : null, khung));
     ve(kieu);
   }
 
@@ -63,7 +63,7 @@
     goc.replaceChildren(h("section", {class: "trang"}, SM.ui.dang_tai));
     SM.api("GET", "/api/rate/bai").then(function (kq) {
       if (!kq.ok) { goc.replaceChildren(h("section", {class: "trang"}, h("p", {class: "loi"}, SM.chuLoi(kq.ma)))); return; }
-      if (!kq.data.tong) { goc.replaceChildren(h("section", {class: "trang"}, h("h1", {}, t.tieu_de), h("div", {class: "the the-vang"}, h("p", {class: "gt-muc"}, t.trong)))); return; }
+      if (!kq.data.tong) { goc.replaceChildren(h("section", {class: "trang trang-dung-mot"}, h("h1", {}, t.tieu_de), h("div", {class: "the the-vang the-hep giua-chu"}, h("p", {class: "gt-muc"}, t.trong)))); return; }
       veDanhSach(goc, kq.data, t);
     });
   };

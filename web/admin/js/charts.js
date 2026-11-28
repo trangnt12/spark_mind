@@ -24,7 +24,7 @@
   }
 
   /* data = [{ngay: "2026-11-01", n: 3}, ...] -> biểu đồ cột. Mỗi cột có <title> (di chuột/đọc màn hình). */
-  SM.bieuDoCot = function (data, nhan) {
+  SM.bieuDoCot = function (data, nhan, buocNhan) {
     var W = 720, H = 240, l = 44, r = 12, t = 12, b = 32, max = Math.max.apply(null, data.map(function (d) { return d.n; }));
     var dinh = dinhTruc(max), rong = (W - l - r) / data.length;
     var svg = S("svg", {viewBox: "0 0 " + W + " " + H, class: "bieu-do", role: "img", "aria-label": nhan});
@@ -34,7 +34,7 @@
       var cot = S("rect", {x: x + rong * 0.15, width: rong * 0.7, y: H - b - cao, height: cao, rx: 3, class: "cot"});
       cot.appendChild(S("title", {}, nhanNgay(d.ngay) + ": " + SM.so(d.n)));
       svg.appendChild(cot);
-      if (i % 5 === 0 || i === data.length - 1) svg.appendChild(S("text", {x: x + rong / 2, y: H - 10, "text-anchor": "middle", class: "chu-bd"}, nhanNgay(d.ngay)));
+      if (i % (buocNhan || 5) === 0 || i === data.length - 1) svg.appendChild(S("text", {x: x + rong / 2, y: H - 10, "text-anchor": "middle", class: "chu-bd"}, nhanNgay(d.ngay)));
     });
     return svg;
   };

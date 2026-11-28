@@ -43,10 +43,25 @@
     shield: ["M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "M9 12l2 2 4-4"],
     cog: ["M4 6h10", "M18 6h2", "M4 12h4", "M12 12h8", "M4 18h12", "M20 18h0", "M16 4v4", "M10 10v4", "M18 16v4"],
     book: ["M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z", "M4 21V5", "M9 8h6"],
-    leaf: ["M5 19c0-8 5-14 15-14 0 10-6 15-14 15", "M5 19c3-5 6-8 10-10"]
+    leaf: ["M5 19c0-8 5-14 15-14 0 10-6 15-14 15", "M5 19c3-5 6-8 10-10"],
+    check: ["M5 12l5 5L20 7"],
+    pen: ["M4 20l4-1 11-11-3-3L5 16z", "M14 6l3 3"],
+    circle: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18"],
+    clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18", "M12 7v5l3 2"],
+    hourglass: ["M6 3h12", "M6 21h12", "M7 3v4l5 5-5 5v4", "M17 3v4l-5 5 5 5v4"],
+    sun: ["M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8", "M12 2v2", "M12 20v2", "M4.9 4.9l1.4 1.4", "M17.7 17.7l1.4 1.4", "M2 12h2", "M20 12h2", "M4.9 19.1l1.4-1.4", "M17.7 6.3l1.4-1.4"],
+    star: ["M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"],
+    ban: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18", "M5.6 5.6l12.8 12.8"],
+    tag: ["M20 12l-8 8-9-9V3h8z", "M7.5 7.5h.01"],
+    bulb: ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3"],
+    chat: ["M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12"],
+    lock: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"],
+    list: ["M8 6h12", "M8 12h12", "M8 18h12", "M4 6h.01", "M4 12h.01", "M4 18h.01"],
+    layers: ["M12 3l9 5-9 5-9-5z", "M3 13l9 5 9-5"],
+    hand: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18", "M8.5 14.5a4.5 4 0 0 0 7 0", "M9 9.5h.01", "M15 9.5h.01"]
   };
-  SM.icon = function (ten) {
-    var s = SM.svg("svg", {viewBox: "0 0 24 24", width: 22, height: 22, "aria-hidden": "true", class: "bieu-tuong",
+  SM.icon = function (ten, kichCo) {
+    var s = SM.svg("svg", {viewBox: "0 0 24 24", width: kichCo || 22, height: kichCo || 22, "aria-hidden": "true", class: "bieu-tuong",
       fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round"});
     (ICON[ten] || []).forEach(function (d) { s.appendChild(SM.svg("path", {d: d})); });
     return s;

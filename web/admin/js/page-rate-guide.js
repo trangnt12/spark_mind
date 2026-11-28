@@ -23,28 +23,38 @@
 
   SM.rateGuide.dungSlide = function (du, opt) {
     var tt = SM.ui.rate_guide, hd = du.huong_dan;
-    var slides = hd.slides.map(function (s) { return {tieu_de: s.tieu_de, noi_dung: SM.noiDungHuongDan.cuaSlide(s, du.bang, tt)}; });
+    var slides = hd.slides.map(function (s) { return {id: s.id, tieu_de: s.tieu_de, noi_dung: SM.noiDungHuongDan.cuaSlide(s, du.bang, tt)}; });
     return SM.slide({t: tt, nhan: hd.tieu_de, slides: slides, khiBoQua: opt.khiBoQua, khiXong: opt.khiXong,
       khiDoi: function (i) { if (i === slides.length - 1) SM.rateGuide.danhDauDaXem(); }});
   };
+
+  /* Đầu mỗi khối ở chế độ đọc toàn bộ: biểu tượng nhỏ màu theo chủ đề + tiêu đề. */
+  function dauKhoi(id, tieuDe) {
+    return h("div", {class: "hd-muc-dau"}, h("span", {class: "hd-muc-icon", "aria-hidden": "true"}, SM.icon(SM.rateChuDe(id).icon, 24)), h("h2", {}, tieuDe));
+  }
 
   /* Mục "Thời gian ước tính": số liệu của CHÍNH người chấm lấy từ trang chủ (không viết cứng số giờ). */
   function mucThoiGian(hd, ca) {
     var tg = SM.ui.rate_home.thoi_gian, co = ca && ca.tb_giay !== null && ca.tb_giay !== undefined;
     var noi = co ? h("ul", {}, h("li", {}, SM.thayThe(hd.thoi_gian.dong, {tb: SM.thoiLuong(ca.tb_giay, tg), con: SM.thoiLuong(ca.con_lai_giay, tg)})), h("li", {class: "mo-ta"}, hd.thoi_gian.chi_ban))
       : h("p", {}, hd.thoi_gian.chua_co);
-    return h("section", {class: "the", id: "hd-thoi-gian"}, h("h2", {}, hd.thoi_gian.tieu_de), noi);
+    return h("section", {class: "the hd-muc mau-" + SM.rateChuDe("thoi_gian").mau, id: "hd-thoi-gian", tabindex: "-1"}, dauKhoi("thoi_gian", hd.thoi_gian.tieu_de), noi);
   }
 
+  function nutMucLuc(m, tt) {
+    return h("li", {}, h("button", {type: "button", class: "phu nho hd-nut-muc mau-" + SM.rateChuDe(m.chuDe).mau, "aria-label": SM.thayThe(tt.toi_muc, {ten: m.ten}), onclick: function () {
+      var el = document.getElementById(m.id); if (el && el.scrollIntoView) el.scrollIntoView({behavior: "smooth", block: "start"}); if (el) el.focus();
+    }}, SM.icon(SM.rateChuDe(m.chuDe).icon, 18), h("span", {}, m.ten)));
+  }
+
+  /* Đọc toàn bộ: mục lục dính bên trái (màn rộng), các khối có tiêu đề và biểu tượng. */
   function veDocHet(du, ca, tt) {
-    var hd = du.huong_dan, ds = hd.slides, muc = ds.map(function (s) { return {id: "hd-" + s.id, ten: s.muc_luc}; }).concat([{id: "hd-thoi-gian", ten: hd.thoi_gian.muc_luc}]);
-    var mucLuc = h("nav", {class: "the hd-muc-luc", "aria-label": tt.muc_luc}, h("h2", {}, tt.muc_luc), h("ul", {}, muc.map(function (m) {
-      return h("li", {}, h("button", {type: "button", class: "phu nho", "aria-label": SM.thayThe(tt.toi_muc, {ten: m.ten}), onclick: function () {
-        var el = document.getElementById(m.id); if (el && el.scrollIntoView) el.scrollIntoView({behavior: "smooth", block: "start"}); if (el) el.focus();
-      }}, m.ten)); })));
+    var hd = du.huong_dan, ds = hd.slides;
+    var muc = ds.map(function (s) { return {id: "hd-" + s.id, ten: s.muc_luc, chuDe: s.id}; }).concat([{id: "hd-thoi-gian", ten: hd.thoi_gian.muc_luc, chuDe: "thoi_gian"}]);
+    var mucLuc = h("nav", {class: "the hd-muc-luc", "aria-label": tt.muc_luc}, h("h2", {}, tt.muc_luc), h("ul", {}, muc.map(function (m) { return nutMucLuc(m, tt); })));
     var phan = ds.map(function (s) {
-      return h("section", {class: "the hd-muc", id: "hd-" + s.id, tabindex: "-1"}, h("h2", {}, s.tieu_de), SM.noiDungHuongDan.cuaSlide(s, du.bang, tt)); });
-    return h("div", {class: "hd-doc-het"}, mucLuc, phan, mucThoiGian(hd, ca));
+      return h("section", {class: "the hd-muc mau-" + SM.rateChuDe(s.id).mau, id: "hd-" + s.id, tabindex: "-1"}, dauKhoi(s.id, s.tieu_de), SM.noiDungHuongDan.cuaSlide(s, du.bang, tt)); });
+    return h("div", {class: "hd-doc-het"}, mucLuc, h("div", {class: "hd-cac-muc"}, phan, mucThoiGian(hd, ca)));
   }
 
   function veNutChuyen(che, tt) {

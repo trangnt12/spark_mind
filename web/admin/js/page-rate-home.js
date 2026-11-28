@@ -1,4 +1,4 @@
-/* Trang chủ của người chấm (#/rate-home): vài số lớn về tiến độ theo BÀI, một nút lớn "Tiếp tục chấm", liên kết hướng dẫn.
+/* Trang chủ của người chấm (#/rate-home): thẻ số, biểu đồ vòng và cột, tiến độ hai phần, nút lớn "Tiếp tục chấm", liên kết hướng dẫn.
    Dữ liệu từ GET /api/rate/home: chỉ số liệu của CHÍNH người đăng nhập (không có điểm đã cho, không có số liệu người khác). */
 (function () {
   "use strict";
@@ -6,23 +6,6 @@
   var h = SM.h;
   SM.trang = SM.trang || {};
   var DA_HIEN_SLIDE = "sm_rate_slide_da_hien";   // sessionStorage: chỉ tự bật slide một lần mỗi lần mở trình duyệt
-
-  function oSo(nhan, giaTri, phu) {
-    return h("div", {class: "o-so o-so-lon"}, h("span", {class: "o-nhan"}, nhan), h("span", {class: "o-gia-tri"}, giaTri), phu ? h("span", {class: "mo-ta"}, phu) : null);
-  }
-
-  /* Hàng số lớn: đã xong, đang dở, chưa chấm (kèm thanh tiến độ tổng). */
-  function hangTienDo(d, t) {
-    var chu = SM.thayThe(t.xong_gia_tri, {n: SM.so(d.xong), tong: SM.so(d.tong)});
-    return h("section", {class: "the"}, h("div", {class: "luoi-o"}, oSo(t.xong, chu), oSo(t.dang_do, SM.so(d.dang_do)), oSo(t.chua, SM.so(d.chua))),
-      h("progress", {class: "tien-do-tong", max: d.tong || 1, value: d.xong, "aria-label": t.tien_do_tong + ": " + chu}));
-  }
-
-  /* Hai số về thời gian: trung bình mỗi bài và ước tính còn lại (chỉ dựa vào thời gian chấm của chính người này). */
-  function hangThoiGian(d, t) {
-    var tg = t.thoi_gian;
-    return h("div", {class: "luoi-o"}, oSo(t.tb_bai, SM.thoiLuong(d.tb_giay, tg)), oSo(t.con_lai, SM.thoiLuong(d.con_lai_giay, tg), t.uoc_tinh));
-  }
 
   /* Bộ slide lần đầu: lớp phủ có nút Bỏ qua. Không bao giờ bị kẹt: Esc hoặc Bỏ qua đều đóng. */
   function moSlideLanDau(goc, the) {
@@ -44,18 +27,20 @@
     return the;
   }
 
-  /* Nút lớn: bài chưa xong đầu tiên; xong hết thì lời cảm ơn và nút xem danh sách. */
+  /* Nút lớn "Tiếp tục chấm": bài chưa xong đầu tiên. Không có bài thì nút bị khóa; xong hết thì thêm lời cảm ơn và nút xem danh sách. */
   function hangNut(d, t) {
     var xemHd = h("a", {class: "nut-lien", href: "#/rate-guide"}, t.xem_huong_dan);
-    if (d.tiep_ma) return h("div", {class: "thao-tac hang-nut-lon"}, h("a", {class: "nut-chinh nut-lon", href: "#/rate/" + d.tiep_ma}, t.tiep_tuc), xemHd);
-    return h("div", {}, h("p", {class: "the the-vang", role: "status"}, t.xong_het), h("div", {class: "thao-tac"}, h("a", {class: "nut-chinh", href: "#/rate"}, t.xem_ds), xemHd));
+    var tiep = d.tiep_ma ? h("a", {class: "nut-chinh nut-lon", href: "#/rate/" + d.tiep_ma}, t.tiep_tuc) : h("button", {type: "button", class: "nut-lon", disabled: true}, t.tiep_tuc);
+    var cam = d.tong && !d.tiep_ma ? [h("p", {class: "the the-vang the-hep giua-chu", role: "status"}, t.xong_het), h("a", {class: "nut-chinh", href: "#/rate"}, t.xem_ds)] : null;
+    return h("div", {}, cam && cam[0], h("div", {class: "thao-tac hang-nut-lon"}, tiep, cam && cam[1], xemHd));
   }
 
+  /* Trang chủ luôn đủ thẻ và biểu đồ, kể cả khi chưa được giao bài (số 0, biểu đồ rỗng). */
   function veTrangChu(goc, d) {
-    var t = SM.ui.rate_home, the = d.da_xem_huong_dan ? null : theNhac(goc);
-    var noi = d.co_dot ? [hangTienDo(d, t), hangThoiGian(d, t), hangNut(d, t)]
-      : [h("div", {class: "the the-vang"}, h("p", {class: "gt-muc"}, t.khong_co_bai), h("p", {class: "mo-ta"}, t.khong_co_bai_phu))];
-    goc.replaceChildren(h("section", {class: "trang trang-chu-cham"}, h("h1", {}, SM.thayThe(t.chao, {ten: d.ten})), the, noi));
+    var t = SM.ui.rate_home, the = d.da_xem_huong_dan ? null : theNhac(goc), V = SM.rateHomeVe;
+    var chuaGiao = d.co_dot ? null : h("div", {class: "the the-vang giua-chu"}, h("p", {class: "gt-muc"}, t.khong_co_bai), h("p", {class: "mo-ta"}, t.khong_co_bai_phu));
+    goc.replaceChildren(h("section", {class: "trang trang-chu-cham"}, h("h1", {}, SM.thayThe(t.chao, {ten: d.ten})), the, chuaGiao,
+      V.cacThe(d, t), h("div", {class: "luoi-bd"}, V.vong(d, t), V.cot(d, t)), V.hai_phan(d, t), hangNut(d, t)));
     if (the && !sessionStorage.getItem(DA_HIEN_SLIDE)) { sessionStorage.setItem(DA_HIEN_SLIDE, "1"); moSlideLanDau(goc, the); }
   }
 

@@ -11,7 +11,7 @@ const { kiem, ketThuc } = boKiem();
 const ma = (f) => fs.readFileSync(path.join(thuMuc, "js", f), "utf-8");
 
 const mt = taoMoiTruong({ ids: [], api: {} });
-(0, eval)(["dom.js", "rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-muc.js", "page-rate.js", "page-rate-list.js"].map(ma).join("\n"));
+(0, eval)(["dom.js", "charts.js", "rating-chung.js", "rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "page-rate-home.js", "page-rate-guide.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-muc.js", "page-rate.js", "page-rate-list.js"].map(ma).join("\n"));
 const SM = global.window.SM;
 SM.ui = UI;
 SM.chuLoi = (m) => "LOI:" + m;
@@ -179,14 +179,14 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   SM.trang.danhSachBai(gt); await cho(); await cho();
   kiem(gt.textContent.includes("Chưa có bài nào được giao cho bạn"), "chưa được giao bài: có thông báo");
 
-  slideTest();
+  await slideTest();
   ketThuc();
 })();
 
 // --- slide ---
-function slideTest() {
+async function slideTest() {
   const tt = UI.rate_guide;
-  const slides = HD.slides.map((s) => ({ tieu_de: s.tieu_de, noi_dung: SM.noiDungHuongDan.cuaSlide(s, BANG, tt) }));
+  const slides = HD.slides.map((s) => ({ id: s.id, tieu_de: s.tieu_de, noi_dung: SM.noiDungHuongDan.cuaSlide(s, BANG, tt) }));
   kiem(slides.length === 10, "10 slide");
   let boQua = 0, xong = 0, doi = [];
   const s = SM.slide({ t: tt, nhan: "x", slides, khiBoQua: () => boQua++, khiXong: () => xong++, khiDoi: (i) => doi.push(i) });
@@ -220,4 +220,30 @@ function slideTest() {
   s.den(7);
   kiem(el.textContent.includes("Giảm rác thải nhựa trong căng tin trường.") && el.textContent.includes("Gợi ý: Thêm ý mới 1, Khác bản gốc 1, Khả thi 5") && el.textContent.includes("Gợi ý: Thêm ý mới 3, Khác bản gốc 4, Khả thi 1"), "slide ví dụ có tình huống và gợi ý điểm");
   s.den(3); kiem(el.textContent.includes(BANG.game1.nhom[7].ten) && el.textContent.includes("Không chấm được"), "slide Phần 1 hiện bảng nhóm A–H và X từ rating_guide.json");
+  // --- giao diện slide mới: thẻ lớn, hình minh họa, màu theo chủ đề, thanh tiến độ, quy tắc có biểu tượng, bảng màu, ví dụ ba thẻ ---
+  const lop = (n, c) => (n.attrs.class || "").split(" ").includes(c);
+  const the = (goc, c) => tim(goc, (n) => lop(n, c));
+  s.den(0); const mauDau = el.attrs.class;
+  kiem(/mau-xanh/.test(mauDau) && the(el, "hinh-mh").length === 1, "slide chào: màu xanh và có hình minh họa SVG");
+  const tt0 = the(el, "slide-thanh")[0];
+  kiem(tt0.attrs.value === "1" && tt0.attrs.max === "10", "thanh tiến độ slide 1/10");
+  s.den(2); kiem(/mau-do/.test(el.attrs.class) && el.attrs.class !== mauDau, "slide quy tắc đổi màu nhấn khác slide chào");
+  kiem(the(el, "hd-ds-dau").length === 8 && the(el, "hd-cam").length === 3 && the(el, "hd-nen").length === 5, "quy tắc: 8 dòng có biểu tượng, 3 dấu cấm (Không...) và 5 dấu tích: " + [the(el, "hd-ds-dau").length, the(el, "hd-cam").length, the(el, "hd-nen").length, dang(el)]);
+  kiem(the(el, "hd-ds-dau").every((n) => tim(n, (x) => x.tag === "svg").length === 1), "mỗi quy tắc có một biểu tượng SVG");
+  kiem(tim(el, (n) => n.tag === "progress")[0].attrs.value === "3", "thanh tiến độ cập nhật 3/10");
+  s.den(3); kiem(the(el, "huy-hieu-nhom").length === 9 && the(el, "bang-nhom").length === 1, "bảng nhóm: 9 huy hiệu nhóm (A–H, X)");
+  s.den(6); kiem(tim(el, (n) => n.tag === "th" && n.attrs["data-diem"]).length === 5 && tim(el, (n) => n.tag === "td" && n.attrs["data-diem"] === "3").length === 3, "bảng mốc có cột 1–5 để tô nổi 1/3/5");
+  s.den(7); kiem(the(el, "hd-y-tuong").length === 3 && the(el, "huy-hieu").length === 9 && the(el, "hd-luoi-y").length === 1, "ví dụ: ba thẻ A, B, C, mỗi thẻ ba huy hiệu điểm");
+  kiem(the(the(el, "huy-hieu")[0], "huy-hieu").length === 1 && el.textContent.includes(tt.diem_them_y) && el.textContent.includes(tt.diem_khac) && el.textContent.includes(tt.diem_kha_thi), "huy hiệu có tên ba tiêu chí");
+
+  // --- đọc toàn bộ: mục lục bên trái, khối có tiêu đề và biểu tượng ---
+  traLoi = { "GET /api/rate/rater-guide": { ok: true, data: { huong_dan: HD, bang: BANG } }, "GET /api/rate/home": { ok: true, data: { tb_giay: 100, con_lai_giay: 200 } },
+    "POST /api/rate/guide-seen": { ok: true, data: {} } };
+  const gd = new (global.document.createElement("div").constructor)("div", mt);
+  SM.trang.huongDan(gd, "doc"); await cho(); await cho(); await cho();
+  const mucLuc = the(gd, "hd-muc-luc")[0];
+  kiem(mucLuc && tim(mucLuc, (n) => n.tag === "button").length === 11, "mục lục có 11 mục (10 slide + thời gian)");
+  kiem(the(gd, "hd-muc").length === 11 && the(gd, "hd-muc-icon").length === 11, "11 khối, mỗi khối có biểu tượng và tiêu đề");
+  kiem(the(gd, "hd-doc-het").length === 1 && the(gd, "hd-doc-het")[0].kids[0] === mucLuc, "mục lục là cột đầu của bố cục (dính bên trái trên màn rộng)");
+
 }

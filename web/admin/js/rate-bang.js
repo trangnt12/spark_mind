@@ -6,20 +6,20 @@
   var h = SM.h;
 
   function hangNhom(n) {
-    return h("tr", {}, h("th", {scope: "row"}, n.ma), h("td", {}, n.ten), h("td", {}, n.vi_du || n.mo_ta || ""));
+    return h("tr", {}, h("th", {scope: "row"}, h("span", {class: "huy-hieu-nhom"}, n.ma)), h("td", {}, n.ten), h("td", {}, n.vi_du || n.mo_ta || ""));
   }
 
   SM.rateBang = {
     nhom: function (g, t) {
       var hang = g.nhom.concat([g.khong_cham_duoc]).map(hangNhom);
-      return h("div", {class: "cuon-ngang"}, h("table", {class: "bang bang-nho"},
+      return h("div", {class: "cuon-ngang"}, h("table", {class: "bang bang-nho bang-nhom"},
         h("thead", {}, h("tr", {}, h("th", {scope: "col"}, t.cot_nhom), h("th", {scope: "col"}, t.cot_ten), h("th", {scope: "col"}, t.cot_vi_du))),
         h("tbody", {}, hang)));
     },
     moc: function (g) {
       var diem = [1, 2, 3, 4, 5];
       return h("div", {class: "cuon-ngang"}, h("table", {class: "bang bang-nho bang-moc"},
-        h("thead", {}, h("tr", {}, h("th", {scope: "col"}, ""), diem.map(function (d) { return h("th", {scope: "col"}, d); }))),
+        h("thead", {}, h("tr", {}, h("th", {scope: "col"}, ""), diem.map(function (d) { return h("th", {scope: "col", "data-diem": d}, d); }))),
         h("tbody", {}, g.tieu_chi.map(function (c) {
           return h("tr", {}, h("th", {scope: "row"}, c.ten), diem.map(function (d) { return h("td", {"data-diem": d}, c.moc[d]); }));
         }))));

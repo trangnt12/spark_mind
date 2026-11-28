@@ -57,7 +57,7 @@ def test_trang_chu_chi_cua_nguoi_goi_va_khong_ro_ri(he):
     r1, r2 = he["r1"].get("/api/rate/home"), he["r2"].get("/api/rate/home")
     assert r1.json()["xong"] == 1 and r2.json()["xong"] == 0 and r2.json()["dang_do"] == 1 and r2.json()["tb_giay"] is None   # mỗi người một số
     for r in (r1, r2):
-        assert set(r.json()) == {"ten", "tong", "xong", "dang_do", "chua", "tb_giay", "con_lai_giay", "tiep_ma", "dot", "co_dot", "da_xem_huong_dan"}
+        assert set(r.json()) == {"ten", "tong", "xong", "dang_do", "chua", "tb_giay", "con_lai_giay", "tiep_ma", "dot", "co_dot", "da_xem_huong_dan", "theo_ngay", "hom_nay", "phan1", "phan2"}
         for cam in TU_CAM:
             assert cam not in r.text.lower(), cam
     assert "cham2" not in r1.text and "cham1" not in r2.text and "them_y_moi" not in r1.text and '"nhom"' not in r1.text   # không trả điểm đã cho
@@ -178,7 +178,7 @@ def test_js_khong_viet_cung_chu_cua_bang_nhom_va_bang_moc():
 def test_trang_khung_nap_du_script_va_route_moi_nam_trong_quet_quyen(he):
     from test_admin_auth import duyet_route, route_thieu_kiem_quyen
     trang = he["admin"].get("/admin/").text
-    for f in ("rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-muc.js", "page-rate-guide.js", "page-rate-home.js", "page-rate-list.js", "page-rate.js"):
+    for f in ("rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-muc.js", "page-rate-guide.js", "page-rate-home.js", "page-rate-list.js", "page-rate.js"):
         assert f"js/{f}" in trang
     cac = {d for d, r, _ in duyet_route(main.app.routes)}
     assert {"/api/rate/home", "/api/rate/rater-guide", "/api/rate/guide-seen", "/api/rate/bai", "/api/rate/bai/{bai_ma}"} <= cac
@@ -193,3 +193,26 @@ def test_slide_va_phan_cham_chay_tren_dom_gia():
             str(GOC_REPO / "content/rater_guide.json"), str(GOC_REPO / "content/rating_guide.json")]
     r = subprocess.run(lenh, capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="không có node")
+def test_trang_chu_day_du_khi_rong_va_khung_app_tren_dom_gia():
+    """Trang chủ luôn đủ thẻ và biểu đồ khi dữ liệu rỗng; rater mở trang gốc vào Trang chủ; thanh trên không còn Đăng xuất/Đổi mật khẩu, thanh bên có."""
+    lenh = [shutil.which("node"), str(Path(__file__).with_name("rater_home_dom_test.js")), str(GOC_REPO / "web/admin"), str(GOC_REPO / "content/admin_ui.json")]
+    r = subprocess.run(lenh, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_thong_ke_trang_chu_theo_ngay_va_hai_phan(he):
+    """Số bài chấm xong theo ngày (7 ngày), hôm nay, tiến độ Phần 1/Phần 2: chỉ của người gọi, bài xong mới tính."""
+    d = he["r1"].get("/api/rate/home").json()
+    assert len(d["theo_ngay"]) == 7 and all(x["n"] == 0 for x in d["theo_ngay"]) and d["hom_nay"] == 0
+    assert d["phan1"] == {"xong": 0, "tong": 6} and d["phan2"] == {"xong": 0, "tong": 4}
+    cham_ca_bai(he, "r1", "B-0001")
+    cham_muc(he, "r1", muc_cua(he["db"])[5], {"nhom": "A"})                          # bài 2 mới dở: không tính vào số bài xong
+    d = he["r1"].get("/api/rate/home").json()
+    assert d["hom_nay"] == 1 and d["theo_ngay"][-1]["n"] == 1 and sum(x["n"] for x in d["theo_ngay"]) == 1
+    assert d["phan1"] == {"xong": 4, "tong": 6} and d["phan2"] == {"xong": 2, "tong": 4}
+    d2 = he["r2"].get("/api/rate/home").json()
+    assert d2["hom_nay"] == 0 and d2["phan1"]["xong"] == 0
+    assert he["admin"].get("/api/rate/home").json()["theo_ngay"] == []               # admin xem thử: không có bài

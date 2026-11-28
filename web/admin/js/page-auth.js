@@ -67,7 +67,7 @@
     }, function (data) { SM.csrf = data.csrf_token; khiXong(data); });
     var tieuDe = batBuoc ? t.tieu_de_bat_buoc : t.tieu_de;
     goc.replaceChildren(batBuoc ? khung(tieuDe, t.mo_ta_bat_buoc, form)
-      : h("section", {class: "trang"}, h("h1", {}, tieuDe), h("div", {class: "the the-hep"}, form)));
+      : h("section", {class: "trang trang-dung-mot"}, h("h1", {}, tieuDe), h("div", {class: "the the-hep"}, form)));
     form.current.focus();
   };
 

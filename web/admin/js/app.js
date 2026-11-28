@@ -22,7 +22,7 @@
     {duong: "/settings", vaiTro: ["admin", "viewer"], icon: "cog", ten: function (u) { return u.dieu_huong.cai_dat; }, nhom: "cau_hinh", ve: function (g) { SM.trang.caiDat(g); }},
     {duong: "/health", vaiTro: ["admin", "viewer"], icon: "shield", ten: function (u) { return u.dieu_huong.suc_khoe; }, nhom: "he_thong", ve: function (g) { SM.trang.sucKhoe(g); }},
     {duong: "/cleanup", vaiTro: ["admin"], icon: "trash", ten: function (u) { return u.dieu_huong.don_dep; }, nhom: "he_thong", ve: function (g) { SM.trang.donDep(g); }},
-    {duong: "/password", vaiTro: ["admin", "viewer", "rater"], menuVaiTro: ["rater"], nhom: "rater", icon: "key", ten: function (u) { return u.dieu_huong.doi_mat_khau; },
+    {duong: "/password", vaiTro: ["admin", "viewer", "rater"], an: true, icon: "key", ten: function (u) { return u.dieu_huong.doi_mat_khau; },
       ve: function (g) { SM.trang.doiMatKhau(g, false, function () { alert(SM.ui.doi_mat_khau.da_doi); vaoTrangChu(); }); }}
   ];
   var NHOM_MENU = ["rater", "tong_quan", "cham_bai", "huong1", "huong2", "cham_diem", "cau_hinh", "he_thong"];
@@ -54,14 +54,21 @@
       if (ui.nhom[n]) kq.push(h("p", {class: "tieu-de-nhom chu-menu"}, ui.nhom[n]), h("div", {class: "vach-nhom", "aria-hidden": "true"}));
       ds.forEach(function (m) { kq.push(mucMenu(m)); });
     });
-    if (SM.me.role === "rater") kq.push(h("button", {type: "button", class: "muc-menu muc-dang-xuat", title: ui.dieu_huong.dang_xuat, onclick: dangXuat}, SM.icon("logout"), h("span", {class: "chu-menu"}, ui.dieu_huong.dang_xuat)));
     return kq;
+  }
+
+  /* Cuối menu bên (mọi vai trò): Đổi mật khẩu và Đăng xuất. Hai mục này KHÔNG còn ở thanh trên. */
+  function menuCuoi(ui) {
+    return h("div", {class: "menu-cuoi"}, h("div", {class: "vach-nhom", "aria-hidden": "true"}),
+      mucMenu({duong: "/password", icon: "key", ten: ui.dieu_huong.doi_mat_khau}),
+      h("button", {type: "button", class: "muc-menu muc-dang-xuat", title: ui.dieu_huong.dang_xuat, onclick: dangXuat}, SM.icon("logout"), h("span", {class: "chu-menu"}, ui.dieu_huong.dang_xuat)));
   }
 
   function thanhBen(ui) {
     return h("aside", {class: "thanh-ben", id: "thanh-ben", "aria-label": ui.dieu_huong.menu_chinh},
       h("div", {class: "logo-ben"}, SM.icon("leaf"), h("span", {class: "chu-menu"}, ui.ten_trang)),
       h("nav", {}, menuNhom(ui)),
+      menuCuoi(ui),
       h("button", {class: "phu nho nut-thu-gon", type: "button", "aria-label": ui.dieu_huong.thu_gon, title: ui.dieu_huong.thu_gon, onclick: function () {
         var gon = document.body.classList.toggle("thu-gon");
         try { localStorage.setItem("sm_thu_gon", gon ? "1" : "0"); } catch (e) { /* bỏ qua nếu bị chặn */ }
@@ -72,9 +79,7 @@
     return h("header", {class: "thanh-tren"},
       h("button", {class: "phu nho nut-menu", type: "button", "aria-label": ui.dieu_huong.mo_menu, onclick: function () { document.body.classList.toggle("mo-ngan-keo"); }}, SM.icon("menu")),
       h("div", {class: "khoang"}),
-      h("div", {class: "nguoi-dung"}, h("strong", {}, SM.me.display_name), h("span", {class: "vai-tro"}, ui.vai_tro[SM.me.role])),
-      h("a", {class: "nut-lien", href: "#/password", title: ui.dieu_huong.doi_mat_khau}, SM.icon("key"), h("span", {class: "chu-an-nho"}, ui.dieu_huong.doi_mat_khau)),
-      h("button", {class: "phu nho", type: "button", onclick: dangXuat}, SM.icon("logout"), h("span", {class: "chu-an-nho"}, ui.dieu_huong.dang_xuat)));
+      h("div", {class: "nguoi-dung"}, h("strong", {}, SM.me.display_name), h("span", {class: "vai-tro"}, ui.vai_tro[SM.me.role])));
   }
 
   function dungKhung() {
@@ -87,7 +92,7 @@
 
   function danhDauMenu(duong) {
     var goc2 = duong.replace(/^(\/data\/[a-z_0-9]+).*$/, "$1").replace(/^\/rate\/.*$/, "/rate").replace(/^\/rate-guide\/all$/, "/rate-guide");   // trang chi tiết thì đánh dấu mục của bảng
-    document.querySelectorAll(".muc-menu").forEach(function (a) {
+    document.querySelectorAll("a.muc-menu").forEach(function (a) {
       var chon = a.getAttribute("data-duong") === goc2;
       a.classList.toggle("dang-chon", chon);
       if (chon) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -106,6 +111,7 @@
   function dinhTuyen() {
     var duong = duongHienTai(), noiDung = document.getElementById("noi-dung");
     if (!noiDung) return;
+    if (duong === "/" && SM.me.role === "rater") { location.hash = "#" + trangMacDinh(); return; }   // người chấm không có trang "/": luôn về Trang chủ của mình
     document.body.classList.remove("mo-ngan-keo");
     if (SM.trang.roiChamBai) SM.trang.roiChamBai();   // mỗi lần đổi trang: lưu nháp bài đang chấm dở (nếu có)
     danhDauMenu(duong);
@@ -127,32 +133,35 @@
   function hienTrangDangNhap() {
     SM.me = null; SM.csrf = "";
     document.body.classList.remove("mo-ngan-keo");
-    SM.trang.dangNhap(goc, function () { khoiDong(); });
+    SM.trang.dangNhap(goc, function () { khoiDong(true); });
   }
 
   function dangXuat() {
     SM.api("POST", "/api/auth/logout", {}).then(function () { location.hash = "#/"; hienTrangDangNhap(); });
   }
 
-  function vaoUngDung() {
+  function vaoUngDung(moiDangNhap) {
     if (SM.me.must_change_password) {   // lần đăng nhập đầu: phải đặt mật khẩu mới rồi mới thấy các trang khác
-      SM.trang.doiMatKhau(goc, true, function () { khoiDong(); });
+      SM.trang.doiMatKhau(goc, true, function () { khoiDong(true); });
       return;
     }
     var nap = SM.me.role === "rater" ? Promise.resolve({ok: true, data: {bang: []}}) : SM.api("GET", "/api/admin/data");
     nap.then(function (kq) {
       SM.tables = kq.ok ? kq.data.bang : [];
       dungKhung();
-      if (!location.hash || location.hash === "#") location.hash = "#" + trangMacDinh();
+      var macDinh = "#" + trangMacDinh();
+      if (!location.hash || location.hash === "#" || (moiDangNhap && SM.me.role === "rater")) {   // vừa đăng nhập: người chấm luôn vào Trang chủ
+        if (location.hash !== macDinh) { location.hash = macDinh; return; }   // hashchange sẽ gọi dinhTuyen
+      }
       dinhTuyen();
     });
   }
 
-  function khoiDong() {
+  function khoiDong(moiDangNhap) {
     SM.api("GET", "/api/auth/me").then(function (kq) {
       if (!kq.ok) { hienTrangDangNhap(); return; }
       SM.me = kq.data; SM.csrf = kq.data.csrf_token;
-      vaoUngDung();
+      vaoUngDung(moiDangNhap);
     });
   }
 

@@ -31,6 +31,9 @@ def _gom(db, username: str) -> tuple:
     return [d for d in dot if any(b["dot"] == d["name"] for b in ds)], ds, diem
 
 
+gom_bai = _gom   # tên công khai cho các module thống kê chỉ đọc (rater_thong_ke)
+
+
 def _tom_tat_bai(b: dict, diem: dict, vi_tri: int) -> dict:
     """Một dòng trong danh sách bài (không có nội dung)."""
     muc = b["muc"]
