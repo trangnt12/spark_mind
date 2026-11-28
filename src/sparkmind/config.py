@@ -37,7 +37,7 @@ CO_KHOANG_GIAN_DOAN_MS = 180_000     # một khoảng cách (đã trừ thời g
 CO_AN_TAB_GIAN_DOAN_MS = 120_000     # tổng thời gian ẩn tab của một bước dài hơn 2 phút = bi_gian_doan
 CO_COPY_GIU_TU_GOC = 0.8             # copy_ai_goc (game 3): tỉ lệ từ của câu gốc AI còn trong bài >= mức này ...
 CO_COPY_TU_MOI_TOI_DA = 0.4          # ... VÀ tỉ lệ từ mới (không có trong câu gốc) < mức này. Ngưỡng TẠM, chỉnh sau pilot 29/11
-CO_THAM_KHAO = ("bi_gian_doan",)     # cờ chỉ để tham khảo: KHÔNG tính vào flag_count
+CO_THAM_KHAO = ("bi_gian_doan", "game2_chon_het_hoac_khong")     # cờ chỉ để tham khảo: KHÔNG tính vào flag_count
 THOI_GIAN_CAU_TOI_DA_MS = 86_400_000 # chặn số vô lý từ trình duyệt (1 ngày)
 
 MUC_TIEU_HUONG1 = 1000                # số form mục tiêu của hướng 1

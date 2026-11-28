@@ -1,10 +1,11 @@
 """Luật gắn cờ chống gian lận cho hướng 2 (web). Chỉ tính toán thuần túy, không đọc/ghi database.
 
 CHỈ GẮN CỜ: không xóa dữ liệu, không báo cho người chơi. Mọi ngưỡng nằm ở config.py (CO_*).
-Mỗi cờ là một chuỗi "mã:bước", ví dụ "lam_qua_nhanh:form_b". Bốn mã cờ:
+Mỗi cờ là một chuỗi "mã:bước", ví dụ "lam_qua_nhanh:form_b". Các mã cờ:
   lam_qua_nhanh : nhiều câu trả lời quá nhanh, hoặc cả bước làm xong quá sớm
   mot_dap_an    : chọn cùng một mức cho mọi câu Likert của khối
   bi_gian_doan  : có khoảng nghỉ dài hoặc ẩn tab lâu (CHỈ THAM KHẢO, không tính vào flag_count)
+  game2_chon_het_hoac_khong : (chỉ game 2) chọn tất cả các ý hoặc không chọn ý nào; KHÔNG dùng điểm đúng/sai (CHỈ THAM KHẢO, không tính vào flag_count)
   copy_ai_goc   : (chỉ game 3) bài giữ >= 80% từ của câu gốc AI và có < 40% từ mới (config.CO_COPY_*)
 Dữ liệu thời gian do trình duyệt gửi nên có thể bị giả: chỉ dùng để gắn cờ, không để loại người chơi.
 """
@@ -28,7 +29,7 @@ def dem_co(cac_co: list) -> int:
 def tat_ca_co_co_the() -> list:
     """Mọi chuỗi cờ có thể có (dùng cho bộ lọc và thống kê ở trang quản trị)."""
     return ([f"lam_qua_nhanh:{b}" for b in BUOC] + [f"mot_dap_an:{b}" for b in ("form_b", "khoi_c")]
-            + [f"bi_gian_doan:{b}" for b in ("form_b", "khoi_c")] + ["copy_ai_goc:game3"])
+            + [f"bi_gian_doan:{b}" for b in ("form_b", "khoi_c")] + ["game2_chon_het_hoac_khong:game2", "copy_ai_goc:game3"])
 
 
 def _khoang(tg: dict | None) -> list:
@@ -84,6 +85,14 @@ def co_cua_game(buoc: str, tong_giay: float | None) -> list:
     return [f"lam_qua_nhanh:{buoc}"] if qua_nhanh_tong(buoc, tong_giay) else []
 
 
+def game2_chon_het_hoac_khong(da_chon: list | None, so_y: int | None) -> bool:
+    """Chọn tất cả các ý hoặc không chọn ý nào (không xét đúng/sai). Không biết tổng số ý thì không xét."""
+    if not so_y:
+        return False
+    so_chon = len(set(da_chon or []))
+    return so_chon == 0 or so_chon == so_y
+
+
 def tach_tu(chu: str) -> list:
     """Từ đã chuẩn hóa: chữ thường, bỏ dấu câu (giữ chữ có dấu tiếng Việt và số)."""
     return re.findall(r"\w+", (chu or "").lower())
@@ -120,9 +129,10 @@ def co_cua_game3(cac_muc: list, ai_goc: dict | None, tong_giay: float | None = N
     return co
 
 
-def tinh_co(hanh_vi: dict | None, tu_danh_gia: dict | None, game: dict, ai_goc: dict | None = None) -> list:
+def tinh_co(hanh_vi: dict | None, tu_danh_gia: dict | None, game: dict, ai_goc: dict | None = None, so_y_game2: int | None = None) -> list:
     """Toàn bộ cờ của một người từ dữ liệu đã lưu. `game` = {1: bản ghi game 1 đã nộp, 2: ..., 3: ...} (chỉ game đã nộp).
     `ai_goc` = {id tình huống game 3: câu gốc của AI}; không truyền thì bỏ qua cờ copy_ai_goc.
+    `so_y_game2` = tổng số ý của game 2 (từ content); không truyền thì bỏ qua cờ game2_chon_het_hoac_khong.
 
     Thuần túy và có thứ tự cố định nên tính lại bao nhiêu lần cũng ra cùng kết quả (idempotent).
     """
@@ -136,6 +146,8 @@ def tinh_co(hanh_vi: dict | None, tu_danh_gia: dict | None, game: dict, ai_goc: 
     for so in (1, 2):
         if so in game:
             co += co_cua_game(f"game{so}", game[so].get("duration_sec"))
+    if 2 in game and game2_chon_het_hoac_khong((game[2].get("answer") or {}).get("selected_ids"), so_y_game2):
+        co.append("game2_chon_het_hoac_khong:game2")
     if 3 in game:
         co += co_cua_game3((game[3].get("answer") or {}).get("tinh_huong") or [], ai_goc, game[3].get("duration_sec"))
     return co

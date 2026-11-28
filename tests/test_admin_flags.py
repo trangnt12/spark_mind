@@ -31,7 +31,7 @@ def test_registry_hop_le_va_co_cot_loc_co():
     p = reg.BANG["participants"]
     assert {"flag_count", "flags"} <= {k for k, *_ in p["cot"]}
     loc = {k: lc for k, _, _, lc in p["loc"]}
-    assert "flag_count" in loc and set(loc["flags"]) == set(reg.LUA_CHON_CO) and len(loc["flags"]) == 10
+    assert "flag_count" in loc and set(loc["flags"]) == set(reg.LUA_CHON_CO) and len(loc["flags"]) == 11 and "game2_chon_het_hoac_khong:game2" in loc["flags"]
 
 
 def test_thong_ke_so_nguoi_bi_tung_co_va_gian_doan_khong_vao_so_sanh(db, ba_nguoi):
@@ -40,7 +40,7 @@ def test_thong_ke_so_nguoi_bi_tung_co_va_gian_doan_khong_vao_so_sanh(db, ba_nguo
     assert c["theo_co"] == {"lam_qua_nhanh:form_b": 1, "bi_gian_doan:khoi_c": 1, "bi_gian_doan:form_b": 1}
     assert c["theo_ma"] == {"lam_qua_nhanh": 1, "bi_gian_doan": 2}
     assert c["co_it_nhat_mot"] == 1 and c["khong_co"] == 2     # người chỉ bị bi_gian_doan vẫn tính là "không có cờ"
-    assert c["tham_khao"] == ["bi_gian_doan"]
+    assert c["tham_khao"] == ["bi_gian_doan", "game2_chon_het_hoac_khong"]
 
 
 def test_thong_ke_dem_nguoi_khong_dem_co(db):
@@ -151,3 +151,12 @@ def test_admin_tao_ma_co_batch_va_kiem_tra_ten_lo(db):
     assert xau.status_code == 422
     khong_lo = c.post("/api/admin/data/access_codes", json={"code": "ABCD2347", "source": "hired_team", "data_label": "thu"})
     assert khong_lo.status_code == 201 and db["access_codes"].find_one({"code": "ABCD2347"}).get("batch") is None
+
+
+def test_co_game2_hien_o_thong_ke_nhung_khong_vao_so_sanh(db, ba_nguoi):
+    """Người chỉ bị cờ game2_chon_het_hoac_khong vẫn tính là "không có cờ" (cờ chỉ tham khảo), nhưng được đếm theo mã và bước."""
+    _, _, c = ba_nguoi
+    gan_co(db, c, ["game2_chon_het_hoac_khong:game2"], 0)
+    kq = admin_stats.thong_ke_co(db, {})
+    assert kq["theo_co"]["game2_chon_het_hoac_khong:game2"] == 1 and kq["theo_ma"]["game2_chon_het_hoac_khong"] == 1
+    assert kq["co_it_nhat_mot"] == 1 and kq["khong_co"] == 2

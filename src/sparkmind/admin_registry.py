@@ -73,7 +73,7 @@ BANG = {
         "chi_tiet": {"code_id": "Mã tham gia (ID)", "consent_at": "Đồng ý lúc", "sua_luc": "Sửa thông tin lúc"},
         "tim": ["school_name"],
         "loc": [("source", "Nguồn", "enum", NGUON_THAM_GIA), ("consent", "Đồng ý", "bool", None),
-                ("guardian_consent", "Phụ huynh đồng ý", "bool", None), ("flag_count", "Số cờ (không tính bi_gian_doan)", "int", None),
+                ("guardian_consent", "Phụ huynh đồng ý", "bool", None), ("flag_count", "Số cờ (không tính các cờ tham khảo)", "int", None),
                 ("flags", "Cờ", "enum", LUA_CHON_CO), _nhan_loc()],
         "sap_xep": ["started_at", "completed_at", "source", "school_name", "flag_count"], "mac_dinh": ("started_at", -1),
         "quyen": {"doc": XEM, "xuat": XEM, "ghi": KHONG, "xoa": ADMIN},

@@ -4,12 +4,22 @@
 đã hoàn thành cả 3 game (participants.completed_at). Nộp game 2 chỉ trả {"ok": true}: lý do là người chơi chưa
 làm xong game 3, nếu thấy đáp án game 2 ngay thì có thể quay lại hoặc chia sẻ đáp án làm sai lệch dữ liệu.
 """
+import json
+from functools import lru_cache
+
 from pymongo.errors import DuplicateKeyError
 
 from sparkmind import config, game_store as gs, research_store as kho
 from sparkmind.score_game2 import cham_game2
 
 GAME = 2
+
+
+@lru_cache
+def so_y_game2() -> int:
+    """Tổng số ý của game 2, đọc từ content/games/game2.json (dùng để gắn cờ chọn hết / không chọn)."""
+    with open(config.ROOT / "content" / "games" / "game2.json", encoding="utf-8") as f:
+        return len(json.load(f)["y"])
 
 
 def y_cho_trinh_duyet(noi_dung: dict) -> list:

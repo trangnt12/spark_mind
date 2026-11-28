@@ -80,7 +80,7 @@ def test_noi_dung_dung_chu_da_chot():
     assert ND["mo_dau"]["tieu_de"] == "SparkMind: AI giúp bạn nghĩ tốt hơn, hay nghĩ ít đi?"
     assert len(ND["mo_dau"]["mo_ta"]) == 3 and len(ND["quy_trinh"]["buoc"]) == 5 and len(ND["hoi_dap"]["cau"]) == 5
     assert ND["hai_huong"]["huong1"]["thoi_gian"] == "Thời gian: Khoảng 3–5 phút."
-    assert "25–30 phút" in ND["hai_huong"]["huong2"]["thoi_gian"] and "25–30 phút" in ND["popup"]["huong2"]["thoi_gian"]
+    assert "15–20 phút" in ND["hai_huong"]["huong2"]["thoi_gian"] and "15–20 phút" in ND["popup"]["huong2"]["thoi_gian"]
     assert ND["popup"]["huong1"]["nut"] == "Chọn Hướng 1" and ND["popup"]["huong2"]["nut"] == "Chọn Hướng 2"
     assert ND["hai_huong"]["huong1"]["nut"] == ND["hai_huong"]["huong2"]["nut"] == "Tìm hiểu và tham gia"
     assert ND["huong1_trang"]["nut_bat_dau"] == "Bắt đầu khảo sát" and ND["huong1_trang"]["tieu_de"] == "Bắt đầu bằng một khảo sát nhỏ!"

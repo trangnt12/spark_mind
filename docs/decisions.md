@@ -266,7 +266,7 @@ Code: `src/sparkmind/rating_*.py`, `server/rate_api.py`, `server/admin_rating_ap
 - **Trang /huong-1:** nút "Bắt đầu khảo sát" mở `huong1_url` ở tab mới (`noopener`).
 - **Phiên dở dang:** máy có token hướng 2 thì trang chủ hiện thanh "Bạn đang có bài làm dở" với nút Tiếp tục tới `/play/`.
 - **Ngoại lệ ghi nhận:** các nút CTA của landing ("Tham gia", "Tham gia nghiên cứu", "Tìm hiểu và tham gia", "Chọn Hướng 1/2", "Bắt đầu khảo sát") và trang `/huong-1` KHÔNG thuộc luồng làm bài, nên không phải theo quy tắc "mọi nút đi tiếp ghi Tiếp tục". Luồng làm bài hướng 2 vẫn chỉ dùng "Tiếp tục" / "Nộp bài".
-- **Thời gian hướng 2 "25–30 phút" là TẠM**, ghi trên landing và popup theo yêu cầu; `research_ui.json` (màn chào, đồng ý) vẫn ghi "20–25 phút". Sẽ đồng bộ sau pilot 29/11 (không sửa chữ đồng ý đã đóng băng trước đó).
+- **(Đã thay thế ngày 28/11, xem mục "Đồng bộ thời gian hướng 2" ở cuối file.)** Trước đó: landing và popup ghi "25–30 phút", `research_ui.json` ghi "20–25 phút".
 - **Còn `[TODO]` (Trang điền):** `dong_y_url` (không điền thì không hiện liên kết đồng ý); xác nhận `huong1_url` là link chính thức. Danh sách chỗ landing chưa khớp văn bản đồng ý/hệ thống: xem báo cáo cuối phiên 26/11.
 
 ## Sửa chữ cho khớp dữ liệu thật: landing và văn bản đồng ý (26/11/2026)
@@ -304,3 +304,16 @@ Chi tiết từng phát hiện, mức độ và việc cần Trang quyết đị
 ## Nâng cấp giao diện landing và trang cảm ơn hướng 1 (26/11/2026)
 - **Chỉ đổi giao diện, không đổi chữ/luồng:** thêm `web/landing_dep.css` và `web/landing_hieuung.js` (tổng ~20 KB, trần 30 KB), thêm SVG/class trang trí vào `landing_khoi.js`; trang cảm ơn và "đã nộp" của hướng 1 căn giữa bằng class riêng `cam-on-h1` (không đụng trang kết quả hướng 2).
 - **Ràng buộc giữ cho mọi hiệu ứng sau này:** (1) CSP: CSS/JS để trong file tĩnh, không script nhúng mới; (2) `prefers-reduced-motion: reduce` tắt hiệu ứng lặp và hiệu ứng hiện dần, nội dung vẫn đọc đủ; (3) mặc định mọi khối hiện, JS chỉ thêm class `hd` để chạy hiệu ứng; (4) chỉ animate transform/opacity/background-position (accordion dùng grid-template-rows).
+
+## Đồng bộ thời gian hướng 2: "khoảng 15–20 phút" (28/11/2026)
+- **Quyết định:** mọi nơi nói về thời gian hướng 2 đều ghi "khoảng 15–20 phút": `content/landing_ui.json` (thẻ hướng 2 và popup) và `content/research_ui.json` (màn chào, văn bản đồng ý). Hướng 1 giữ "3–5 phút".
+- **Lý do:** pilot 10 người hoàn thành, tổng thời gian trung vị 10,6 phút (không tính P8 tạm ngưng nhiều giờ), tối đa 25,7 phút. Con số cũ (25–30 và 20–25 phút) cao hơn thực tế.
+- **Ngoại lệ có chủ ý:** `research_ui.json` chứa văn bản đồng ý đã đóng băng; Trang chủ động sửa chữ thời gian này TRƯỚC khi mở thu chính thức.
+- Đổi kèm: `tests/test_landing.py` (kiểm tra "15–20 phút"), `docs/plan.md`.
+
+## Cờ chất lượng game 2: chọn hết hoặc không chọn ý nào (28/11/2026)
+- **Cờ mới `game2_chon_het_hoac_khong:game2`** (chỉ hướng 2): gắn khi người chơi chọn cả 12 ý hoặc không chọn ý nào ở game 2. Chỉ đếm số ý chọn, KHÔNG dùng điểm đúng/sai. Tổng số ý đọc từ `content/games/game2.json` (không viết cứng 12).
+- **Chỉ tham khảo, không tính vào `flag_count`:** thêm vào `config.CO_THAM_KHAO` cùng `bi_gian_doan`. Lý do: chọn 0 hoặc 12 ý có thể do hiểu nhầm luật hoặc thao tác, chưa chắc là gian lận; người chơi vẫn đủ điều kiện, ta chỉ đánh dấu để xem lại khi phân tích.
+- Lưu trong `participants.flags` như các cờ khác, tính lại toàn bộ mỗi lần nộp nên chạy lại `compute_flags.py` luôn cho cùng kết quả. Không đổi cấu trúc MongoDB.
+- Nằm trong danh sách cột CẤM của mô hình (`modeling.CAM_TEN`, có test); hiện ở danh sách người tham gia (cột Cờ, bộ lọc) và thống kê tổng quan (nhãn "tham khảo", không vào "Có ít nhất một cờ").
+- Dry-run trên pilot: P1 bị gắn (chọn cả 12 ý). Chưa ghi lên Atlas, chờ Trang chạy `python scripts/compute_flags.py` khi đồng ý.

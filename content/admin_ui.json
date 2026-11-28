@@ -181,8 +181,8 @@
       "co_paste": "Có dán (paste_count > 0)",
       "co_tab": "Có rời tab (tab_leave_count > 0)",
       "co_cgl": "Cờ chống gian lận (chỉ gắn cờ, không xóa dữ liệu, người chơi không biết)",
-      "co_cgl_ghi_chu": "Đếm số NGƯỜI. Cờ bi_gian_doan chỉ để tham khảo: không tính vào \"Có ít nhất một cờ\". Ngưỡng tạm, sẽ chỉnh sau pilot 29/11. Số đo thời gian do trình duyệt gửi nên có thể bị giả.",
-      "co_it_nhat_mot": "Có ít nhất một cờ (không tính bi_gian_doan)",
+      "co_cgl_ghi_chu": "Đếm số NGƯỜI. Cờ bi_gian_doan và game2_chon_het_hoac_khong chỉ để tham khảo: không tính vào \"Có ít nhất một cờ\". Ngưỡng tạm, sẽ chỉnh sau pilot 29/11. Số đo thời gian do trình duyệt gửi nên có thể bị giả.",
+      "co_it_nhat_mot": "Có ít nhất một cờ (không tính các cờ tham khảo)",
       "co_khong_co": "Không có cờ",
       "co_theo_ma": "Số người bị từng loại cờ",
       "co_theo_buoc": "Số người bị cờ theo bước",
@@ -190,7 +190,8 @@
         "lam_qua_nhanh": "Làm quá nhanh",
         "mot_dap_an": "Một đáp án cho cả khối",
         "copy_ai_goc": "Giống ý của AI (game 3)",
-        "bi_gian_doan": "Bị gián đoạn (tham khảo)"
+        "bi_gian_doan": "Bị gián đoạn (tham khảo)",
+        "game2_chon_het_hoac_khong": "Game 2: chọn hết hoặc không chọn ý nào (tham khảo)"
       },
       "co_buoc": {
         "form_b": "Form B",

@@ -97,8 +97,8 @@ def test_bi_gian_doan_khong_tinh_vao_flag_count():
 
 def test_moi_co_co_the_deu_hop_le():
     tat_ca = flags.tat_ca_co_co_the()
-    assert len(tat_ca) == 10 and len(set(tat_ca)) == 10
-    assert {flags.ma_co(c) for c in tat_ca} == {"lam_qua_nhanh", "mot_dap_an", "bi_gian_doan", "copy_ai_goc"}
+    assert len(tat_ca) == 11 and len(set(tat_ca)) == 11
+    assert {flags.ma_co(c) for c in tat_ca} == {"lam_qua_nhanh", "mot_dap_an", "bi_gian_doan", "copy_ai_goc", "game2_chon_het_hoac_khong"}
 
 
 # ---------- Qua API: lưu số đo, gắn cờ, không lộ cho người chơi ----------
@@ -193,7 +193,7 @@ def test_game_nop_qua_nhanh_gan_co(client):
     assert r1.status_code == 200
     c.post("/api/research/game2/start", json={"session_token": t})
     assert c.post("/api/research/game2/submit", json={"session_token": t, "chon": []}).status_code == 200
-    assert nguoi(db)["flags"] == ["lam_qua_nhanh:game1", "lam_qua_nhanh:game2"] and nguoi(db)["flag_count"] == 2
+    assert nguoi(db)["flags"] == ["lam_qua_nhanh:game1", "lam_qua_nhanh:game2", "game2_chon_het_hoac_khong:game2"] and nguoi(db)["flag_count"] == 2   # cờ chọn hết/không chọn chỉ tham khảo, không tính
 
 
 def test_co_khong_lot_ra_tien_do_cua_nguoi_choi(client):
@@ -283,3 +283,61 @@ def test_trinh_duyet_tru_thoi_gian_an_tab(tmp_path):
 def test_trang_choi_nap_thoigian_truoc_app():
     html = (GOC / "web" / "index.html").read_text(encoding="utf-8")
     assert html.index("/play/nhap.js") < html.index("/play/thoigian.js") < html.index("/play/app.js")
+
+
+# ---------- Cờ game2_chon_het_hoac_khong (28/11): chỉ tham khảo, không dùng điểm đúng/sai ----------
+
+CO_G2 = "game2_chon_het_hoac_khong:game2"
+Y_G2 = [i["id"] for i in json.load(open(config.ROOT / "content" / "games" / "game2.json", encoding="utf-8"))["y"]]
+
+
+def nop_game2_chon(c, db, chon):
+    """Một người chơi nộp game 2 với danh sách ý đã chọn; trả (flags, flag_count) đã lưu."""
+    t = vao(c, db)
+    c.post("/api/research/game2/start", json={"session_token": t})
+    assert c.post("/api/research/game2/submit", json={"session_token": t, "chon": chon}).status_code == 200
+    n = nguoi(db)
+    return n["flags"], n["flag_count"]
+
+
+def test_game2_chon_het_12_y_bi_gan_co(client):
+    c, db = client
+    assert len(Y_G2) == 12
+    co, _ = nop_game2_chon(c, db, Y_G2)
+    assert CO_G2 in co
+
+
+def test_game2_khong_chon_y_nao_bi_gan_co(client):
+    c, db = client
+    co, _ = nop_game2_chon(c, db, [])
+    assert CO_G2 in co
+
+
+def test_game2_chon_5_y_binh_thuong_khong_co(client):
+    c, db = client
+    co, _ = nop_game2_chon(c, db, Y_G2[:5])
+    assert CO_G2 not in co
+
+
+def test_game2_co_chi_tham_khao_khong_tinh_flag_count():
+    assert flags.dem_co([CO_G2]) == 0 and "game2_chon_het_hoac_khong" in config.CO_THAM_KHAO
+    assert flags.dem_co([CO_G2, "lam_qua_nhanh:game1"]) == 1
+
+
+def test_game2_ham_thuan_khong_xet_dung_sai():
+    """Chỉ đếm số ý chọn: chọn 11/12 hay 1/12 đều không có cờ, dù đúng hay sai."""
+    assert flags.game2_chon_het_hoac_khong(Y_G2, 12) and flags.game2_chon_het_hoac_khong([], 12)
+    assert not flags.game2_chon_het_hoac_khong(Y_G2[:11], 12) and not flags.game2_chon_het_hoac_khong(Y_G2[:1], 12)
+    assert not flags.game2_chon_het_hoac_khong([], None)    # không biết tổng số ý thì không xét
+
+
+def test_game2_tinh_lai_hai_lan_cung_ket_qua(client):
+    c, db = client
+    nop_game2_chon(c, db, Y_G2)
+    nop_game2_chon(c, db, [])
+    nop_game2_chon(c, db, Y_G2[:5])
+    lan1 = flags_store.tinh_lai_tat_ca(db)
+    sau1 = list(db[kho.COL_NGUOI].find({}, {"flags": 1, "flag_count": 1}))
+    lan2 = flags_store.tinh_lai_tat_ca(db)
+    assert lan1["theo_co"][CO_G2] == 2 and lan2["doi"] == 0 and lan2["theo_co"] == lan1["theo_co"]
+    assert list(db[kho.COL_NGUOI].find({}, {"flags": 1, "flag_count": 1})) == sau1

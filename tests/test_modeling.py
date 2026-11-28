@@ -34,7 +34,7 @@ def test_cam_cot_cam_bao_loi():
 def test_cot_co_va_thoi_gian_bi_cam():
     """Cờ chống gian lận và các trường đo thời gian (24/11) không bao giờ được vào bảng đặc trưng."""
     for cot in ["flags", "flag_count", "thoi_gian_cau", "khoang_ms", "sua_cuoi_ms", "an_tab_ms", "tong_ms",
-                "ty_le_cau_nhanh", "lam_qua_nhanh", "mot_dap_an", "bi_gian_doan", "duration_sec", "batch",
+                "ty_le_cau_nhanh", "lam_qua_nhanh", "mot_dap_an", "bi_gian_doan", "game2_chon_het_hoac_khong", "duration_sec", "batch",
                 "flag_xyz", "thoi_gian_moi", "khoang_dai_nhat"]:
         with pytest.raises(ValueError, match="CẤM"):
             M.kiem_tra_cot_cam(M.DAC_TRUNG + [cot])

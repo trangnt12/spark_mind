@@ -38,7 +38,7 @@ def bo_loc(nhan: str | None) -> dict:
 
 def in_ket_qua(kq: dict, ghi: bool) -> None:
     print(f"Người tham gia đã xét: {kq['tong']}")
-    print(f"Có ít nhất một cờ (không tính bi_gian_doan): {kq['co_it_nhat_mot']}")
+    print(f"Có ít nhất một cờ (không tính các cờ tham khảo): {kq['co_it_nhat_mot']}")
     for co, n in sorted(kq["theo_co"].items()):
         print(f"  {co}: {n}")
     print(f"Số người có kết quả khác giá trị đang lưu: {kq['doi']} -> " + ("ĐÃ GHI" if ghi else "chưa ghi (--dry-run)"))

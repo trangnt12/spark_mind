@@ -36,7 +36,7 @@
 
   /* Thẻ cờ chống gian lận: số người bị từng cờ (chỉ số đếm). */
   function coChongGianLan(c, x) {
-    var theoMa = Object.keys(x.co_ten).map(function (k) { return o(x.co_ten[k], SM.so(c.theo_ma[k] || 0), k === "bi_gian_doan" ? "tham khảo" : null); });
+    var theoMa = Object.keys(x.co_ten).map(function (k) { return o(x.co_ten[k], SM.so(c.theo_ma[k] || 0), (c.tham_khao || []).indexOf(k) >= 0 ? "tham khảo" : null); });
     var theoCo = Object.keys(c.theo_co).sort().map(function (k) {
       var p = k.split(":");
       return h("tr", {}, h("td", {}, (x.co_ten[p[0]] || p[0]) + " · " + (x.co_buoc[p[1]] || p[1])), h("td", {class: "so"}, SM.so(c.theo_co[k])));
