@@ -47,21 +47,26 @@
     return h("section", {class: "the"}, h("h2", {}, t.tao), f, chon.el, canhBao, hang, tb, loi);
   }
 
-  function nutKhoa(d, t, taiLai) {
-    return h("button", {class: "nho phu", type: "button", onclick: function () {
+  /* Việc khóa/mở đợt, dạng mục menu. */
+  function mucKhoa(d, t, taiLai) {
+    return {ten: d.locked ? t.mo : t.khoa, chay: function () {
       if (!confirm(d.locked ? t.xac_nhan_mo : t.xac_nhan_khoa)) return;
       SM.api("POST", "/api/admin/rating/batches/" + encodeURIComponent(d.name) + "/" + (d.locked ? "unlock" : "lock"), {}).then(taiLai);
-    }}, d.locked ? t.mo : t.khoa);
+    }};
+  }
+
+  /* Menu "Thao tác" của một đợt (chỉ admin): khóa/mở, sửa người chấm, tải CSV, và xóa đợt (nguy hiểm, nằm cuối). */
+  function menuDot(d, t, taiLai, khu) {
+    var duong = "/api/admin/rating/batches/" + encodeURIComponent(d.name) + "/export/", ql = SM.mucQuanLyDot(d, t, khu, taiLai);
+    return SM.menuThaoTac(t.menu_thao_tac, [mucKhoa(d, t, taiLai), ql.sua, {ten: t.xuat_diem, href: duong + "ratings.csv"}, {ten: t.xuat_khoa, href: duong + "key.csv"}, ql.xoa]);
   }
 
   function dongDot(d, t, laAdmin, taiLai, khu) {
-    var duong = "/api/admin/rating/batches/" + encodeURIComponent(d.name) + "/export/";
     var xem = h("button", {class: "nho phu", type: "button", onclick: function () { sessionStorage.setItem("sm_dot", d.name); location.hash = "#/rating/answers"; }}, t.xem_muc);
     return h("tr", {}, h("td", {}, h("strong", {}, d.name)), h("td", {}, h("span", {class: "nhan nhan-" + d.data_label}, d.data_label)),
       h("td", {class: "so"}, d.so_muc["1"] + " / " + d.so_muc["3"]), h("td", {class: "so"}, SM.so(d.so_diem)), h("td", {}, d.raters.join(", ")),
       h("td", {}, h("span", {class: "nhan " + (d.locked ? "nhan-do" : "nhan-xanh")}, d.locked ? t.da_khoa : t.dang_mo)),
-      h("td", {}, h("div", {class: "thao-tac"}, xem, laAdmin ? [nutKhoa(d, t, taiLai), SM.nutQuanLyDot(d, t, khu, taiLai), h("a", {class: "nut-lien", href: duong + "ratings.csv"}, t.xuat_diem),
-        h("a", {class: "nut-lien", href: duong + "key.csv"}, t.xuat_khoa)] : null)));
+      h("td", {}, h("div", {class: "thao-tac"}, xem, laAdmin ? menuDot(d, t, taiLai, khu) : null)));
   }
 
   function bangDot(dot, t, laAdmin, taiLai, khu) {

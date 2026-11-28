@@ -409,6 +409,7 @@
     "xuat_diem": "Tải CSV điểm",
     "xuat_khoa": "Tải CSV khóa đối chiếu",
     "canh_bao_khoa": "File khóa nối mã mục với mã người chơi: chỉ giữ trong đội nghiên cứu, không gửi cho người chấm.",
+    "menu_thao_tac": "Thao tác",
     "sua_nguoi": "Sửa người chấm",
     "xoa_dot": "Xóa đợt",
     "sua_tieu_de": "Sửa người chấm của đợt {dot}",

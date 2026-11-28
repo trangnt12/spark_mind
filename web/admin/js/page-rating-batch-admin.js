@@ -59,11 +59,10 @@
       h("label", {class: "truong-nhap", for: "xoa-ten"}, h("span", {}, SM.thayThe(t.xoa_go, tt)), o), h("div", {class: "thao-tac"}, nut, dongBtn), loi);
   }
 
-  /* Hai nút cho một dòng đợt. khu = nơi hiện khung; taiLai(thongBao) tải lại danh sách. */
-  SM.nutQuanLyDot = function (d, t, khu, taiLai) {
+  /* Hai việc "Sửa người chấm" và "Xóa đợt" của một dòng đợt, dạng mục menu. khu = nơi hiện khung; taiLai(thongBao) tải lại danh sách. */
+  SM.mucQuanLyDot = function (d, t, khu, taiLai) {
     function mo(dung) { return function () { khu.replaceChildren(dung(d, t, function () { khu.replaceChildren(); }, taiLai)); khu.scrollIntoView({block: "nearest"}); }; }
     function khoaSua() { khu.replaceChildren(h("p", {class: "the the-vang", role: "alert"}, t.sua_khoa)); }
-    return [h("button", {class: "nho phu", type: "button", onclick: d.locked ? khoaSua : mo(khungSua)}, t.sua_nguoi),
-      h("button", {class: "nho nguy-hiem", type: "button", onclick: mo(khungXoa)}, t.xoa_dot)];
+    return {sua: {ten: t.sua_nguoi, chay: d.locked ? khoaSua : mo(khungSua)}, xoa: {ten: t.xoa_dot, chay: mo(khungXoa), nguy: true}};
   };
 })();

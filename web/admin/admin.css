@@ -208,6 +208,17 @@ textarea:focus { border-color: var(--xanh-dam); outline: none; }
 /* Ô chọn người chấm và hàng hai nút Xem trước / Rút thật */
 .chon-nguoi-cham { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
 .nhan-truong { font-weight: 700; }
+/* Menu "Thao tác" thả xuống (gom các nút của một dòng) */
+.tt-goc { display: inline-block; }
+.tt-mui { font-size: 12px; }
+.tt-ds { position: fixed; z-index: 30; display: flex; flex-direction: column; min-width: 210px; padding: 6px; background: var(--trang); border: 2px solid var(--vien); border-radius: 14px; box-shadow: 0 8px 20px rgba(31, 45, 36, .18); }
+.tt-ds.an { display: none; }
+.tt-muc { display: flex; align-items: center; justify-content: flex-start; white-space: nowrap; min-height: 44px; padding: 0 12px; font: 700 15px/1.2 "Nunito", system-ui, sans-serif; color: var(--chu); text-align: left; text-decoration: none; background: transparent; border: 0; border-radius: 10px; box-shadow: none; cursor: pointer; }
+.tt-muc:active:not(:disabled) { transform: none; box-shadow: none; }
+.tt-muc:hover, .tt-muc:focus-visible { background: var(--xanh-nhat); color: var(--xanh-dam); }
+.tt-muc.tt-nguy { margin-top: 6px; color: var(--loi-chu); border-top: 2px solid var(--vien); border-radius: 0 0 10px 10px; }
+.tt-muc.tt-nguy:hover, .tt-muc.tt-nguy:focus-visible { background: var(--loi-nhat); color: var(--loi-chu); }
+
 /* Ô chọn nhiều người chấm có tìm kiếm: cùng kiểu với ô chọn trường/lớp của web (viền xanh nhạt, mũi tên, danh sách thả bo tròn) */
 .cnc-goc { position: relative; }
 .cnc-khung {
