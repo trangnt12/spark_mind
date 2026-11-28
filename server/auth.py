@@ -25,7 +25,7 @@ def chay_ma(ham, *args):
     try:
         return ham(*args)
     except research_store.LoiNghiepVu as e:
-        raise loi(e.ma_http, e.noi_dung)
+        raise HTTPException(status_code=e.ma_http, detail={"code": e.noi_dung, **e.chi_tiet})
 
 
 def danh_dau_kiem_quyen(ham):

@@ -11,30 +11,40 @@
     return h("label", {class: "truong-nhap", for: id}, h("span", {}, nhanChu), el);
   }
 
-  function thanBody(f, nhan, thu) {
-    var raters = f.raters.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+  function thanBody(f, nhan, raters, thu) {
     return {data_label: nhan.value, rating_batch: f.dot.value.trim(), n_game1: Number(f.n1.value), n_game3: Number(f.n3.value),
       seed: Number(f.seed.value), dry_run: thu, raters: raters};
+  }
+
+  /* Kết quả xem trước/rút thật: tổng theo game và từng tình huống game 3. */
+  function chuKetQua(d, thu, t) {
+    var chinh = SM.thayThe(thu ? t.ket_qua_xem_truoc : t.ket_qua_that, {g1: d.da_rut["1"], g3: d.da_rut["3"], t1: d.thieu["1"], t3: d.thieu["3"]});
+    var ct = (d.tinh_huong || []).map(function (x) { return SM.thayThe(t.ket_qua_tinh_huong, {ten: x.tieu_de, n: x.da_rut, thieu: x.thieu}); });
+    return h("div", {}, h("p", {}, chinh), ct.length ? h("ul", {class: "mo-ta"}, ct.map(function (x) { return h("li", {}, x); })) : null);
   }
 
   function formRut(t, sauRut) {
     var nhan = h("select", {id: "nhan", name: "nhan"}, ["thu", "pilot", "that"].map(function (x) { return h("option", {value: x}, x); }));
     var f = h("form", {class: "form-ngang"}, h("label", {class: "truong-nhap", for: "nhan"}, h("span", {}, t.nhan), nhan), o(t.dot, "dot"),
-      o(t.n1, "n1", "30"), o(t.n3, "n3", "20"), o(t.seed, "seed", "1"), o(t.raters, "raters"));
-    var tb = h("p", {class: "mo-ta", role: "status"}), loi = h("p", {class: "loi", role: "alert"});
+      o(t.n1, "n1", "30"), o(t.n3, "n3", "20"), o(t.seed, "seed", "1"));
+    var tb = h("div", {role: "status"}), loi = h("p", {class: "loi", role: "alert"}), canhBao = h("p", {class: "the the-vang", role: "alert", hidden: true}, t.canh_bao_de_trong_that);
+    var chon = SM.chonNguoiCham(t, [], capNhatCanhBao);
+    function capNhatCanhBao(ds) { canhBao.hidden = !(nhan.value === "that" && !(ds || chon && chon.lay()).length); }
+    nhan.addEventListener("change", function () { capNhatCanhBao(); });
     function gui(thu) {
-      loi.textContent = ""; tb.textContent = "";
-      SM.api("POST", "/api/admin/rating/sample", thanBody(f, nhan, thu)).then(function (kq) {
-        if (!kq.ok) { loi.textContent = SM.chuLoi(kq.ma); return; }
-        var d = kq.data;
-        tb.textContent = SM.thayThe(thu ? t.ket_qua_xem_truoc : t.ket_qua_that, {g1: d.da_rut["1"], g3: d.da_rut["3"], t1: d.thieu["1"], t3: d.thieu["3"]});
+      var raters = chon.lay();
+      loi.textContent = ""; tb.replaceChildren();
+      if (!thu && !confirm(SM.thayThe(t.xac_nhan_rut, {nhan: nhan.value, dot: f.dot.value.trim(), muc: Number(f.n1.value) + Number(f.n3.value), nguoi: raters.length ? raters.join(", ") : t.moi_nguoi}))) return;
+      SM.api("POST", "/api/admin/rating/sample", thanBody(f, nhan, raters, thu)).then(function (kq) {
+        if (!kq.ok) { loi.textContent = SM.chuLoiChiTiet(kq, t); return; }
+        tb.replaceChildren(chuKetQua(kq.data, thu, t));
         if (!thu) sauRut();
       });
     }
     f.addEventListener("submit", function (e) { e.preventDefault(); });
-    f.appendChild(h("div", {class: "thao-tac"}, h("button", {type: "button", class: "phu nho", onclick: function () { gui(true); }}, t.xem_truoc),
-      h("button", {type: "button", class: "nho", onclick: function () { if (confirm(t.rut_that + "?")) gui(false); }}, t.rut_that)));
-    return h("section", {class: "the"}, h("h2", {}, t.tao), f, tb, loi);
+    var hang = h("div", {class: "hai-nut"}, h("button", {type: "button", class: "phu", onclick: function () { gui(true); }}, t.xem_truoc),
+      h("button", {type: "button", onclick: function () { gui(false); }}, t.rut_that));
+    return h("section", {class: "the"}, h("h2", {}, t.tao), f, chon.el, canhBao, hang, tb, loi);
   }
 
   function nutKhoa(d, t, taiLai) {

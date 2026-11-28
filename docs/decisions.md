@@ -330,3 +330,11 @@ Chi tiết từng phát hiện, mức độ và việc cần Trang quyết đị
 - **An toàn khi có người chấm đúng lúc xóa:** xóa bản ghi đợt trước (người chấm không lưu thêm được), đếm lại điểm, nếu có điểm lọt vào mà đợt không được phép xóa thì dựng lại đợt, không mất gì.
 - Giao diện: nút "Xóa đợt" màu cảnh báo; khung xác nhận nêu số mục và số điểm sẽ xóa. Chữ trong `content/admin_ui.json` (`mau_cham`, `loi`).
 
+### Bổ sung 28/11/2026: ô chọn người chấm, rút mẫu và xem trước
+- **Người chấm chọn từ danh sách, không gõ tay.** `GET /api/admin/rating/raters` (chỉ admin) trả username của mọi tài khoản `rater` đang hoạt động (không email, không mật khẩu). Form rút mẫu và khung "Sửa người chấm" dùng cùng ô chọn (`web/admin/js/rating-nguoi-cham.js`): chip bấm chọn, có "Chọn tất cả" và "Bỏ chọn".
+- **Server kiểm tra mọi tên** (rút mẫu, kể cả "Xem trước", và sửa đợt): tên không phải rater thật đang hoạt động thì 422 kèm danh sách tên sai, không lưu gì. Script `make_rating_sample.py` dùng chung hàm nên cũng bị kiểm tra.
+- **Không chọn ai = mọi người chấm đều thấy đợt** (ghi dưới ô chọn). Nhãn `that` mà để trống thì hiện cảnh báo vàng.
+- **Tên đã lưu trong đợt nhưng không còn hợp lệ** (ví dụ gõ nhầm từ trước) hiện nhãn "không tồn tại", mặc định bỏ chọn nên bị gỡ khi lưu.
+- **Xem trước không ghi gì** (không đợt, không mục, không audit) và trả số mục theo game và theo từng tình huống game 3 (`tinh_huong`: đã rút, thiếu). **Rút thật** hỏi xác nhận nêu nhãn, tên đợt, số mục, danh sách người chấm. Logic rút mẫu không đổi.
+- **Quy tắc xóa đợt giữ nguyên:** đợt `that` đã có điểm không xóa qua web.
+

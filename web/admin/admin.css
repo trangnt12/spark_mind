@@ -204,3 +204,16 @@ textarea:focus { border-color: var(--xanh-dam); outline: none; }
 .dong-trang-thai { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; }
 .form-cai-dat { display: flex; flex-direction: column; gap: 16px; }
 .form-cai-dat textarea { width: 100%; font: inherit; }
+
+/* Ô chọn người chấm và hàng hai nút Xem trước / Rút thật */
+.chon-nguoi-cham { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.nhan-truong { font-weight: 700; }
+.chip-khung { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; font-weight: 700; background: var(--trang); border: 2px solid var(--vien); border-radius: 99px; cursor: pointer; }
+.chip input { width: 20px; height: 20px; margin: 0; }
+.chip.chip-chon { color: var(--xanh-dam); background: var(--xanh-nhat); border-color: var(--xanh-dam); }
+.chip.chip-sai { color: var(--loi-chu); background: var(--loi-nhat); cursor: default; }
+.chip:focus-within { outline: 3px solid var(--vang); outline-offset: 2px; }
+.hai-nut { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 14px 0; }
+.hai-nut button { width: 100%; }
+

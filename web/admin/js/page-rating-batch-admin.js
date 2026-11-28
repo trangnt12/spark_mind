@@ -6,12 +6,12 @@
 
   function duongDot(d) { return "/api/admin/rating/batches/" + encodeURIComponent(d.name) + "/raters"; }
 
-  /* Chữ lỗi; lỗi tên sai kèm danh sách tên (server trả trong detail.ten). */
-  function chuLoiSua(kq, t) {
+  /* Chữ lỗi; lỗi tên sai kèm danh sách tên (server trả trong detail.ten). Dùng chung với form rút mẫu. */
+  SM.chuLoiChiTiet = function (kq, t) {
     var ten = kq.data && kq.data.detail && kq.data.detail.ten;
     if (kq.ma === "nguoi_cham_khong_hop_le" && ten) return SM.chuLoi(kq.ma) + " " + SM.thayThe(t.sua_ten_sai, {ten: ten.join(", ")});
     return SM.chuLoi(kq.ma);
-  }
+  };
 
   function canhBaoBo(ten, t) {
     var ds = Object.keys(ten).map(function (k) { return SM.thayThe(t.sua_nguoi_cham_diem, {ten: k, n: ten[k]}); });
@@ -20,22 +20,21 @@
 
   /* Khung sửa danh sách người chấm. */
   function khungSua(d, t, dong, taiLai) {
-    var o = h("input", {type: "text", id: "sua-raters", autocomplete: "off", spellcheck: "false"});
-    o.value = (d.raters_goc || []).join(", ");   // danh sách đã lưu (rỗng = mọi người chấm)
+    var o = SM.chonNguoiCham(t, d.raters_goc || [], null);   // danh sách đã lưu (rỗng = mọi người chấm)
     var tb = h("div", {}), nut = h("button", {type: "button", class: "nho"}, t.sua_luu);
     function gui(chacChan) {
-      var ds = o.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+      var ds = o.lay();
       SM.api("PUT", duongDot(d), {raters: ds, xac_nhan_bo: chacChan}).then(function (kq) {
         if (kq.ok) { dong(); taiLai(); return; }
         if (kq.ma === "bo_nguoi_da_cham") {
           var van = h("button", {type: "button", class: "nho nguy-hiem", onclick: function () { gui(true); }}, t.sua_van_luu);
           tb.replaceChildren(canhBaoBo(kq.data.detail.ten, t), van);
-        } else tb.replaceChildren(h("p", {class: "loi", role: "alert"}, chuLoiSua(kq, t)));
+        } else tb.replaceChildren(h("p", {class: "loi", role: "alert"}, SM.chuLoiChiTiet(kq, t)));
       });
     }
     nut.addEventListener("click", function () { gui(false); });
     return h("section", {class: "the"}, h("h2", {}, SM.thayThe(t.sua_tieu_de, {dot: d.name})), h("p", {class: "mo-ta"}, t.sua_mo_ta),
-      h("label", {class: "truong-nhap", for: "sua-raters"}, h("span", {}, t.sua_nhan), o),
+      o.el,
       h("div", {class: "thao-tac"}, nut, h("button", {type: "button", class: "nho phu", onclick: dong}, t.dong)), tb);
   }
 

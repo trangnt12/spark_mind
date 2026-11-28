@@ -214,3 +214,63 @@ def test_trang_quan_tri_co_chu_va_nut_moi(he):
     assert "page-rating-batch-admin.js" in he["admin"].get("/admin/").text
     d = he["admin"].get("/api/admin/rating/batches").json()["dot"][0]
     assert d["raters_goc"] == [] and d["tong"] == 10
+
+
+# ---------- Ô chọn người chấm và rút mẫu ----------
+
+MAU = "/api/admin/rating/sample"
+
+
+def rut_web(c, dot, raters, thu=False, nhan="thu"):
+    return c.post(MAU, json={"data_label": nhan, "rating_batch": dot, "n_game1": 4, "n_game3": 4, "seed": 3, "dry_run": thu, "raters": raters}, headers=GOC)
+
+
+def test_danh_sach_rater_chi_co_rater_dang_hoat_dong_va_chi_username(he):
+    vao(he["db"], "cham_khoa", "rater", "10.0.0.8")
+    he["db"]["users"].update_one({"username": "cham_khoa"}, {"$set": {"is_active": False}})
+    r = he["admin"].get("/api/admin/rating/raters")
+    assert r.status_code == 200 and r.json() == {"raters": ["cham1", "cham2"]}      # không admin, viewer, rater đã khóa; chỉ có username
+    assert "password" not in r.text and "email" not in r.text
+    for nguoi in ("viewer", "r1"):
+        assert he[nguoi].get("/api/admin/rating/raters").status_code == 403
+    assert TestClient(main.app).get("/api/admin/rating/raters").status_code == 401
+
+
+def test_rut_mau_ten_khong_hop_le_bi_tu_choi_va_khong_luu_gi(he):
+    db = he["db"]
+    truoc = (db["rating_batches"].count_documents({}), db["rating_items"].count_documents({}), db["audit_log"].count_documents({"action": "rating_sample"}))
+    for thu in (True, False):                                                       # kể cả xem trước cũng kiểm tra tên
+        r = rut_web(he["admin"], "dot_moi", ["cham1", "test_rateý là c"], thu)
+        assert r.status_code == 422 and r.json()["detail"] == {"code": "nguoi_cham_khong_hop_le", "ten": ["test_rateý là c"]}
+        assert rut_web(he["admin"], "dot_moi", ["admin1"], thu).status_code == 422   # tài khoản có thật nhưng không phải rater
+    assert (db["rating_batches"].count_documents({}), db["rating_items"].count_documents({}), db["audit_log"].count_documents({"action": "rating_sample"})) == truoc
+
+
+def test_rut_mau_chon_nhieu_ten_va_de_trong_la_moi_nguoi(he):
+    db = he["db"]
+    assert rut_web(he["admin"], "dot_hai", ["cham2", "cham1"]).status_code == 200
+    assert db["rating_batches"].find_one({"name": "dot_hai"})["raters"] == ["cham1", "cham2"]
+    assert rut_web(he["admin"], "dot_moi_nguoi", []).status_code == 200
+    assert db["rating_batches"].find_one({"name": "dot_moi_nguoi"})["raters"] == []
+    assert he["r1"].get("/api/rate/items").json()["tong"] == 10 + 8 + 8              # dot1 (mọi người) + hai đợt mới, mỗi đợt 8 mục
+    assert db["audit_log"].find_one({"action": "rating_sample", "doc_id": "dot_hai"})["detail"]["raters"] == ["cham1", "cham2"]
+
+
+def test_xem_truoc_khong_ghi_gi_va_co_so_lieu_tung_tinh_huong(he):
+    db = he["db"]
+    truoc = {b: db[b].count_documents({}) for b in ("rating_batches", "rating_items", "ratings", "audit_log")}
+    r = rut_web(he["admin"], "dot_xem", ["cham1"], thu=True)
+    d = r.json()
+    assert r.status_code == 200 and d["dry_run"] is True and d["da_rut"] == {"1": 4, "3": 4} and d["thieu"] == {"1": 0, "3": 0}
+    assert len(d["tinh_huong"]) == 2 and sum(x["da_rut"] for x in d["tinh_huong"]) == 4 and all(x["tieu_de"] for x in d["tinh_huong"])
+    assert {b: db[b].count_documents({}) for b in truoc} == truoc
+
+
+def test_giao_dien_co_o_chon_nguoi_cham_va_chu_moi(he):
+    ui = he["admin"].get("/api/auth/ui").json()["mau_cham"]
+    for khoa in ("chon_tat_ca", "bo_chon", "chon_de_trong", "canh_bao_de_trong_that", "xac_nhan_rut", "chon_khong_ton_tai", "ket_qua_tinh_huong"):
+        assert ui[khoa]
+    assert ui["chon_tat_ca"] == "Chọn tất cả" and ui["bo_chon"] == "Bỏ chọn" and "mọi người chấm" in ui["chon_de_trong"]
+    assert "rating-nguoi-cham.js" in he["admin"].get("/admin/").text
+    mau = (Path(__file__).resolve().parents[1] / "web/admin/js/page-rating-samples.js").read_text(encoding="utf-8")
+    assert 'id: "raters"' not in mau and 'o(t.raters' not in mau                       # không còn ô gõ tên tự do

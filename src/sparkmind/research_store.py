@@ -26,10 +26,11 @@ LOP_DUOI_18 = 7  # mã A1 từ 1 đến 7 là lớp 6–12 (dưới 18 tuổi)
 class LoiNghiepVu(Exception):
     """Lỗi do người dùng (mã sai, thiếu đồng ý...). `ma_http` là mã trả về cho trình duyệt."""
 
-    def __init__(self, ma_http: int, noi_dung: str):
+    def __init__(self, ma_http: int, noi_dung: str, chi_tiet: dict | None = None):
         super().__init__(noi_dung)
         self.ma_http = ma_http
         self.noi_dung = noi_dung
+        self.chi_tiet = chi_tiet or {}   # thông tin thêm trả cho giao diện (vd danh sách tên sai)
 
 
 def tao_chi_muc(db) -> None:

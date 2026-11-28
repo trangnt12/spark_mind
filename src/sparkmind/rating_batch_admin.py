@@ -30,6 +30,19 @@ def nhan_cua_dot(dot: dict) -> str:
 
 # ---------- Sửa danh sách người chấm ----------
 
+def danh_sach_rater(db) -> list:
+    """Tên đăng nhập (chỉ username) của mọi tài khoản rater đang hoạt động, để admin chọn trong ô chọn người chấm."""
+    return sorted(u["username"] for u in db[COL_USERS].find({"role": "rater", "is_active": True}, {"username": 1}))
+
+
+def kiem_nguoi_cham(db, ten_goc: list) -> list:
+    """Danh sách sạch đã sắp xếp; có tên không hợp lệ thì 422 kèm danh sách tên sai. Dùng cho cả rút mẫu và sửa đợt."""
+    sach, sai = chuan_hoa_nguoi_cham(db, ten_goc)
+    if sai:
+        raise LoiNghiepVu(422, "nguoi_cham_khong_hop_le", {"ten": sai})
+    return sach
+
+
 def chuan_hoa_nguoi_cham(db, ten_goc: list) -> tuple:
     """Trả (danh sách sạch đã sắp xếp, danh sách tên không hợp lệ). Hợp lệ = tài khoản có thật, vai trò rater, đang hoạt động."""
     sach, sai = set(), []
@@ -54,18 +67,12 @@ def nguoi_da_cham_bi_bo(db, dot: dict, moi: list) -> dict:
 
 def sua_nguoi_cham(db, ten_dot: str, ten_goc: list, xac_nhan_bo: bool) -> dict:
     """Lưu danh sách người chấm của đợt (rỗng = mọi người chấm). Không xóa điểm nào.
-    Trả {name, raters, cu, bo_da_cham}. Lỗi: 422 có danh sách tên sai (LoiNghiepVu.chi_tiet), 409 nếu bỏ người đã chấm mà chưa xác nhận."""
+    Trả {name, raters, cu, bo_da_cham}. Lỗi: 422 có danh sách tên sai (chi_tiet), 409 nếu bỏ người đã chấm mà chưa xác nhận."""
     dot = _dot_mo_hoac_loi(db, ten_dot)
-    moi, sai = chuan_hoa_nguoi_cham(db, ten_goc)
-    if sai:
-        e = LoiNghiepVu(422, "nguoi_cham_khong_hop_le")
-        e.chi_tiet = {"ten": sai}
-        raise e
+    moi = kiem_nguoi_cham(db, ten_goc)
     bo = nguoi_da_cham_bi_bo(db, dot, moi)
     if bo and not xac_nhan_bo:
-        e = LoiNghiepVu(409, "bo_nguoi_da_cham")
-        e.chi_tiet = {"ten": bo}
-        raise e
+        raise LoiNghiepVu(409, "bo_nguoi_da_cham", {"ten": bo})
     db[COL_DOT].update_one({"name": ten_dot}, {"$set": {"raters": moi}})
     return {"name": ten_dot, "raters": moi, "cu": sorted(dot.get("raters", [])), "bo_da_cham": bo}
 

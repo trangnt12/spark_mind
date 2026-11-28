@@ -11,6 +11,7 @@ from pymongo.errors import DuplicateKeyError
 
 from . import config, game3_store, score_game1
 from .audit import write_audit
+from .rating_batch_admin import kiem_nguoi_cham
 from .rating_store import COL_DOT, COL_MUC, MAU_TEN_DOT, lay_dot
 from .research_store import LoiNghiepVu
 from .thoi_gian import utc_now
@@ -83,17 +84,19 @@ def _chia_deu(rng, tong: int, so_nhom: int) -> list:
 
 
 def _chon_mau(db, nhan, ten_dot, n1, n3, rng) -> tuple:
-    """Trả (các mục đã rút [(game, ứng viên)], thiếu {game: số}). Chưa ghi gì."""
+    """Trả (các mục đã rút [(game, ứng viên)], thiếu {game: số}, số liệu từng tình huống game 3). Chưa ghi gì."""
     g1, thieu1 = _rut(rng, _ung_vien_game1(db, nhan), _da_co(db, ten_dot, 1), n1)
     th, da3 = _ung_vien_game3(db, nhan), _da_co(db, ten_dot, 3)
-    g3, thieu3 = [], 0
-    for ds, (_, uv) in zip(_chia_deu(rng, n3, len(th)), sorted(th.items())):
+    g3, thieu3, theo_th = [], 0, []
+    tieu_de = {t["id"]: t["tieu_de"] for t in game3_store.noi_dung_game3()["tinh_huong"]}
+    for ds, (ma, uv) in zip(_chia_deu(rng, n3, len(th)), sorted(th.items())):
         chon, thieu = _rut(rng, uv, da3, ds)
         g3 += chon
         thieu3 += thieu
+        theo_th.append({"id": ma, "tieu_de": tieu_de.get(ma, ma), "da_rut": len(chon), "thieu": thieu})
     mau = [(1, u) for u in g1] + [(3, u) for u in g3]
     rng.shuffle(mau)
-    return mau, {1: thieu1, 3: thieu3}
+    return mau, {1: thieu1, 3: thieu3}, theo_th
 
 
 def _so_tiep_theo(db, game: int) -> int:
@@ -133,14 +136,15 @@ def rut_mau(db, nhan: str, ten_dot: str, n_game1: int, n_game3: int, seed: int, 
     """Rút mẫu. dry_run=True: chỉ tính, không ghi gì (kể cả audit). Trả {dry_run, da_rut: {game: số}, thieu: {game: số}, tong}."""
     _kiem_tham_so(nhan, ten_dot, n_game1, n_game3, seed)
     dot = _chuan_bi_dot(db, nhan, ten_dot)
-    mau, thieu = _chon_mau(db, nhan, ten_dot, n_game1, n_game3, random.Random(seed))
+    ten_nguoi_cham = kiem_nguoi_cham(db, raters or [])   # tên phải là rater thật, đang hoạt động (kể cả khi xem trước)
+    mau, thieu, theo_th = _chon_mau(db, nhan, ten_dot, n_game1, n_game3, random.Random(seed))
     da_rut = {g: sum(1 for x, _ in mau if x == g) for g in (1, 3)}
-    kq = {"dry_run": dry_run, "da_rut": da_rut, "thieu": thieu, "tong": len(mau)}
+    kq = {"dry_run": dry_run, "da_rut": da_rut, "thieu": thieu, "tong": len(mau), "tinh_huong": theo_th}
     if dry_run:
         return kq
     if not dot:
-        db[COL_DOT].insert_one({"name": ten_dot, "data_label": nhan, "raters": sorted(set(raters or [])), "locked": False, "locked_at": None, "created_at": utc_now()})
+        db[COL_DOT].insert_one({"name": ten_dot, "data_label": nhan, "raters": ten_nguoi_cham, "locked": False, "locked_at": None, "created_at": utc_now()})
     _ghi_muc(db, mau, nhan, ten_dot, seed)
     write_audit(db, user, "rating_sample", COL_MUC, ten_dot, {"nhan": nhan, "seed": seed, "yeu_cau": {"game1": n_game1, "game3": n_game3},
-                                                                           "da_rut": {"game1": da_rut[1], "game3": da_rut[3]}, "thieu": {"game1": thieu[1], "game3": thieu[3]}})
+                                                                           "da_rut": {"game1": da_rut[1], "game3": da_rut[3]}, "thieu": {"game1": thieu[1], "game3": thieu[3]}, "raters": ten_nguoi_cham})
     return kq
