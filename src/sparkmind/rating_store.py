@@ -57,12 +57,13 @@ def _muc_cua_nguoi_cham(db, username: str, item_code: str) -> tuple:
 
 
 def danh_sach_muc(db, username: str) -> dict:
-    """Danh sách mục theo thứ tự cố định (đợt, rồi thu_tu), kèm đã chấm xong chưa và tiến độ n/N. Không có nội dung."""
+    """Danh sách mục theo thứ tự cố định (đợt, rồi thu_tu), kèm trạng thái của CHÍNH người này: xong / nhap / chua. Không có nội dung."""
     dot = dot_cua_nguoi_cham(db, username)
     ten_dot = [d["name"] for d in dot]
     muc = list(db[COL_MUC].find({"rating_batch": {"$in": ten_dot}}, {"item_code": 1, "game": 1, "rating_batch": 1}).sort([("rating_batch", 1), ("thu_tu", 1)]))
-    xong = {r["item_code"] for r in db[COL_DIEM].find({"rater": username, "hoan_tat": True}, {"item_code": 1})}
-    ds = [{"item_code": m["item_code"], "game": m["game"], "da_cham": m["item_code"] in xong} for m in muc]
+    hoan_tat = {r["item_code"]: bool(r.get("hoan_tat")) for r in db[COL_DIEM].find({"rater": username}, {"item_code": 1, "hoan_tat": 1})}
+    ds = [{"item_code": m["item_code"], "game": m["game"], "dot": m["rating_batch"], "da_cham": hoan_tat.get(m["item_code"], False),
+           "trang_thai": "xong" if hoan_tat.get(m["item_code"]) else ("nhap" if m["item_code"] in hoan_tat else "chua")} for m in muc]
     return {"muc": ds, "tong": len(ds), "da_cham": sum(1 for m in ds if m["da_cham"]),
             "dot": [{"name": d["name"], "locked": bool(d.get("locked"))} for d in dot]}
 

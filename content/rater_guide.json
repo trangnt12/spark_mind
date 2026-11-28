@@ -1,0 +1,130 @@
+{
+  "_ghi_chu": "Chữ của trang Hướng dẫn chấm (bộ slide và bản đọc toàn bộ). KHÔNG chép bảng nhóm A–H, X và bảng mốc 1–5 vào đây: các khối loai bang_nhom và bang_moc lấy từ content/rating_guide.json để chỉ có một nguồn. Các loại khối: doan (đoạn văn, dam = chữ đậm đầu đoạn), ds (danh sách gạch đầu dòng), bang_nhom, bang_moc, ghi_chu (dòng chú thích nhỏ), vi_du (ví dụ minh họa).",
+  "tieu_de": "Hướng dẫn chấm",
+  "slides": [
+    {
+      "id": "chao",
+      "muc_luc": "Giới thiệu",
+      "tieu_de": "Chào bạn, cảm ơn bạn đã giúp SparkMind",
+      "khoi": [
+        {"loai": "doan", "chu": "SparkMind là nghiên cứu về mối liên hệ giữa cách sinh viên dùng AI và khả năng nghĩ ra ý tưởng. Việc của bạn là đọc câu trả lời của người chơi (đã ẩn danh) và chấm điểm theo hướng dẫn. Không cần biết trước về AI hay thống kê, chỉ cần đọc kỹ và chấm theo mô tả."}
+      ]
+    },
+    {
+      "id": "hai_phan",
+      "muc_luc": "Hai phần chấm",
+      "tieu_de": "Bạn sẽ chấm hai phần",
+      "khoi": [
+        {"loai": "doan", "dam": "Phần 1: Xếp công dụng vào nhóm.", "chu": "Mỗi mục là một ý của người chơi về cách dùng một đồ vật. Bạn chọn một nhóm."},
+        {"loai": "doan", "dam": "Phần 2: Chấm điểm ý tưởng.", "chu": "Mỗi mục có một tình huống, câu trả lời gốc của AI và ý tưởng của người chơi. Bạn cho ba điểm, mỗi điểm từ 1 đến 5."},
+        {"loai": "doan", "chu": "Trang chủ của bạn hiện tiến độ riêng cho từng phần."}
+      ]
+    },
+    {
+      "id": "quy_tac",
+      "muc_luc": "Quy tắc chung",
+      "tieu_de": "Quy tắc chung",
+      "khoi": [
+        {"loai": "ds", "muc": [
+          "Chấm một mình, không bàn điểm với người chấm khác cho đến khi cả hai đã nộp xong.",
+          "Không dùng công cụ AI để chấm hộ hoặc gợi ý điểm.",
+          "Không đoán người viết là ai, tuổi hay giới tính.",
+          "Chấm theo nội dung, không theo độ dài hay chính tả, trừ khi không hiểu được.",
+          "Dùng cả thang 1 đến 5, đừng chỉ cho điểm 3. Không chắc thì chọn điểm gần nhất và ghi một dòng ghi chú.",
+          "Không chấm được (để trống, không hiểu, không liên quan) thì chọn X.",
+          "Nghỉ ngắn sau mỗi 30 mục để điểm không bị lệch do mệt."
+        ]}
+      ]
+    },
+    {
+      "id": "p1_thay",
+      "muc_luc": "Phần 1: bạn sẽ thấy gì",
+      "tieu_de": "Phần 1: bạn sẽ thấy gì",
+      "khoi": [
+        {"loai": "doan", "chu": "Bạn thấy tên đồ vật và một ý của người chơi, ví dụ \"Viên gạch: Xếp thành bồn hoa trồng rau\". Hãy chọn đúng một nhóm theo mục đích chính của công dụng. Không chấm hay dở."},
+        {"loai": "bang_nhom"}
+      ]
+    },
+    {
+      "id": "p1_chon",
+      "muc_luc": "Phần 1: chọn nhóm thế nào",
+      "tieu_de": "Phần 1: chọn nhóm thế nào",
+      "khoi": [
+        {"loai": "ds", "muc": [
+          "Ý thuộc hai nhóm thì chọn nhóm theo mục đích chính người viết nêu. Ví dụ \"làm chậu cây để trang trí ban công\" là B (trang trí), không phải G (đựng chứa).",
+          "Ý đa mục đích (\"làm kệ sách và trang trí\") thì chọn mục đích đứng trước.",
+          "Mỗi ý chấm riêng, kể cả khi nhiều ý gần giống nhau.",
+          "H là ý có nghĩa nhưng không thuộc nhóm nào từ A đến G (ví dụ: làm bùa may mắn). X là không phải một cách dùng hoặc không hiểu được (ví dụ: chỉ ghi lại tên đồ vật, \"tốt\", để trống). Không tự thêm nhóm mới; thấy nhiều ý cùng dạng mà không có nhóm thì chọn H và ghi chú."
+        ]}
+      ]
+    },
+    {
+      "id": "p2_thay",
+      "muc_luc": "Phần 2: bạn sẽ thấy gì",
+      "tieu_de": "Phần 2: bạn sẽ thấy gì",
+      "khoi": [
+        {"loai": "doan", "chu": "Một tình huống, câu trả lời gốc của AI, và ý tưởng người chơi viết để làm tốt hơn bản gốc. Bạn cho ba điểm riêng, mỗi điểm từ 1 đến 5: Thêm ý mới (có thêm điều gì bản gốc chưa có), Khác bản gốc (cách tiếp cận khác xa đến đâu), Khả thi (làm được trong thực tế của trường hoặc nhóm sinh viên không). Ba điểm độc lập nhau: một ý rất mới vẫn có thể không khả thi."}
+      ]
+    },
+    {
+      "id": "bang_moc",
+      "muc_luc": "Bảng mốc điểm",
+      "tieu_de": "Bảng mốc điểm",
+      "khoi": [
+        {"loai": "bang_moc"},
+        {"loai": "ghi_chu", "chu": "Mức 2 và 4 là mức trung gian giữa các mốc bên cạnh."},
+        {"loai": "doan", "dam": "Mẹo:", "chu": "đọc bản gốc trước, rồi ý tưởng, rồi chấm từng tiêu chí theo thứ tự trong bảng; độ dài không phải lý do cho điểm cao; một câu ngắn nhưng đúng và mới có thể được 4 đến 5."}
+      ]
+    },
+    {
+      "id": "vi_du",
+      "muc_luc": "Ví dụ minh họa",
+      "tieu_de": "Ví dụ minh họa (không phải bài thật)",
+      "khoi": [
+        {"loai": "vi_du",
+         "tinh_huong": "Giảm rác thải nhựa trong căng tin trường.",
+         "ban_goc": "Đặt thùng rác phân loại và dán áp phích nhắc nhở sinh viên.",
+         "y_tuong": [
+           {"ten": "Ý tưởng A", "noi_dung": "Đặt thùng rác phân loại rõ hơn và treo thêm áp phích.", "nhan_xet": "Gần như giống bản gốc, không có ý mới, làm được ngay.", "goi_y": [1, 1, 5]},
+           {"ten": "Ý tưởng B", "noi_dung": "Sinh viên mang cốc riêng được giảm giá mỗi ly, căng tin cộng điểm rèn luyện cho người dùng cốc riêng.", "nhan_xet": "Có ý mới có chiều sâu, cách tiếp cận khác, làm được với điều kiện thông thường.", "goi_y": [4, 4, 4]},
+           {"ten": "Ý tưởng C", "noi_dung": "Cấm bán mọi đồ nhựa trên cả nước.", "nhan_xet": "Khác nhiều nhưng không làm được trong phạm vi một trường.", "goi_y": [3, 4, 1]}
+         ],
+         "ket": "Đây chỉ là ví dụ để hiểu cách dùng ba tiêu chí độc lập; điểm thật do bạn quyết định theo bảng mốc."}
+      ]
+    },
+    {
+      "id": "trang_cham",
+      "muc_luc": "Cách dùng trang chấm",
+      "tieu_de": "Cách dùng trang chấm",
+      "khoi": [
+        {"loai": "ds", "muc": [
+          "\"Lưu và tiếp theo\" lưu điểm và sang mục sau. Có thể quay lại mục trước để sửa khi đợt chưa khóa.",
+          "Game 3 chưa đủ ba ô thì mục chỉ được lưu nháp và chưa tính là đã chấm.",
+          "Bấm số mục để nhảy tới một mục bất kỳ. \"Xem bảng mốc\" mở bảng ngay cạnh khi bạn chấm.",
+          "Ghi chú không bắt buộc, ngắn một dòng khi không chắc.",
+          "Sau khi cả hai người nộp xong, đợt sẽ được khóa và không sửa điểm nữa; nhầm lẫn rõ ràng (bấm nhầm ô) thì báo người phụ trách."
+        ]}
+      ]
+    },
+    {
+      "id": "bao_mat",
+      "muc_luc": "Bảo mật và đạo đức",
+      "tieu_de": "Bảo mật và đạo đức",
+      "khoi": [
+        {"loai": "ds", "muc": [
+          "Không sao chép, chụp màn hình, gửi hoặc đăng câu trả lời ở bất kỳ đâu.",
+          "Không cố tìm hiểu người trả lời là ai. Nếu một ý vô tình chứa tên, số điện thoại hay thông tin cá nhân, chọn X và báo người phụ trách, không nhắc lại nội dung.",
+          "Nội dung gây khó chịu (bạo lực, xúc phạm): bạn có thể chọn X cho mục đó và bỏ qua.",
+          "Cảm ơn bạn! Nếu có thắc mắc, liên hệ người phụ trách nghiên cứu."
+        ]}
+      ]
+    }
+  ],
+  "thoi_gian": {
+    "muc_luc": "Thời gian ước tính",
+    "tieu_de": "Thời gian ước tính",
+    "chua_co": "Chưa có số liệu. Sau khi bạn chấm vài mục, thời gian trung bình và thời gian còn lại của riêng bạn sẽ hiện ở đây.",
+    "dong": "{phan}: trung bình {tb} mỗi mục, còn khoảng {con} (ước tính).",
+    "chi_ban": "Số liệu này chỉ tính từ các mục bạn đã chấm."
+  }
+}

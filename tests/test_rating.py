@@ -177,7 +177,7 @@ def ma_muc(he, game):
 def test_nguoi_cham_thay_danh_sach_theo_thu_tu_va_tien_do(he):
     d = he["r1"].get("/api/rate/items").json()
     assert d["tong"] == 10 and d["da_cham"] == 0 and [m["item_code"] for m in d["muc"]] == [m["item_code"] for m in muc_cua(he["db"])]
-    assert set(d["muc"][0]) == {"item_code", "game", "da_cham"}                  # danh sách không có nội dung
+    assert set(d["muc"][0]) == {"item_code", "game", "dot", "da_cham", "trang_thai"}   # danh sách không có nội dung
 
 
 def test_noi_dung_muc_chi_co_truong_cho_phep_khong_ro_ri(he):

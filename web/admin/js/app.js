@@ -9,7 +9,10 @@
   /* Các trang cố định: đường dẫn, vai trò được vào, biểu tượng, nhóm menu, hàm vẽ. Các bảng dữ liệu được thêm động từ máy chủ. */
   var TRANG = [
     {duong: "/", vaiTro: ["admin", "viewer"], icon: "home", ten: function (u) { return u.dieu_huong.trang_chu; }, nhom: "tong_quan", ve: function (g) { SM.trang.tongQuan(g); }},
-    {duong: "/rate", vaiTro: ["rater"], icon: "rate", ten: function (u) { return u.dieu_huong.cham_bai; }, nhom: "cham_bai", ve: function (g) { SM.trang.chamBai(g); }},
+    {duong: "/rate-home", vaiTro: ["rater", "admin"], menuVaiTro: ["rater"], icon: "home", ten: function (u) { return u.dieu_huong.trang_chu; }, nhom: "rater", ve: function (g) { SM.trang.rateHome(g); }},
+    {duong: "/rate", vaiTro: ["rater"], icon: "rate", ten: function (u) { return u.dieu_huong.cham_bai; }, nhom: "rater", ve: function (g) { SM.trang.chamBai(g); }},
+    {duong: "/rate-guide", vaiTro: ["rater", "admin"], menuVaiTro: ["rater"], icon: "book", ten: function (u) { return u.dieu_huong.huong_dan; }, nhom: "rater", ve: function (g) { SM.trang.huongDan(g, "slide"); }},
+    {duong: "/rate-guide/all", vaiTro: ["rater", "admin"], an: true, ve: function (g) { SM.trang.huongDan(g, "doc"); }},
     {duong: "/rating/samples", vaiTro: ["admin", "viewer"], icon: "rate", ten: function (u) { return u.dieu_huong.mau_cham; }, nhom: "cham_diem", ve: function (g) { SM.trang.mauCham(g); }},
     {duong: "/rating/progress", vaiTro: ["admin", "viewer"], icon: "table", ten: function (u) { return u.dieu_huong.tien_do_cham; }, nhom: "cham_diem", ve: function (g) { SM.trang.tienDoCham(g); }},
     {duong: "/rating/agreement", vaiTro: ["admin", "viewer"], icon: "shield", ten: function (u) { return u.dieu_huong.dong_thuan; }, nhom: "cham_diem", ve: function (g) { SM.trang.dongThuan(g); }},
@@ -18,16 +21,16 @@
     {duong: "/settings", vaiTro: ["admin", "viewer"], icon: "cog", ten: function (u) { return u.dieu_huong.cai_dat; }, nhom: "cau_hinh", ve: function (g) { SM.trang.caiDat(g); }},
     {duong: "/health", vaiTro: ["admin", "viewer"], icon: "shield", ten: function (u) { return u.dieu_huong.suc_khoe; }, nhom: "he_thong", ve: function (g) { SM.trang.sucKhoe(g); }},
     {duong: "/cleanup", vaiTro: ["admin"], icon: "trash", ten: function (u) { return u.dieu_huong.don_dep; }, nhom: "he_thong", ve: function (g) { SM.trang.donDep(g); }},
-    {duong: "/password", vaiTro: ["admin", "viewer", "rater"], icon: "key", ten: function (u) { return u.dieu_huong.doi_mat_khau; }, an: true,
+    {duong: "/password", vaiTro: ["admin", "viewer", "rater"], menuVaiTro: ["rater"], nhom: "rater", icon: "key", ten: function (u) { return u.dieu_huong.doi_mat_khau; },
       ve: function (g) { SM.trang.doiMatKhau(g, false, function () { alert(SM.ui.doi_mat_khau.da_doi); vaoTrangChu(); }); }}
   ];
-  var NHOM_MENU = ["tong_quan", "cham_bai", "huong1", "huong2", "cham_diem", "cau_hinh", "he_thong"];
+  var NHOM_MENU = ["rater", "tong_quan", "cham_bai", "huong1", "huong2", "cham_diem", "cau_hinh", "he_thong"];
   var ICON_NHOM = {huong1: "table", huong2: "table", cau_hinh: "cog", he_thong: "shield"};
   SM.tables = [];
 
   /* Mọi mục menu hiện cho vai trò này: trang cố định + các bảng dữ liệu (máy chủ chỉ trả bảng được phép). */
   function mucMenuDay() {
-    var ui = SM.ui, ds = TRANG.filter(function (t) { return !t.an && t.vaiTro.indexOf(SM.me.role) >= 0; })
+    var ui = SM.ui, ds = TRANG.filter(function (t) { return !t.an && (t.menuVaiTro || t.vaiTro).indexOf(SM.me.role) >= 0; })
       .map(function (t) { return {duong: t.duong, icon: t.icon, ten: t.ten(ui), nhom: t.nhom}; });
     return ds.concat(SM.tables.map(function (b) { return {duong: "/data/" + b.khoa, icon: ICON_NHOM[b.nhom] || "table", ten: b.ten, nhom: b.nhom}; }));
   }
@@ -35,7 +38,7 @@
   SM.trang = SM.trang || {};   // trang chấm của người chấm nằm ở page-rate.js
 
   function duongHienTai() { return (location.hash || "#/").slice(1) || "/"; }
-  function trangMacDinh() { return SM.me.role === "rater" ? "/rate" : "/"; }
+  function trangMacDinh() { return SM.me.role === "rater" ? "/rate-home" : "/"; }
   function vaoTrangChu() { location.hash = "#" + trangMacDinh(); }
   /* ---------- Khung có thanh bên (menu nhóm: Tổng quan, Hướng 1, Hướng 2, Cấu hình, Hệ thống) ---------- */
   function mucMenu(m) {
@@ -47,9 +50,10 @@
     NHOM_MENU.forEach(function (n) {
       var ds = muc.filter(function (m) { return m.nhom === n; });
       if (!ds.length) return;
-      kq.push(h("p", {class: "tieu-de-nhom chu-menu"}, ui.nhom[n]), h("div", {class: "vach-nhom", "aria-hidden": "true"}));
+      if (ui.nhom[n]) kq.push(h("p", {class: "tieu-de-nhom chu-menu"}, ui.nhom[n]), h("div", {class: "vach-nhom", "aria-hidden": "true"}));
       ds.forEach(function (m) { kq.push(mucMenu(m)); });
     });
+    if (SM.me.role === "rater") kq.push(h("button", {type: "button", class: "muc-menu muc-dang-xuat", title: ui.dieu_huong.dang_xuat, onclick: dangXuat}, SM.icon("logout"), h("span", {class: "chu-menu"}, ui.dieu_huong.dang_xuat)));
     return kq;
   }
 
@@ -81,7 +85,7 @@
   }
 
   function danhDauMenu(duong) {
-    var goc2 = duong.replace(/^(\/data\/[a-z_0-9]+).*$/, "$1").replace(/^\/rate\/.*$/, "/rate");   // trang chi tiết thì đánh dấu mục của bảng
+    var goc2 = duong.replace(/^(\/data\/[a-z_0-9]+).*$/, "$1").replace(/^\/rate\/.*$/, "/rate").replace(/^\/rate-guide\/all$/, "/rate-guide");   // trang chi tiết thì đánh dấu mục của bảng
     document.querySelectorAll(".muc-menu").forEach(function (a) {
       var chon = a.getAttribute("data-duong") === goc2;
       a.classList.toggle("dang-chon", chon);

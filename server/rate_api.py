@@ -7,18 +7,20 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
 from server.auth import chay_ma, loi, require_role
-from sparkmind import rating_content, rating_store
+from server.content_api import bo_ghi_chu
+from sparkmind import rater_home, rating_content, rating_store
 from sparkmind.security import GioiHanTocDo
 
 router = APIRouter(prefix="/api/rate")
 chi_nguoi_cham = require_role("rater")
+nguoi_cham_hoac_admin = require_role("rater", "admin")   # trang chủ và hướng dẫn: admin xem thử được (chỉ thấy dữ liệu của chính mình), viewer thì không
 gioi_han_doc = GioiHanTocDo(toi_da=240, giay=60)
 gioi_han_ghi = GioiHanTocDo(toi_da=60, giay=60)
 
 
-def _gioi_han(bo_dem: GioiHanTocDo):
+def _gioi_han(bo_dem: GioiHanTocDo, quyen=chi_nguoi_cham):
     """Dependency phụ thuộc require_role (nên vẫn được test quét route công nhận), chặn 429 khi vượt tốc độ."""
-    def kiem_tra(request: Request, ctx=Depends(chi_nguoi_cham)) -> dict:
+    def kiem_tra(request: Request, ctx=Depends(quyen)) -> dict:
         khoa = str(ctx["user"]["_id"])
         if not bo_dem.cho_phep(khoa):
             raise loi(429, "rate_limited", headers={"Retry-After": str(bo_dem.giay_phai_cho(khoa))})
@@ -28,6 +30,7 @@ def _gioi_han(bo_dem: GioiHanTocDo):
 
 
 doc, ghi = _gioi_han(gioi_han_doc), _gioi_han(gioi_han_ghi)
+doc_chung, ghi_chung = _gioi_han(gioi_han_doc, nguoi_cham_hoac_admin), _gioi_han(gioi_han_ghi, nguoi_cham_hoac_admin)
 
 
 class DiemBody(BaseModel):
@@ -40,6 +43,24 @@ class DiemBody(BaseModel):
 def huong_dan(ctx=Depends(doc)):
     """Hướng dẫn chấm (từ content/rating_guide.json)."""
     return rating_content.huong_dan()
+
+
+@router.get("/home")
+def trang_chu(ctx=Depends(doc_chung)):
+    """Trang chủ: tiến độ từng phần và thống kê CÁ NHÂN của người gọi (không có số liệu của ai khác)."""
+    return rater_home.trang_chu(ctx["db"], ctx["user"])
+
+
+@router.get("/rater-guide")
+def huong_dan_nguoi_cham(ctx=Depends(doc_chung)):
+    """Chữ trang Hướng dẫn (content/rater_guide.json) kèm bảng nhóm và bảng mốc lấy từ rating_guide.json (một nguồn duy nhất)."""
+    return {"huong_dan": bo_ghi_chu(rating_content.huong_dan_nguoi_cham()), "bang": bo_ghi_chu(rating_content.huong_dan())}
+
+
+@router.post("/guide-seen")
+def da_xem_huong_dan(ctx=Depends(ghi_chung)):
+    """Ghi nhớ theo tài khoản: đã xem hướng dẫn."""
+    return rater_home.danh_dau_da_xem(ctx["db"], ctx["user"])
 
 
 @router.get("/items")

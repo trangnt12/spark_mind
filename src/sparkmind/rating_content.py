@@ -13,6 +13,13 @@ def huong_dan() -> dict:
         return json.load(f)
 
 
+@lru_cache
+def huong_dan_nguoi_cham() -> dict:
+    """Chữ trang Hướng dẫn chấm (content/rater_guide.json). Bảng nhóm và bảng mốc KHÔNG nằm ở đây: lấy từ huong_dan() để chỉ có một nguồn."""
+    with open(config.ROOT / "content" / "rater_guide.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def ma_nhom_game1() -> list:
     """Các mã hợp lệ của game 1: A–H và X (đúng thứ tự trong content)."""
     return [n["ma"] for n in huong_dan()["game1"]["nhom"]] + [X]
