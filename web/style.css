@@ -507,7 +507,7 @@ body.man-xem-lai .tien-do, body.man-xem-lai .nhan-tien-do { display: none; }
 .cot-trai-xl, .cot-phai-xl { min-width: 0; }
 .cot-trai-xl { position: sticky; top: calc(var(--cao-dau) + 12px); padding: 14px 12px; background: var(--trang); border-radius: var(--bo); box-shadow: var(--bong-the); }
 .diem-xl { margin: 0 0 10px; font-size: 22px; font-weight: 800; color: var(--xanh-dam); text-align: center; }
-.nhay-y2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.nhay-y2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 button.nhay { gap: 4px; min-width: 44px; min-height: 44px; padding: 0 4px; font-size: 16px; box-shadow: none; border-radius: 12px; }
 button.nhay:active:not(:disabled) { transform: none; }
 .cham { width: 10px; height: 10px; border-radius: 50%; background: #9AA79E; flex: none; }

@@ -8,7 +8,7 @@
     "luu_y": ["Không cần ý nào cũng nghiêm túc, miễn là có thể thực hiện được."],
     "thoi_gian": ["3 phút (có đồng hồ đếm ngược)."]
   },
-  "vi_du": {"do_vat": "Cái cốc", "cach_dung_thuong": "Đựng nước uống", "vi_du_khac": ["Úp xuống làm chân đỡ cho cây nhỏ", "Dùng đo lượng gạo"]},
+  "vi_du": {"do_vat": "Ví dụ: Cái cốc", "cach_dung_thuong": "Đựng nước uống", "vi_du_khac": ["Úp xuống làm chân đỡ cho cây nhỏ", "Dùng đo lượng gạo"]},
   "do_vat": [
     {"id": "g1_gach", "ten": "Viên gạch", "cach_dung_thuong": "Xây tường", "anh": "/play/assets/game1/gach.png", "mo_ta_anh": "Một viên gạch đỏ", "emoji": "🧱"},
     {"id": "g1_chai", "ten": "Chai nhựa rỗng", "cach_dung_thuong": "Đựng nước", "anh": "/play/assets/game1/chai.png", "mo_ta_anh": "Một chai nhựa rỗng", "emoji": "🧴"},
