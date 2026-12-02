@@ -155,7 +155,7 @@ def test_cot_co_hien_co_cua_tung_ma_va_ket_hop_loc_khac(db, admin):
 def test_loai_co_trong_bo_loc_lay_tu_flags_khong_tu_bia(admin):
     meta = next(b for b in admin.get("/api/admin/data").json()["bang"] if b["khoa"] == "access_codes")
     loc_co = next(f for f in meta["loc"] if f["khoa"] == "co")
-    assert loc_co["lua_chon"] == ["any"] + flags.tat_ca_co_co_the() and "lam_qua_nhanh:game2" in loc_co["lua_chon"]
+    assert loc_co["lua_chon"] == ["any", "none"] + flags.tat_ca_co_co_the() and "lam_qua_nhanh:game2" in loc_co["lua_chon"]
     assert any(c["khoa"] == "flags" for c in meta["cot"])
 
 
@@ -196,3 +196,42 @@ def test_khung_xem_chay_tren_dom_gia_voi_json_that_cua_server(db, admin, tmp_pat
     lenh = [shutil.which("node"), str(Path(__file__).with_name("modal_tra_loi_ma_dom_test.js")), str(goc / "web/admin"), str(goc / "content/admin_ui.json"), str(tep), cam]
     r = subprocess.run(lenh, capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_loc_co_tat_ca_bao_gom_ca_khong_bi_danh_va_option_khong_bi_danh(db, admin):
+    m = tao_vai_nguoi(db)
+    tat_ca = {d["_id"] for d in ds(admin, "&f.co=")["dong"]}
+    bat_ky = {d["_id"] for d in ds(admin, "&f.co=any")["dong"]}
+    khong = {d["_id"] for d in ds(admin, "&f.co=none")["dong"]}
+    assert khong == {str(m["d"]), str(m["chua"])}                       # người không có cờ + mã chưa ai dùng
+    assert bat_ky | khong == tat_ca and not (bat_ky & khong) and len(tat_ca) == 5   # "Tất cả" = có cờ + không có cờ
+    assert ds(admin, "&f.co=none&f.is_used=true")["tong"] == 1          # kết hợp bộ lọc khác
+    cfg = admin.get("/api/admin/data").json()
+    loc_co = next(x for b in cfg["bang"] if b["khoa"] == "access_codes" for x in b["loc"] if x["khoa"] == "co")
+    assert loc_co["lua_chon"][:2] == ["any", "none"]
+
+
+def test_loc_ngay_tao_va_ngay_dung(db, admin):
+    from datetime import datetime
+    mocs = {"cu": datetime(2026, 11, 20, 5), "giua": datetime(2026, 12, 1, 23, 59), "moi": datetime(2026, 12, 2, 0, 0, 1)}
+    for ten, t in mocs.items():
+        db["access_codes"].insert_one({"code": ten.upper() * 2, "source": "volunteer", "is_used": ten != "cu", "data_label": "that", "created_at": t, "used_at": t if ten != "cu" else None})
+    db["access_codes"].insert_one({"code": "KHONGNGAY", "source": "volunteer", "is_used": False, "data_label": "that"})   # bản ghi cũ không có created_at
+    ma = lambda loc: {d["code"] for d in ds(admin, loc)["dong"]}  # noqa: E731
+    assert ma("&f.created_at_tu=2026-12-01&f.created_at_den=2026-12-01") == {"GIUAGIUA"}          # cả ngày 1/12 (đến ngày: gồm luôn ngày đó)
+    assert ma("&f.created_at_tu=2026-12-01") == {"GIUAGIUA", "MOIMOI"}
+    assert ma("&f.created_at_den=2026-11-30") == {"CUCU"}
+    assert ma("&f.created_at_tu=2026-11-20&f.created_at_den=2026-12-02") == {"CUCU", "GIUAGIUA", "MOIMOI"}
+    assert ma("&f.used_at_tu=2026-12-02") == {"MOIMOI"}
+    assert ma("&f.created_at_tu=2026-12-01T17:00:00.000Z&f.created_at_den=2026-12-02T17:00:00.000Z") == {"GIUAGIUA", "MOIMOI"}   # mốc giờ từ trình duyệt (ngày 2/12 giờ VN = từ 17:00 UTC hôm trước)
+    assert ma("&f.created_at_tu=") >= {"CUCU", "KHONGNGAY"}                                         # để trống = không lọc
+    for xau in ("&f.created_at_tu=hom-qua", "&f.created_at_den=2026-13-45"):
+        assert admin.get(f"/api/admin/data/access_codes?{xau[1:]}").status_code == 422
+    assert admin.get("/api/admin/data/access_codes?f.code_tu=2026-12-01").status_code == 422    # chỉ trường khai báo kiểu ngày mới lọc được
+
+
+def test_loc_ngay_co_trong_cau_hinh_bang_ma_va_khong_o_bang_khac(db, admin):
+    cfg = admin.get("/api/admin/data").json()
+    loc = {b["khoa"]: [(x["khoa"], x["kieu"]) for x in b["loc"]] for b in cfg["bang"]}
+    assert ("created_at", "ngay") in loc["access_codes"] and ("used_at", "ngay") in loc["access_codes"]
+    assert all(k != "ngay" for t, ds_ in loc.items() if t != "access_codes" for _, k in ds_)

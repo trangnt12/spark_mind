@@ -9,6 +9,8 @@
 
 Cần ANTHROPIC_API_KEY trong .env và pip install -r requirements-analysis.txt. Không in khóa API hay chuỗi kết nối.
 Chỉ ĐỌC rating_items; chỉ GHI ai_scores và audit_log. Không đụng điểm người chấm.
+Chỉ gửi bài của người đã đồng ý bản consent có điều khoản AI (v2 trở lên); người còn lại bị bỏ qua và đếm ở "skipped_no_ai_consent".
+Không có tham số nào để bỏ qua kiểm tra này. Xem số liệu consent: python scripts/consent_report.py
 """
 import argparse
 import sys
@@ -63,10 +65,11 @@ def in_tien_toan_bo(m: str, uoc: dict) -> None:
     print(f"  {m}: không cache ~{a:.2f} USD ({'VƯỢT' if a > ns else 'trong'} ngân sách {ns} USD), có cache ~{b:.2f} USD ({'VƯỢT' if b > ns else 'trong'} ngân sách)")
 
 
-def in_dry_run(db, muc: list, viec: list, bo_qua: int, models: list, max_calls: int) -> None:
+def in_dry_run(db, muc: list, viec: list, bo_qua: int, models: list, max_calls: int, bo_consent: int) -> None:
     uoc = ai_run.uoc_tinh(viec)
     print(f"Prompt: {ap.PROMPT_VERSION} | mô hình: {', '.join(models)} | database: {config.MONGODB_DB}")
     print(f"Mục g1: {sum(m['task'] == 'g1' for m in muc)}, mục g3: {sum(m['task'] == 'g3' for m in muc)}; bỏ qua (đã có): {bo_qua}")
+    print(f"skipped_no_ai_consent: {bo_consent} (mục của người chưa đồng ý bản có điều khoản AI, sẽ KHÔNG gửi cho AI)")
     print(f"Số lần gọi API dự kiến: {uoc['so_lan_goi']} (giới hạn --max-calls {max_calls})")
     print(f"Token ước lượng thô: vào ~{uoc['token_vao']}, ra ~{uoc['token_ra']}")
     gia = [m for m in models if config.AI_MODELS[m]["gia_vao"] is None]
@@ -79,8 +82,9 @@ def in_dry_run(db, muc: list, viec: list, bo_qua: int, models: list, max_calls: 
     print("\nDRY-RUN: chưa gọi API, chưa ghi gì. Thêm --apply để chạy thật.")
 
 
-def in_tom_tat(tk: dict, bo_qua: int, gt) -> None:
+def in_tom_tat(tk: dict, bo_qua: int, gt, bo_consent: int) -> None:
     print(f"\nXong lần chạy {tk['run_id']}: gọi API {gt.so_lan_goi} lần, bỏ qua {bo_qua} mục, che {tk['che']} chuỗi email/số điện thoại.")
+    print(f"skipped_no_ai_consent: {bo_consent}")
     for model, t in tk["theo_model"].items():
         tien = ai_run.tien(model, t["token_vao"], t["token_ra"], t["cache_doc"], t["cache_ghi"])
         gia = f", ~{tien:.4f} USD" if tien is not None else ""
@@ -99,6 +103,15 @@ def kiem_tham_so(a, models: list) -> None:
         sys.exit("Không dùng cùng lúc --force và --retry-errors.")
 
 
+def lay_muc(db, a) -> tuple:
+    """(mục được phép gửi, số mục bỏ vì chưa đồng ý bản có điều khoản AI). --limit áp dụng SAU khi lọc consent."""
+    muc = store.muc_cua_dot(db, a.batch, ["g1", "g3"] if a.task == "both" else [a.task])
+    if not muc:
+        sys.exit(f"Đợt '{a.batch}' không có mục nào (sai tên đợt?).")
+    muc, bo_consent = store.loc_theo_consent(db, a.batch, muc)
+    return (muc[:a.limit] if a.limit else muc), bo_consent
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description="AI chấm điểm game 1 và game 3 (chạy cục bộ)")
     p.add_argument("--batch", help="tên đợt chấm")
@@ -115,17 +128,17 @@ def main(argv=None) -> None:
     db = lay_db()
     if not a.batch:
         return liet_ke_dot(db)
-    muc = store.muc_cua_dot(db, a.batch, ["g1", "g3"] if a.task == "both" else [a.task], a.limit)
-    if not muc:
-        sys.exit(f"Đợt '{a.batch}' không có mục nào (sai tên đợt?).")
+    muc, bo_consent = lay_muc(db, a)
     viec, bo_qua = ai_run.chon_viec(db, muc, models, a.force, a.retry_errors)
     if not a.apply:
-        return in_dry_run(db, muc, viec, bo_qua, models, a.max_calls)
+        return in_dry_run(db, muc, viec, bo_qua, models, a.max_calls, bo_consent)
+    if not viec:
+        return print(f"Không có mục nào để chạy. skipped_no_ai_consent: {bo_consent}")
     gt = ac.GiaoTiep(ac.tao_client(), a.max_calls)
     store.tao_chi_muc(db)
     tk = ai_run.chay(db, viec, gt)
     ai_run.ghi_audit(db, a.batch, tk, gt.so_lan_goi)
-    in_tom_tat(tk, bo_qua, gt)
+    in_tom_tat(tk, bo_qua, gt, bo_consent)
 
 
 if __name__ == "__main__":

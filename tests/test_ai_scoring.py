@@ -46,8 +46,10 @@ class ClientGia:
         return tra("g1" if "nhom" in kw["tools"][0]["input_schema"]["properties"] else "g3")
 
 
-def tao_db():
+def tao_db(consent_version="v2"):
+    """consent_version: phiên bản đồng ý của người làm bài (None = bản ghi cũ không có trường này)."""
     db = mongomock.MongoClient().spark_mind
+    db.participants.insert_one({"_id": PID, "data_label": "pilot", **({"consent_version": consent_version} if consent_version else {})})
     db.rating_batches.insert_one({"name": "b", "data_label": "pilot", "raters": ["r1", "r2"], "locked": False})
     muc = [("G1-0001", 1, {"do_vat": "Gạch", "cong_dung": "Xếp bồn hoa, liên hệ a@b.vn hoặc 0912 345 678"}),
            ("G1-0002", 1, {"do_vat": "Gạch", "cong_dung": "Làm ghế"}),

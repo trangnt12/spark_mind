@@ -70,7 +70,7 @@ BANG = {
                 ("email", "Email", "email"), ("consent", "Đồng ý", "bool"), ("guardian_consent", "Phụ huynh đồng ý", "bool"),
                 ("ip_hash", "IP (băm)", "hash"), ("completed_at", "Hoàn thành", "datetime"),
                 ("flag_count", "Số cờ", "int"), ("flags", "Cờ chống gian lận", "ds")],
-        "chi_tiet": {"code_id": "Mã tham gia (ID)", "consent_at": "Đồng ý lúc", "sua_luc": "Sửa thông tin lúc"},
+        "chi_tiet": {"code_id": "Mã tham gia (ID)", "consent_at": "Đồng ý lúc", "consent_version": "Phiên bản đồng ý (không có = v1)", "sua_luc": "Sửa thông tin lúc"},
         "tim": ["school_name"],
         "loc": [("source", "Nguồn", "enum", NGUON_THAM_GIA), ("consent", "Đồng ý", "bool", None),
                 ("guardian_consent", "Phụ huynh đồng ý", "bool", None), ("flag_count", "Số cờ (không tính các cờ tham khảo)", "int", None),
@@ -140,7 +140,8 @@ BANG = {
         "chi_tiet": {},
         "tim": ["code"],
         "loc": [("source", "Nguồn", "enum", NGUON_THAM_GIA), ("batch", "Lô", "text", None), ("is_used", "Đã dùng", "bool", None), _nhan_loc(),
-                ("co", "Đang bị đánh cờ", "enum", ["any"] + LUA_CHON_CO)],   # "any" = có cờ bất kỳ; còn lại là từng loại cờ
+                ("co", "Đang bị đánh cờ", "enum", ["any", "none"] + LUA_CHON_CO),   # "" = tất cả; "any" = có cờ bất kỳ; "none" = không bị đánh; còn lại là từng loại cờ
+                ("created_at", "Ngày tạo", "ngay", None), ("used_at", "Ngày dùng", "ngay", None)],   # kiểu "ngay": hai ô từ ngày / đến ngày (tham số f.<trường>_tu, f.<trường>_den)
         "co_cot_co": True,                 # bảng này có cột cờ và bộ lọc cờ lấy từ participants (admin_code_flags.py)
         "xem_cau_tra_loi": ADMIN,          # chỉ admin được bấm "mắt" xem câu trả lời của mã (server/admin_codes_view_api.py)
         "sap_xep": ["created_at", "used_at", "source", "is_used", "batch"], "mac_dinh": ("created_at", -1),

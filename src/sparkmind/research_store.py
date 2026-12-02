@@ -130,7 +130,7 @@ def _nguoi_moi(ma: dict, d: dict, email: str, ip_hash: str, user_agent: str) -> 
     bay_gio = datetime.now()
     return {"code_id": ma["_id"], "source": ma["source"], "data_label": ma.get("data_label", config.NHAN_MAC_DINH), "email": email,
             "grade": str(d["grade"]), "gender": str(d["gender"]),
-            "school_name": d["school_name"].strip(), "consent": True, "consent_at": bay_gio,
+            "school_name": d["school_name"].strip(), "consent": True, "consent_at": bay_gio, "consent_version": config.CONSENT_PHIEN_BAN_HIEN_TAI,
             "guardian_consent": bool(d.get("guardian_consent")), "ip_hash": ip_hash,
             "user_agent": (user_agent or "")[:300], "started_at": bay_gio, "completed_at": None,
             "session_token": secrets.token_urlsafe(32)}

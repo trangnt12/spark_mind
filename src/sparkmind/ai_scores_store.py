@@ -4,10 +4,12 @@ Không module nào của người chấm (rating_*, rater_*, rate_api, page-rate
 Không lưu participant_id, email, mã tham gia, IP. Khóa duy nhất: (item_code, model, prompt_version).
 Chỉ ĐỌC rating_items (lấy nội dung mục để chấm); không sửa gì ngoài ai_scores và audit_log.
 """
+from . import consent
 from .thoi_gian import utc_now
 
 COL_AI = "ai_scores"
 COL_MUC = "rating_items"   # chỉ đọc
+COL_NGUOI = "participants"   # chỉ đọc (chỉ lấy consent_version)
 GAME_THEO_TASK = {"g1": 1, "g3": 3}
 
 
@@ -22,6 +24,29 @@ def muc_cua_dot(db, ten_dot: str, tasks: list, limit: int | None = None) -> list
     if limit:
         cur = cur.limit(limit)
     return [{"item_code": m["item_code"], "task": "g1" if m["game"] == 1 else "g3", "noi_dung": m["noi_dung"]} for m in cur]
+
+
+def loc_theo_consent(db, ten_dot: str, muc: list) -> tuple:
+    """(mục được phép gửi cho AI, số mục bị bỏ vì người làm bài chưa đồng ý bản có điều khoản AI).
+    Chỉ đọc. Mục không tìm thấy người làm bài thì bỏ (an toàn). Không đưa participant_id ra ngoài hàm này."""
+    ma_muc = [m["item_code"] for m in muc]
+    pid = {d["item_code"]: d.get("participant_id") for d in db[COL_MUC].find({"rating_batch": ten_dot, "item_code": {"$in": ma_muc}}, {"item_code": 1, "participant_id": 1})}
+    nguoi = {n["_id"]: n for n in db[COL_NGUOI].find({"_id": {"$in": [p for p in pid.values() if p is not None]}}, {"consent_version": 1})}
+    duoc = [m for m in muc if consent.co_dieu_khoan_ai(nguoi.get(pid.get(m["item_code"])))]
+    return duoc, len(muc) - len(duoc)
+
+
+def dem_ai_scores_theo_consent(db) -> dict:
+    """Chỉ đọc: số mục trong ai_scores (status ok hoặc lỗi, mọi mô hình) theo phiên bản consent của người làm bài, vd {'v1': 12, 'v2': 0}.
+    Đi từ item_code sang rating_items rồi participants; mục không tìm được người làm bài tính vào 'khong_ro'."""
+    pid = {d["item_code"]: d.get("participant_id") for d in db[COL_MUC].find({}, {"item_code": 1, "participant_id": 1})}
+    nguoi = {n["_id"]: n for n in db[COL_NGUOI].find({}, {"consent_version": 1})}
+    kq: dict = {}
+    for d in db[COL_AI].find({}, {"item_code": 1}):
+        p = pid.get(d["item_code"])
+        khoa = consent.phien_ban(nguoi[p]) if p in nguoi else "khong_ro"
+        kq[khoa] = kq.get(khoa, 0) + 1
+    return kq
 
 
 def trang_thai(db, item_code: str, model: str, prompt_version: str) -> str | None:

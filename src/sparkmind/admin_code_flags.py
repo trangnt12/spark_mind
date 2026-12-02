@@ -6,15 +6,20 @@ Loại cờ lấy từ flags.tat_ca_co_co_the(): không có loại cờ riêng c
 from .research_store import COL_NGUOI
 
 CO_BAT_KY = "any"   # giá trị bộ lọc "Có cờ bất kỳ" (kể cả cờ chỉ để tham khảo)
+CO_KHONG = "none"   # giá trị bộ lọc "Không bị đánh cờ" (kể cả mã chưa ai dùng); ngược lại hoàn toàn với "any"
 KHOA_LOC = "co"     # tên bộ lọc trong registry (tham số URL f.co)
 
 
 def loc_theo_co(db, gia_tri: str) -> list:
-    """Điều kiện (để thêm vào $and) giữ các mã mà người dùng của mã đó đang bị gắn cờ. Rỗng = Tất cả.
-    gia_tri đã được kiểm tra là "any" hoặc một chuỗi cờ hợp lệ (admin_query.loc_theo_truong)."""
+    """Điều kiện (để thêm vào $and) giữ các mã mà người dùng của mã đó đang bị gắn cờ. Rỗng = Tất cả (có cờ và không có cờ).
+    "none" = mã mà người dùng không bị cờ nào, hoặc chưa có người dùng.
+    gia_tri đã được kiểm tra là "any", "none" hoặc một chuỗi cờ hợp lệ (admin_query.loc_theo_truong)."""
     if not gia_tri:
         return []
-    dieu_kien = {"flags": {"$exists": True, "$ne": []}} if gia_tri == CO_BAT_KY else {"flags": gia_tri}
+    co_co = {"flags": {"$exists": True, "$ne": []}}
+    if gia_tri == CO_KHONG:
+        return [{"_id": {"$nin": db[COL_NGUOI].distinct("code_id", co_co)}}]
+    dieu_kien = co_co if gia_tri == CO_BAT_KY else {"flags": gia_tri}
     return [{"_id": {"$in": db[COL_NGUOI].distinct("code_id", dieu_kien)}}]
 
 

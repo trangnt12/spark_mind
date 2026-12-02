@@ -90,3 +90,10 @@ HUONG1_GIOI_HAN_LAN = 40             # một địa chỉ mạng (đã băm) g�
 HUONG1_GIOI_HAN_GIAY = 600
 HUONG1_BODY_TOI_DA = 20_000          # byte: bài gửi lớn hơn mức này bị từ chối (HTTP 413)
 HUONG1_KHOA_NOP_LAI_GIO = 24         # trình duyệt đã nộp thì không cho nộp lại trong số giờ này (chỉ chặn ở trình duyệt, xem docs/decisions.md)
+
+# ---- Đồng ý tham gia (consent) ----
+# Văn bản đồng ý v2 (content/consent_details_v2.md) có điều khoản gửi bài làm cho dịch vụ AI chấm và công bố bộ dữ liệu ẩn danh.
+# Bản ghi KHÔNG có consent_version (hoặc giá trị lạ) được hiểu là v1; không sửa dữ liệu cũ trong database.
+CONSENT_PHIEN_BAN_HIEN_TAI = "v2"      # ghi vào participants.consent_version khi người dùng đồng ý
+CONSENT_AI_TU_PHIEN_BAN = 2            # từ phiên bản số này trở lên (v2, v3...) mới có điều khoản gửi dữ liệu cho AI
+CONSENT_FILE_CHI_TIET = "consent_details_v2.md"   # file trong content/ hiện ở màn "Xem chi tiết"

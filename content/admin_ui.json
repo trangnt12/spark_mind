@@ -277,8 +277,12 @@
     },
     "tim": "Tìm kiếm…",
     "loc_co": {
-      "any": "Có cờ bất kỳ (kể cả cờ tham khảo)"
+      "tat_ca": "Đang bị đánh cờ: Tất cả (có cờ và không có cờ)",
+      "any": "Có cờ bất kỳ (kể cả cờ tham khảo)",
+      "none": "Không bị đánh cờ"
     },
+    "tu_ngay": "từ",
+    "den_ngay": "đến",
     "tat_ca": "Tất cả",
     "co": "Có",
     "khong": "Không",

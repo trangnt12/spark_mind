@@ -326,3 +326,4 @@ button.dang-chon { background: var(--xanh-nhat); border-color: var(--xanh-dam); 
   .bang-moc td { padding: 4px 12px; border: 0; }
   .bang-moc td::before { content: attr(data-diem) " · "; font-weight: var(--dam-vua); color: var(--xanh-dam); }
 }
+.loc-ngay { display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: center; }

@@ -21,8 +21,10 @@
       "💚 Đây không phải bài kiểm tra: kết quả không dùng để đánh giá hay xếp loại bạn, và không phải là đánh giá chính thức về năng lực.",
       "🙌 Tham gia là tự nguyện. Bạn có thể dừng bất cứ lúc nào bằng cách đóng trang. Nếu muốn rút dữ liệu của mình, hãy gửi email tới nguyenthitrang.ttd@gmail.com kèm email bạn đã dùng để tham gia và mã tham gia (nếu có)."
     ],
-    "o_dong_y": "Tôi đã đọc và đồng ý tham gia nghiên cứu này.",
-    "o_nguoi_lon": "Tôi dưới 18 tuổi và xác nhận phụ huynh hoặc giáo viên phụ trách của tôi đã biết và đồng ý cho tôi tham gia."
+    "o_dong_y": "Tôi đồng ý với Điều khoản sử dụng, bao gồm việc chia sẻ dữ liệu nghiên cứu với nhóm nghiên cứu, người chấm và dịch vụ AI để đánh giá câu trả lời.",
+    "xem_chi_tiet": "Xem chi tiết",
+    "chi_tiet": { "tieu_de": "Điều khoản sử dụng và dữ liệu", "dang_tai": "Đang tải nội dung...", "loi_tai": "Không tải được nội dung. Bạn bấm Quay lại rồi thử lại sau vài giây." },
+    "o_nguoi_lon": "Tôi dưới 18 tuổi và xác nhận cha mẹ hoặc người giám hộ của tôi đã đọc phần “Xem chi tiết” và đồng ý cho tôi tham gia."
   },
   "thong_tin": {
     "nhan_email": "Email của bạn",

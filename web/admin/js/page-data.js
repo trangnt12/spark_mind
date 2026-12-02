@@ -33,10 +33,18 @@
     return String(v);
   }
 
+  /* Bộ lọc ngày: ô chọn ngày giữ "YYYY-MM-DD" (giờ máy người dùng). Khi gửi lên máy chủ đổi thành mốc UTC:
+     "từ" = 0 giờ ngày đó, "đến" = 0 giờ ngày hôm sau (loại trừ), để lọc đúng theo ngày giờ Việt Nam. */
+  function mocNgay(khoa, v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m || !/_(tu|den)$/.test(khoa)) return v;
+    return new Date(+m[1], +m[2] - 1, +m[3] + (/_den$/.test(khoa) ? 1 : 0)).toISOString();
+  }
+
   function chuoiTruyVan(tt, kichThuoc) {
     var p = new URLSearchParams();
     if (tt.q) p.set("q", tt.q);
-    Object.keys(tt.loc).forEach(function (k) { if (tt.loc[k] !== "") p.set("f." + k, tt.loc[k]); });
+    Object.keys(tt.loc).forEach(function (k) { if (tt.loc[k] !== "") p.set("f." + k, mocNgay(k, tt.loc[k])); });
     if (tt.sort) { p.set("sort", tt.sort); p.set("order", tt.order); }
     p.set("ex_test", tt.anThu ? "true" : "false");
     if (kichThuoc) { p.set("page", tt.page); p.set("size", tt.size); }
@@ -44,11 +52,23 @@
   }
 
   /* ---------- Thanh công cụ: tìm kiếm, bộ lọc, ẩn dữ liệu thử, xuất CSV ---------- */
+  /* Bộ lọc kiểu "ngay": hai ô chọn ngày (từ, đến), lưu vào tt.loc[khoa_tu] và tt.loc[khoa_den]. */
+  function oLocNgay(bl, tt, tai) {
+    var t = SM.ui.du_lieu;
+    function o(hau, nhan) {
+      var khoa = bl.khoa + hau, i = h("input", {type: "date", "aria-label": bl.nhan + " " + nhan, value: tt.loc[khoa] || ""});
+      i.addEventListener("change", function () { tt.loc[khoa] = i.value; tt.page = 1; tai(); });
+      return h("label", {class: "hien-mk"}, h("span", {}, bl.nhan + " " + nhan + " "), i);
+    }
+    return h("span", {class: "loc-ngay"}, o("_tu", t.tu_ngay), o("_den", t.den_ngay));
+  }
+
   function oLoc(bl, tt, tai) {
     var t = SM.ui.du_lieu, o;
+    if (bl.kieu === "ngay") return oLocNgay(bl, tt, tai);
     if (bl.kieu === "enum" || bl.kieu === "bool") {
       var dsLc = bl.kieu === "bool" ? [["true", t.co], ["false", t.khong]] : bl.lua_chon.map(function (x) { return [x, bl.khoa === "data_label" ? (t.nhan[x] || x) : (bl.khoa === "co" ? (t.loc_co[x] || x) : x)]; });
-      o = h("select", {"aria-label": bl.nhan}, h("option", {value: ""}, bl.nhan + ": " + t.tat_ca), dsLc.map(function (x) { return h("option", {value: x[0]}, x[1]); }));
+      o = h("select", {"aria-label": bl.nhan}, h("option", {value: ""}, bl.khoa === "co" ? t.loc_co.tat_ca : bl.nhan + ": " + t.tat_ca), dsLc.map(function (x) { return h("option", {value: x[0]}, x[1]); }));
     } else {
       o = h("input", {type: "text", placeholder: bl.nhan, "aria-label": bl.nhan});
     }

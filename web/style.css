@@ -555,3 +555,14 @@ button.co-sai:active:not(:disabled) { transform: none; box-shadow: none; }
 @keyframes cam-on-hien { from { opacity: 0; transform: translateY(20px); } }
 @keyframes cam-on-pop { from { transform: scale(0); } }
 @keyframes cam-on-ve { from { stroke-dashoffset: 24; } }
+
+/* Màn "Xem chi tiết" điều khoản (consent_chi_tiet.js, markdown.js): chữ dễ đọc trên điện thoại */
+.xem-chi-tiet { color: var(--xanh); font-weight: 700; text-decoration: underline; white-space: nowrap; }
+.van-ban { overflow-wrap: anywhere; }
+.md { max-width: 78ch; line-height: 1.6; font-size: 16px; }
+.md h2 { font-size: 20px; margin: 0 0 12px; }
+.md h3, .md h4 { font-size: 17px; margin: 22px 0 8px; }
+.md p { margin: 0 0 12px; }
+.md ul, .md ol { margin: 0 0 12px; padding-left: 22px; }
+.md li { margin-bottom: 6px; }
+.md a { color: var(--xanh); text-decoration: underline; }

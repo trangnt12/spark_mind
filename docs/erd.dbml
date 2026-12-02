@@ -88,6 +88,7 @@ Table participants {
   school_id objectid
   consent boolean [not null]
   consent_at datetime
+  consent_version varchar [note: 'v2 from consent v2 (AI + anonymised data release); missing = v1 (old text). Old rows are never rewritten']
   guardian_consent boolean [note: 'required if under 18']
   ip_hash varchar [note: 'HMAC with secret key, for flagging only']
   session_token varchar [unique, note: 'random token (secrets.token_urlsafe), sent to the browser; never exported']

@@ -43,8 +43,11 @@ python scripts/ai_score.py                                  # liệt kê các đ
 python scripts/ai_score.py --batch pilot_28_11              # dry-run (mặc định): đếm mục, ước lượng token, KHÔNG gọi API
 python scripts/ai_score.py --batch pilot_28_11 --limit 2 --apply     # chạy thật 2 mục đầu
 python scripts/ai_score.py --batch pilot_28_11 --apply               # chạy thật cả đợt, mô hình mặc định claude-sonnet-5-5 (--model để đổi, --max-calls để giới hạn)
+python scripts/consent_report.py                            # chỉ đọc: số người theo consent_version x nhãn dữ liệu, số mục ai_scores của người đồng ý bản cũ
 python scripts/ai_vs_human.py --batch pilot_28_11 --model claude-sonnet-5-5   # so AI với người chấm (chỉ đọc), ghi CSV vào outputs/
 ```
+
+`ai_score.py` CHỈ gửi bài của người đã đồng ý consent v2 trở lên (không có tham số để bỏ qua); số mục bị bỏ in ở dòng `skipped_no_ai_consent`.
 
 Chi tiết, quy ước chấm của AI (`content/ai_scoring_conventions_v0.md`) và quyết định: `docs/decisions.md` mục "AI chấm điểm (02/12/2026)".
 

@@ -423,12 +423,12 @@ function thuThongTin() {
                    consent: true, guardian_consent: !!(canNguoiLon && t.nguoiLon) } };
 }
 
-/** Ô tích đồng ý (nhớ vào tt.tl[khoa]). */
-function oTich(khoa, chu) {
+/** Ô tích đồng ý (nhớ vào tt.tl[khoa]). `them`: phần tử đặt sau chữ (vd. liên kết "Xem chi tiết"). */
+function oTich(khoa, chu, them = "") {
   const nhap = h("input", { type: "checkbox" });
   nhap.checked = !!tt.tl[khoa];
   nhap.addEventListener("change", () => { tt.tl[khoa] = nhap.checked; });
-  return h("div", { class: "truong", id: "cau-" + khoa }, h("label", { class: "lua-chon" }, nhap, h("span", {}, chu)));
+  return h("div", { class: "truong", id: "cau-" + khoa }, h("label", { class: "lua-chon" }, nhap, h("span", {}, chu, them ? " " : "", them)));
 }
 
 /** Ô nhập chữ (email, tên trường) có nhớ giá trị đã gõ. */
@@ -537,6 +537,7 @@ function oChonLop(cau, khiDoi) {
 }
 
 function manThongTin(sua = false) {
+  tt.dangChiTiet = false;                       // rời màn "Xem chi tiết" (consent_chi_tiet.js)
   datMan(sua ? "sua_thong_tin" : "thong_tin");
   const u = tt.ui, a = Object.fromEntries(tt.fb.phan_a_thong_tin.map((c) => [c.id, c]));
   const loi = h("div", { class: "loi an", role: "alert" });
@@ -556,7 +557,7 @@ function manThongTin(sua = false) {
     h("div", { class: "the" }, h("h2", {}, tt.fb.tieu_de), h("p", { class: "mo-ta" }, tt.fb.mo_ta),
       h("h2", {}, tt.fb.tieu_de_phan.A),
       oChu("o-email", u.thong_tin.nhan_email, u.thong_tin.ghi_chu_email, "email", "email"), phanA),
-    h("div", { class: "the" }, oTich("dongY", u.dong_y.o_dong_y), hopNguoiLon), khungNut(loi, nut, nutQuayLai(manMa)));
+    h("div", { class: "the" }, oTich("dongY", u.dong_y.o_dong_y, lienKetChiTiet()), hopNguoiLon), khungNut(loi, nut, nutQuayLai(manMa)));
   danhDauGioiThieu();
   hienNguoiLon();
 }
@@ -731,7 +732,8 @@ function batDauTheoTrangThai() {
     tt.ma = man.ma;
     tt.tl = docNhap().tl || {};
     manThongTin();
-  } else { boDiaChiXemLai(); manMa(); }   // chưa có mã thì không có gì để xem lại
+    if (laDiaChiChiTiet()) manChiTietDongY();   // tải lại đúng lúc đang xem chi tiết
+  } else { boDiaChiXemLai(); boDiaChiChiTiet(); manMa(); }   // chưa có mã thì không có gì để xem lại
 }
 
 // ---------- Khởi động ----------

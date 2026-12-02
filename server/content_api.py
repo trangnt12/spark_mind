@@ -35,6 +35,13 @@ def giao_dien():
     return doc_noi_dung("research_ui.json")
 
 
+@router.get("/consent-details")
+def chi_tiet_dong_y():
+    """Văn bản đồng ý đầy đủ (markdown) cho màn "Xem chi tiết" của hướng 2. Đọc file mỗi lần gọi."""
+    with open(config.ROOT / "content" / config.CONSENT_FILE_CHI_TIET, encoding="utf-8") as f:
+        return {"version": config.CONSENT_PHIEN_BAN_HIEN_TAI, "text": f.read()}
+
+
 @router.get("/landing")
 def chu_trang_chu():
     """Chữ cho trang chủ "/" và màn chọn hình thức tham gia (content/landing_ui.json)."""

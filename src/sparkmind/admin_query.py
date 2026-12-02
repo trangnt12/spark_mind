@@ -1,6 +1,7 @@
 """Truy vấn danh sách cho trang dữ liệu: tìm kiếm, lọc, sắp xếp, phân trang phía server. Chỉ dùng trường khai báo trong registry."""
 import math
 import re
+from datetime import datetime, timedelta, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -42,6 +43,29 @@ def _ep_kieu(kieu: str, gia_tri: str, lua_chon):
     return gia_tri
 
 
+def _doc_moc_ngay(gt: str, la_den: bool) -> datetime:
+    """Mốc thời gian (giờ UTC không kèm múi giờ, như dữ liệu lưu trong database) từ tham số lọc ngày.
+    "2026-12-01" = cả ngày đó (UTC): mốc "từ" là 0 giờ, mốc "đến" là 0 giờ ngày hôm sau (loại trừ).
+    Chuỗi ISO có giờ (trình duyệt gửi, vd. 2026-11-30T17:00:00.000Z) dùng đúng mốc đó, để lọc theo ngày giờ Việt Nam."""
+    try:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", gt):
+            d = datetime.strptime(gt, "%Y-%m-%d")
+            return d + timedelta(days=1) if la_den else d
+        d = datetime.fromisoformat(gt.replace("Z", "+00:00"))
+    except ValueError:
+        raise LoiTruyVan("bo_loc_sai")
+    return d.astimezone(timezone.utc).replace(tzinfo=None) if d.tzinfo else d
+
+
+def _loc_ngay(khoa: str, cho_phep: dict, gt: str):
+    """Điều kiện cho tham số f.<trường>_tu / f.<trường>_den của bộ lọc kiểu "ngay"; None nếu khóa không phải dạng này."""
+    for hau_to, toan_tu in (("_tu", "$gte"), ("_den", "$lt")):
+        truong = khoa[:-len(hau_to)] if khoa.endswith(hau_to) else None
+        if truong in cho_phep and cho_phep[truong][0] == "ngay":
+            return {truong: {toan_tu: _doc_moc_ngay(gt, hau_to == "_den")}}
+    return None
+
+
 def loc_theo_truong(cfg: dict, tham_so: dict) -> list:
     """Các điều kiện lọc từ tham số f.<khóa>=<giá trị>. Khóa không có trong registry thì báo lỗi."""
     cho_phep = {k: (kieu, lc) for k, _, kieu, lc in cfg["loc"]}
@@ -50,6 +74,10 @@ def loc_theo_truong(cfg: dict, tham_so: dict) -> list:
         if not ten.startswith("f.") or gt == "":
             continue
         khoa = ten[2:]
+        dk_ngay = _loc_ngay(khoa, cho_phep, gt)
+        if dk_ngay:
+            dk.append(dk_ngay)
+            continue
         if khoa not in cho_phep:
             raise LoiTruyVan("bo_loc_sai")
         kieu, lua_chon = cho_phep[khoa]
