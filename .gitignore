@@ -35,3 +35,6 @@ outputs/*.csv
 
 # Sao lưu MongoDB: có email người tham gia và băm mật khẩu, không bao giờ commit
 backups/
+
+# Ghi chú cá nhân: tổng quan cho BA
+note_ba_overview.md
