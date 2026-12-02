@@ -78,6 +78,8 @@
     "dot_khong_co": "Không tìm thấy đợt chấm này.",
     "dot_da_khoa": "Đợt chấm đã bị khóa, không sửa được nữa.",
     "diem_khong_hop_le": "Điểm gửi lên không hợp lệ.",
+    "thieu_ly_do_h": "Chọn nhóm H thì phải ghi lý do (ít nhất 5 ký tự).",
+    "ly_do_h_qua_dai": "Lý do chọn nhóm H quá dài (tối đa 200 ký tự).",
     "nhan_khong_hop_le": "Nhãn dữ liệu không hợp lệ.",
     "ten_dot_khong_hop_le": "Tên đợt gồm 1–40 ký tự: chữ không dấu, số, gạch dưới, gạch ngang.",
     "tham_so_khong_hop_le": "Số người (1–5000), số ý tối đa mỗi người (1–500, hoặc để trống) hoặc seed (0–5000) không hợp lệ.",
@@ -123,6 +125,9 @@
     "ghi_chu_them": "+ Ghi chú",
     "ghi_chu_an": "− Ẩn ghi chú",
     "ghi_chu_co": "Ghi chú (đã nhập)",
+    "ly_do_h": "Lý do chọn nhóm H",
+    "ly_do_h_goi_y": "Vì sao không thuộc nhóm A–G? (1 dòng)",
+    "thieu_ly_do_h": "Còn {n} ý chọn nhóm H chưa có lý do (ít nhất {min} ký tự). Hãy ghi lý do rồi bấm Lưu lại; chưa lưu gì.",
     "xem_moc": "Xem mốc 1, 3, 5 của tiêu chí {ten}",
     "chu_thich_nhom": "Các nhóm công dụng (rê chuột hoặc chạm để xem ví dụ)",
     "da_cham_du": "Đã chấm đủ",
@@ -271,6 +276,9 @@
       "thoi_gian_lam": "giây"
     },
     "tim": "Tìm kiếm…",
+    "loc_co": {
+      "any": "Có cờ bất kỳ (kể cả cờ tham khảo)"
+    },
     "tat_ca": "Tất cả",
     "co": "Có",
     "khong": "Không",
@@ -496,6 +504,35 @@
     "canh_bao_thu": "Chỉ để thử công cụ: ngưỡng tối thiểu đang thấp hơn mức chuẩn {min} mục. Không dùng số này để báo cáo.",
     "cot_bai": "Bài"
   },
+  "xem_ma": {
+    "nut_xem": "Xem câu trả lời của mã này",
+    "cot_xem": "Xem",
+    "tieu_de": "Câu trả lời của mã tham gia",
+    "dong": "Đóng",
+    "rieng_tu": "Chỉ hiện mã tham gia. Không hiện email, số điện thoại, IP hay tên. Mỗi lần xem được ghi vào nhật ký thao tác (không ghi nội dung).",
+    "ma": "Mã",
+    "co": "Cờ",
+    "khong_co_co": "Không có cờ",
+    "so_co": "(số cờ tính vào thống kê: {n})",
+    "chua_dung": "Mã này chưa có người dùng.",
+    "chua_lam": "Chưa làm phần này.",
+    "form_b": "Form B (hành vi dùng AI)",
+    "tu_danh_gia": "Tự đánh giá C1–C5",
+    "game1": "Game 1",
+    "game2": "Game 2",
+    "game3": "Game 3",
+    "giay": "giây",
+    "da_nop": "đã nộp",
+    "chua_nop": "chưa nộp",
+    "nop_tre": "nộp trễ",
+    "khong_co_y": "Không có ý nào.",
+    "game2_truong": {
+      "selected_ids": "Các ý đã chọn (chọn là SAI)",
+      "score": "Điểm",
+      "n_correct": "Số ý đúng",
+      "n_wrong": "Số ý sai"
+    }
+  },
   "xem_tra_loi": {
     "tieu_de": "Xem câu trả lời",
     "chon_dot": "Chọn đợt",
@@ -510,6 +547,8 @@
     "tong": "{n} mục",
     "trong": "Đợt này chưa có mục nào.",
     "ghi_chu": "Ghi chú",
+    "ly_do_h": "Lý do chọn H",
+    "chua_co_ly_do": "(chưa có lý do)",
     "giay": "{n} giây",
     "participant": "Mã người chơi (chỉ quản trị viên)",
     "cot_ma": "Mã",

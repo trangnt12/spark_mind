@@ -127,7 +127,7 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   // ghi chú ẩn: có liên kết "+ Ghi chú" mở và đóng ô nhập
   const the2 = (m) => tim(goc, (n) => n.attrs["data-ma"] === m && n.tag === "article")[0];
   const nutGhi = (m) => tim(the2(m), (n) => n.tag === "button" && (n.attrs.class || "").includes("nut-chu"))[0];
-  const oNhap = (m) => tim(the2(m), (n) => n.tag === "input" && n.attrs.type === "text")[0];
+  const oNhap = (m) => tim(the2(m), (n) => n.tag === "input" && n.attrs.type === "text" && (n.attrs.class || "").includes("o-ghi-chu"))[0];
   kiem(oNhap("G1-0001").hidden && nutGhi("G1-0001").textContent === UI.cham_bai.ghi_chu_them && nutGhi("G1-0001").attrs["aria-expanded"] === "false", "ghi chú mặc định ẩn, có liên kết + Ghi chú");
   kiem(!oNhap("G1-0002").hidden && oNhap("G1-0002").value === "ok", "ý đã có ghi chú thì mở sẵn");
   nutGhi("G1-0001").click();
@@ -200,6 +200,48 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   const gs = goi.find((g) => g.pt === "PUT").body.muc;
   const giay = (m) => gs.find((x) => x.item_code === m).thoi_gian_cham_giay;
   kiem(giay("G1-0001") === 8 && giay("G3-0001") === 12, "giây ghi riêng từng mục: " + gs.map((x) => x.item_code + "=" + x.thoi_gian_cham_giay));
+
+  // nhóm H: bắt buộc lý do một dòng (ô hiện khi chọn H, ẩn khi đổi nhóm nhưng giữ chữ, không gửi nếu không còn H, chặn Lưu khi thiếu)
+  goc = await moTrang(); location.hash = "#/rate/B-0002"; goi = [];   // bỏ lần tự lưu nháp lúc rời bài cũ
+  const vungLy = (m) => tim(the2(m), (n) => (n.attrs.class || "").includes("vung-ly-do-h"))[0];
+  const oLy = (m) => tim(the2(m), (n) => n.tag === "input" && n.attrs.class === "o-ly-do-h")[0];
+  const goLy = (m, chu) => { oLy(m).value = chu; oLy(m).dispatch("input"); };
+  const dotPut = () => goi.filter((g) => g.pt === "PUT");
+  kiem(vungLy("G1-0001").hidden && tim(the2("G3-0001"), (n) => n.attrs.class === "o-ly-do-h").length === 0, "chưa chọn H: ô lý do ẩn; mục game 3 không có ô lý do");
+  kiem(oLy("G1-0001").attrs.placeholder === UI.cham_bai.ly_do_h_goi_y && Number(oLy("G1-0001").attrs.maxlength) === BANG.game1.ly_do_h.toi_da, "ô lý do có gợi ý và giới hạn ký tự lấy từ rating_guide.json");
+  chonO(goc, "o-G1-0001", "H");
+  kiem(!vungLy("G1-0001").hidden, "chọn H: ô lý do tự mở ngay dưới ý");
+  kiem(!the("G1-0001").classList.contains("da-du") && goc.textContent.includes("Đã chấm 1/4 mục"), "H chưa có lý do thì chưa tính là chấm đủ");
+  nut(goc, "Lưu").click(); await cho();
+  kiem(dotPut().length === 0 && goc.textContent.includes("chưa có lý do") && goc.textContent.includes("ít nhất " + BANG.game1.ly_do_h.toi_thieu), "thiếu lý do: Lưu bị chặn, không gọi server, báo rõ");
+  goLy("G1-0001", "  ab   "); nut(goc, "Lưu").click(); await cho();
+  kiem(dotPut().length === 0, "lý do ngắn hơn mức tối thiểu (sau khi bỏ khoảng trắng) vẫn bị chặn");
+  nut(goc, "Lưu và bài tiếp theo").click(); await cho();
+  kiem(dotPut().length === 0 && location.hash === "#/rate/B-0002", "Lưu và bài tiếp theo cũng bị chặn, ở lại bài");
+  goLy("G1-0001", "dùng làm đồ trang trí sân khấu");
+  traLoi["PUT /api/rate/bai/B-0002"] = { ok: true, data: { ok: true, trang_thai: "dang_do", so_cham: 2, tong_muc: 4, tiep_ma: null } };
+  nut(goc, "Lưu").click(); await cho();
+  let y1 = dotPut()[0].body.muc.find((m) => m.item_code === "G1-0001");
+  kiem(dotPut().length === 1 && y1.diem.nhom === "H" && y1.group_note === "dùng làm đồ trang trí sân khấu", "đủ lý do: lưu và gửi kèm group_note");
+  chonO(goc, "o-G1-0001", "B");
+  kiem(vungLy("G1-0001").hidden && oLy("G1-0001").value === "dùng làm đồ trang trí sân khấu", "đổi sang nhóm khác: ẩn ô lý do nhưng giữ chữ đã gõ");
+  goi = []; nut(goc, "Lưu").click(); await cho();
+  y1 = dotPut()[0].body.muc.find((m) => m.item_code === "G1-0001");
+  kiem(y1.diem.nhom === "B" && !("group_note" in y1), "nhóm không còn là H: KHÔNG gửi lý do lên server");
+  chonO(goc, "o-G1-0001", "H");
+  kiem(!vungLy("G1-0001").hidden && oLy("G1-0001").value === "dùng làm đồ trang trí sân khấu", "đổi lại H: ô hiện lại với chữ cũ");
+  // bản chấm cũ (pilot) đã chọn H mà chưa có lý do: hiện ô lý do rỗng và cũng chặn Lưu
+  goc = await moTrang(baiMau({ muc: baiMau().muc.map((m) => m.item_code === "G1-0002" ? Object.assign({}, m, { rating: { diem: { nhom: "H" }, ghi_chu: "", hoan_tat: true } }) : m) }));
+  location.hash = "#/rate/B-0002"; goi = [];
+  kiem(!vungLy("G1-0002").hidden && oLy("G1-0002").value === "", "bản cũ đã chọn H chưa có lý do: ô lý do mở sẵn, để trống");
+  chonO(goc, "o-G1-0001", "A"); nut(goc, "Lưu").click(); await cho();
+  kiem(dotPut().length === 0 && goc.textContent.includes("chưa có lý do"), "bản cũ H thiếu lý do: Lưu bị chặn cho tới khi bổ sung");
+  // rời trang bằng đường khác: các mục khác vẫn được lưu nháp, ý H thiếu lý do không bị gửi
+  await SM.trang.roiChamBai(); 
+  const put2 = dotPut()[0];
+  kiem(put2 && put2.body.muc.length === 1 && put2.body.muc[0].item_code === "G1-0001", "rời trang: mục khác lưu nháp");
+  goc = await moTrang(baiMau({ locked: true, muc: baiMau().muc.map((m) => m.item_code === "G1-0002" ? Object.assign({}, m, { rating: { diem: { nhom: "H" }, ghi_chu: "", hoan_tat: true, group_note: "khác hẳn" } }) : m) }));
+  kiem(oLy("G1-0002").disabled && oLy("G1-0002").value === "khác hẳn" && !vungLy("G1-0002").hidden, "đợt khóa: lý do đã lưu hiện ra nhưng không sửa được");
 
   // đợt đã khóa: không sửa được
   goc = await moTrang(baiMau({ locked: true }));

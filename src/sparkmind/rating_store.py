@@ -2,7 +2,7 @@
 
 Người chấm CHỈ nhận dữ liệu qua `muc_cho_nguoi_cham` (danh sách trắng): không có participant_id, nhãn dữ liệu, cờ hay điểm người kia.
 Danh sách và nội dung theo BÀI (mỗi bài = phần làm của một người chơi) nằm ở rating_bai.py; điểm vẫn lưu theo từng mục ở đây.
-Điểm AI (ai_scores, khóa item_code) làm sau, chưa có code ở đây.
+Điểm AI nằm ở collection riêng; module này không bao giờ đọc nó (có test kiểm tra).
 """
 import re
 
@@ -68,16 +68,20 @@ def _giay(v) -> int:
     return max(0, min(int(v or 0), config.RATING_GIAY_TOI_DA_MOT_MUC))
 
 
-def luu_diem(db, username: str, item_code: str, diem, ghi_chu: str, giay) -> dict:
-    """Lưu/sửa điểm của người chấm cho một mục. Đợt đã khóa thì từ chối. Thời gian lần đầu lưu vào thoi_gian_cham_giay, lần sửa cộng vào thoi_gian_sua_giay."""
+def luu_diem(db, username: str, item_code: str, diem, ghi_chu: str, giay, group_note: str = "") -> dict:
+    """Lưu/sửa điểm của người chấm cho một mục. Đợt đã khóa thì từ chối. Thời gian lần đầu lưu vào thoi_gian_cham_giay, lần sửa cộng vào thoi_gian_sua_giay.
+    Game 1 chọn nhóm H thì BẮT BUỘC có group_note (lý do); nhóm khác thì group_note được ghi thành "" (lý do cũ bị xóa)."""
     muc, dot = _muc_cua_nguoi_cham(db, username, item_code)
     if dot.get("locked"):
         raise LoiNghiepVu(423, "dot_da_khoa")
     try:
-        sach, hoan_tat = nd.kiem_tra_diem(muc["game"], diem)
-    except ValueError:
-        raise LoiNghiepVu(422, "diem_khong_hop_le")
-    return _ghi(db, username, muc, {"diem": sach, "hoan_tat": hoan_tat, "ghi_chu": (ghi_chu or "").strip()[:1000]}, _giay(giay))
+        sach, hoan_tat, ly_do = nd.kiem_tra_muc(muc["game"], diem, group_note)
+    except ValueError as e:
+        raise LoiNghiepVu(422, e.args[0] if e.args and e.args[0] in nd.MA_LOI_MUC else "diem_khong_hop_le")
+    gia_tri = {"diem": sach, "hoan_tat": hoan_tat, "ghi_chu": (ghi_chu or "").strip()[:1000]}
+    if muc["game"] == 1:
+        gia_tri["group_note"] = ly_do   # chỉ game 1 có trường này; bản ghi cũ không có thì đọc bằng .get(..., "")
+    return _ghi(db, username, muc, gia_tri, _giay(giay))
 
 
 def _ghi(db, username: str, muc: dict, gia_tri: dict, giay: int) -> dict:

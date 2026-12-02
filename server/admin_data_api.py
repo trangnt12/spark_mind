@@ -42,6 +42,7 @@ def _meta_bang(ten: str, cfg: dict, vai_tro: str) -> dict:
             "sap_xep": cfg["sap_xep"], "mac_dinh": {"truong": cfg["mac_dinh"][0], "chieu": cfg["mac_dinh"][1]},
             "tim_kiem": bool(cfg["tim"]), "ghi_chu": cfg.get("ghi_chu"), "co_bang_con": bool(cfg.get("bang_con")), "ghi": cfg.get("ghi", {}),
             "quyen": {k: vai_tro in q[k] for k in ("doc", "xuat", "ghi", "xoa")},
+            "co_xem_tra_loi": vai_tro in cfg.get("xem_cau_tra_loi", ()),   # nút "mắt" xem câu trả lời của mã: chỉ admin
             "toi_da_xuat": reg.SO_DONG_XUAT_TOI_DA}
 
 

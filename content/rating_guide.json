@@ -58,6 +58,12 @@
       "ten": "Không chấm được",
       "mo_ta": "Ý vô nghĩa, chỉ là tên đồ vật, hoặc không phải một cách dùng.",
       "ten_ngan": "Không chấm được"
+    },
+    "ly_do_h": {
+      "ma_nhom": "H",
+      "toi_thieu": 5,
+      "toi_da": 200,
+      "_ghi_chu": "Chọn nhóm H thì BẮT BUỘC ghi lý do một dòng (độ dài sau khi bỏ khoảng trắng thừa nằm trong khoảng này). X không cần lý do. Server và giao diện cùng đọc số ở đây."
     }
   },
   "game3": {

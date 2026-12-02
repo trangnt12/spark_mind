@@ -57,10 +57,10 @@ def _dem(gia_tri) -> dict:
 
 
 def _diem_theo_nguoi(db, ten_dot: str, codes: list) -> dict:
-    """{item_code: {rater: {diem, ghi_chu, hoan_tat, thoi_gian_cham_giay}}}"""
+    """{item_code: {rater: {diem, ghi_chu, group_note (lý do H, bản cũ là None), hoan_tat, thoi_gian_cham_giay}}}"""
     kq = {}
     for r in db[COL_DIEM].find({"rating_batch": ten_dot, "item_code": {"$in": codes}}):
-        kq.setdefault(r["item_code"], {})[r["rater"]] = {k: r.get(k) for k in ("diem", "ghi_chu", "hoan_tat", "thoi_gian_cham_giay")}
+        kq.setdefault(r["item_code"], {})[r["rater"]] = {k: r.get(k) for k in ("diem", "ghi_chu", "group_note", "hoan_tat", "thoi_gian_cham_giay")}
     return kq
 
 
@@ -81,14 +81,15 @@ def _dong_diem(r: dict) -> list:
 
 
 def xuat_diem_csv(db, ten_dot: str) -> str:
-    """Điểm theo item_code, mỗi dòng một (mục, người chấm). Chỉ mã mục và tên người chấm, không có participant_id hay email."""
+    """Điểm theo item_code, mỗi dòng một (mục, người chấm). Chỉ mã mục và tên người chấm, không có participant_id hay email.
+    Cột cuối group_note = lý do khi chọn nhóm H (trống nếu không phải H hoặc bản ghi cũ chưa có lý do)."""
     dot_hoac_404(db, ten_dot)
     muc = {m["item_code"]: m for m in db[COL_MUC].find({"rating_batch": ten_dot}, {"item_code": 1, "game": 1, "bai_ma": 1})}
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["item_code", "bai_ma", "game", "rating_batch", "rater", "nhom", *nd.ma_tieu_chi_game3(), "hoan_tat", "thoi_gian_cham_giay", "ghi_chu"])
+    w.writerow(["item_code", "bai_ma", "game", "rating_batch", "rater", "nhom", *nd.ma_tieu_chi_game3(), "hoan_tat", "thoi_gian_cham_giay", "ghi_chu", "group_note"])
     for r in db[COL_DIEM].find({"rating_batch": ten_dot}).sort([("item_code", 1), ("rater", 1)]):
-        w.writerow([_chong_cong_thuc(x) for x in [r["item_code"], muc.get(r["item_code"], {}).get("bai_ma", ""), muc.get(r["item_code"], {}).get("game"), ten_dot, r["rater"], *_dong_diem(r), r["hoan_tat"], r["thoi_gian_cham_giay"], r.get("ghi_chu", "")]])
+        w.writerow([_chong_cong_thuc(x) for x in [r["item_code"], muc.get(r["item_code"], {}).get("bai_ma", ""), muc.get(r["item_code"], {}).get("game"), ten_dot, r["rater"], *_dong_diem(r), r["hoan_tat"], r["thoi_gian_cham_giay"], r.get("ghi_chu", ""), r.get("group_note", "")]])
     return out.getvalue()
 
 

@@ -279,6 +279,7 @@ Table ratings {
   diem json [note: 'game 1: {nhom: A..H | X}; game 3: {them_y_moi, khac_goc, kha_thi}, mỗi cái 1-5 hoặc X. Bản nháp có thể thiếu khóa']
   hoan_tat bool [note: 'đủ điểm chưa; chỉ bản hoàn tất tính vào tiến độ và độ đồng thuận']
   ghi_chu varchar
+  group_note varchar [note: 'game 1 chọn nhóm H thì BẮT BUỘC (5-200 ký tự, một dòng, server kiểm tra; giới hạn ở content/rating_guide.json game1.ly_do_h). Nhóm khác H thì lưu rỗng. Bản chấm cũ (pilot) không có trường này, đọc như rỗng. Game 3 không có trường này. Không đổi cách tính kappa']
   thoi_gian_cham_giay int [note: 'đo ở trình duyệt (trừ lúc ẩn tab), của LẦN LƯU ĐẦU']
   thoi_gian_sua_giay int [note: 'cộng dồn thời gian các lần mở lại để sửa']
   tao_luc datetime
@@ -286,9 +287,25 @@ Table ratings {
   indexes { (item_code, rater) [unique] }
 }
 
-// Chưa làm (để chỗ): ai_scores, khóa item_code, điểm AI để so với điểm người chấm.
+// Điểm AI (Claude API) chấm game 1 và game 3. Chạy cục bộ bằng scripts/ai_score.py (src/sparkmind/ai_*.py). TÁCH HẲN khỏi ratings.
+// Không lưu participant_id, email, mã tham gia, IP. Điểm AI không bao giờ hiện cho người chấm; module người chấm không đọc collection này (có test).
 Table ai_scores {
-  item_code varchar [pk, note: 'CHƯA TẠO. Làm ở phiên sau; điểm AI không bao giờ hiện cho người chấm']
+  item_code varchar [note: 'khớp rating_items.item_code']
+  task varchar [note: '"g1" hoặc "g3"']
+  model varchar [note: 'mặc định claude-sonnet-5-5']
+  model_version_returned varchar [note: 'tên mô hình API trả về']
+  prompt_version varchar [note: 'hằng PROMPT_VERSION trong src/sparkmind/ai_prompt.py; v0 là bản chỉnh trên pilot']
+  scores json [note: 'g1: {nhom: A..H|X}; g3: {them_y_moi, khac_goc, kha_thi} mỗi giá trị 1-5 hoặc "X"; null khi status error']
+  note varchar [note: 'ghi chú ngắn của AI, tối đa 200 ký tự']
+  status varchar [note: '"ok" hoặc "error"']
+  error_message varchar
+  input_tokens int
+  output_tokens int
+  cache_read_tokens int [note: 'token đọc từ cache (không tính trong input_tokens)']
+  cache_write_tokens int
+  run_id varchar [note: 'mã lần chạy; audit_log ai_score_run có doc_id = run_id']
+  created_at datetime
+  indexes { (item_code, model, prompt_version) [unique] }
 }
 
 Ref: rating_batches.name < rating_items.rating_batch

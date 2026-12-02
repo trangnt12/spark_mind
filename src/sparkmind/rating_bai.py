@@ -83,7 +83,7 @@ def _muc_day_du(db, bai: dict, diem: dict) -> list:
     kq = []
     for m in bai["muc"]:
         r = diem.get(m["item_code"])
-        cua_toi = {"diem": r["diem"], "ghi_chu": r.get("ghi_chu", ""), "hoan_tat": r["hoan_tat"]} if r else None
+        cua_toi = {"diem": r["diem"], "ghi_chu": r.get("ghi_chu", ""), "group_note": r.get("group_note", ""), "hoan_tat": r["hoan_tat"]} if r else None
         kq.append({**rs.muc_cho_nguoi_cham(goc[m["item_code"]]), "rating": cua_toi})
     return kq
 
@@ -107,9 +107,9 @@ def _kiem_muc_gui(bai: dict, muc_gui: list) -> dict:
         if ma in thay:
             raise LoiNghiepVu(422, "diem_khong_hop_le")
         try:
-            nd.kiem_tra_diem(game[ma], m.get("diem"))
-        except ValueError:
-            raise LoiNghiepVu(422, "diem_khong_hop_le")
+            nd.kiem_tra_muc(game[ma], m.get("diem"), m.get("group_note", ""))
+        except ValueError as e:   # điểm sai, hoặc nhóm H thiếu / quá dài lý do
+            raise LoiNghiepVu(422, e.args[0] if e.args and e.args[0] in nd.MA_LOI_MUC else "diem_khong_hop_le")
         thay[ma] = m
     return thay
 
@@ -122,6 +122,6 @@ def luu_bai(db, username: str, bai_ma: str, muc_gui: list) -> dict:
         raise LoiNghiepVu(423, "dot_da_khoa")
     thay = _kiem_muc_gui(bai[vt], muc_gui)
     for ma, m in thay.items():
-        rs.luu_diem(db, username, ma, m.get("diem"), m.get("ghi_chu", ""), m.get("thoi_gian_cham_giay"))
+        rs.luu_diem(db, username, ma, m.get("diem"), m.get("ghi_chu", ""), m.get("thoi_gian_cham_giay"), m.get("group_note", ""))
     _, _, _, ds, _ = _bai_hoac_404(db, username, bai_ma)
     return {"ok": True, "trang_thai": ds[vt]["trang_thai"], "so_cham": ds[vt]["so_cham"], "tong_muc": ds[vt]["tong_muc"], "tiep_ma": tiep_theo_chua_xong(ds, bai_ma)}

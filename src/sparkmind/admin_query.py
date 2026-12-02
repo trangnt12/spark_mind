@@ -6,6 +6,7 @@ from bson import ObjectId
 from bson.errors import InvalidId
 
 from . import admin_registry as reg
+from .admin_code_flags import KHOA_LOC as KHOA_LOC_CO, bo_sung_co, loc_theo_co
 from .admin_stats import loc_an_thu
 from .admin_view import lam_ve
 
@@ -52,7 +53,9 @@ def loc_theo_truong(cfg: dict, tham_so: dict) -> list:
         if khoa not in cho_phep:
             raise LoiTruyVan("bo_loc_sai")
         kieu, lua_chon = cho_phep[khoa]
-        dk.append({khoa: _ep_kieu(kieu, gt, lua_chon)})
+        gia_tri = _ep_kieu(kieu, gt, lua_chon)
+        if not (khoa == KHOA_LOC_CO and cfg.get("co_cot_co")):   # lọc theo cờ dựa vào bảng khác: xử lý trong xay_loc
+            dk.append({khoa: gia_tri})
     return dk
 
 
@@ -66,9 +69,11 @@ def loc_tim_kiem(cfg: dict, q: str) -> list:
     return [{"$or": hoac}]
 
 
-def xay_loc(cfg: dict, tham_so: dict, an_thu: bool) -> dict:
-    """Bộ lọc MongoDB đầy đủ: tìm kiếm + lọc theo trường + ẩn dữ liệu thử (nếu bảng có nhãn)."""
+def xay_loc(cfg: dict, tham_so: dict, an_thu: bool, db=None) -> dict:
+    """Bộ lọc MongoDB đầy đủ: tìm kiếm + lọc theo trường + ẩn dữ liệu thử (nếu bảng có nhãn). Bảng có cột cờ cần db để lọc theo cờ."""
     dk = loc_tim_kiem(cfg, tham_so.get("q", "")) + loc_theo_truong(cfg, tham_so)
+    if cfg.get("co_cot_co") and db is not None:
+        dk += loc_theo_co(db, tham_so.get("f." + KHOA_LOC_CO, ""))
     if an_thu and cfg["co_nhan"]:
         dk.append(loc_an_thu(True))
     return {"$and": dk} if dk else {}
@@ -92,21 +97,30 @@ def _so(tham_so: dict, khoa: str, mac_dinh: int, toi_da: int) -> int:
         raise LoiTruyVan("bo_loc_sai")
 
 
+def _dong_hien(db, cfg: dict, cur, vai_tro: str) -> list:
+    """Các dòng đã che để hiện/xuất; bảng có cột cờ thì thêm cờ đã lưu của người dùng từng mã."""
+    docs = list(cur)
+    dong = [lam_ve(d, cfg, vai_tro) for d in docs]
+    if cfg.get("co_cot_co"):
+        bo_sung_co(db, docs, dong)
+    return dong
+
+
 def danh_sach(db, ten: str, cfg: dict, tham_so: dict, vai_tro: str, an_thu: bool) -> dict:
     """Một trang danh sách: {tong, trang, kich_thuoc, so_trang, dong}."""
-    loc = xay_loc(cfg, tham_so, an_thu)
+    loc = xay_loc(cfg, tham_so, an_thu, db)
     kt = _so(tham_so, "size", reg.KICH_THUOC_TRANG_MAC_DINH, reg.KICH_THUOC_TRANG_TOI_DA)
     tong = db[ten].count_documents(loc)
     so_trang = max(1, math.ceil(tong / kt))
     trang = min(_so(tham_so, "page", 1, 10 ** 6), so_trang)
     cur = db[ten].find(loc).sort(kieu_sap_xep(cfg, tham_so)).skip((trang - 1) * kt).limit(kt)
     return {"tong": tong, "trang": trang, "kich_thuoc": kt, "so_trang": so_trang,
-            "dong": [lam_ve(d, cfg, vai_tro) for d in cur]}
+            "dong": _dong_hien(db, cfg, cur, vai_tro)}
 
 
 def dong_de_xuat(db, ten: str, cfg: dict, tham_so: dict, vai_tro: str, an_thu: bool) -> tuple:
     """Các dòng để xuất CSV (tối đa SO_DONG_XUAT_TOI_DA, cùng bộ lọc và thứ tự như danh sách). Trả (dòng, bị_cắt)."""
-    loc = xay_loc(cfg, tham_so, an_thu)
+    loc = xay_loc(cfg, tham_so, an_thu, db)
     cur = db[ten].find(loc).sort(kieu_sap_xep(cfg, tham_so)).limit(reg.SO_DONG_XUAT_TOI_DA + 1)
-    dong = [lam_ve(d, cfg, vai_tro) for d in cur]
+    dong = _dong_hien(db, cfg, cur, vai_tro)
     return dong[:reg.SO_DONG_XUAT_TOI_DA], len(dong) > reg.SO_DONG_XUAT_TOI_DA

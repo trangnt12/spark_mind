@@ -30,6 +30,24 @@ python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-people 
 
 Người chấm vào `/admin/#/rate`. Admin xem "Tiến độ chấm", "Độ đồng thuận" (kappa), "Xem câu trả lời" và tải CSV (chỉ admin). Hướng dẫn chấm nằm ở `content/rating_guide.json`. Chi tiết: `docs/decisions.md` mục "Chấm điểm trên web".
 
+**Chọn nhóm H ở Phần 1 thì bắt buộc ghi lý do** (một dòng, 5–200 ký tự; X thì không cần). Giao diện tự mở ô lý do khi chọn H và chặn nút Lưu nếu còn ý H thiếu lý do; server kiểm tra lại. Lý do lưu ở trường `group_note` của collection `ratings`, có thêm cột `group_note` ở cuối file CSV điểm. Bản chấm pilot cũ chưa có lý do vẫn đọc được (hiện "(chưa có lý do)"). Giới hạn chữ nằm ở `content/rating_guide.json` (`game1.ly_do_h`). Kiểm tra: `python -m pytest tests/test_rating_ly_do_h.py -q`.
+
+**Admin xem câu trả lời theo mã tham gia:** trang Dữ liệu > Mã tham gia (`/admin/#/data/access_codes`) có cột "Cờ", ô lọc "Đang bị đánh cờ" (Tất cả / Có cờ bất kỳ / từng loại cờ) và cột "Xem" với biểu tượng mắt (chỉ admin thấy). Bấm mắt mở khung hiện form B, C1–C5, game 1–3, nhãn dữ liệu và cờ của người dùng mã đó. Khung không có participant_id, email, số điện thoại, IP hay tên; email/số điện thoại trong văn bản tự do bị che. Mỗi lần xem ghi một dòng `audit_log` (`code_answers_view`: ai, mã nào, lúc nào; không ghi nội dung). Cờ đọc từ `participants.flags` đã lưu, không tính lại. Kiểm tra: `python -m pytest tests/test_admin_codes_view.py -q`.
+
+## AI chấm điểm game 1 và game 3 (chạy cục bộ, tách khỏi người chấm)
+
+Cần `pip install -r requirements-analysis.txt` và dòng `ANTHROPIC_API_KEY=...` trong `.env` (không bao giờ đưa lên Render hay GitHub). Điểm AI ghi vào collection riêng `ai_scores`; người chấm không thấy.
+
+```bash
+python scripts/ai_score.py                                  # liệt kê các đợt chấm
+python scripts/ai_score.py --batch pilot_28_11              # dry-run (mặc định): đếm mục, ước lượng token, KHÔNG gọi API
+python scripts/ai_score.py --batch pilot_28_11 --limit 2 --apply     # chạy thật 2 mục đầu
+python scripts/ai_score.py --batch pilot_28_11 --apply               # chạy thật cả đợt, mô hình mặc định claude-sonnet-5-5 (--model để đổi, --max-calls để giới hạn)
+python scripts/ai_vs_human.py --batch pilot_28_11 --model claude-sonnet-5-5   # so AI với người chấm (chỉ đọc), ghi CSV vào outputs/
+```
+
+Chi tiết, quy ước chấm của AI (`content/ai_scoring_conventions_v0.md`) và quyết định: `docs/decisions.md` mục "AI chấm điểm (02/12/2026)".
+
 ## Trang chủ (landing), popup chọn hướng và trang /huong-1
 
 Địa chỉ `/` là landing page (`web/landing.html`, `landing*.js`, `landing.css`). Các nút "Tham gia" mở popup chọn hướng: hướng 1 sang `/huong-1` (`web/huong1.html`, nút "Bắt đầu khảo sát" mở link ngoài ở tab mới), hướng 2 sang `/play/` (màn chào có ô nhập mã, như cũ). Mọi chữ nằm ở **một file**: `content/landing_ui.json` (kể cả thẻ title/description/og trong mục `meta`). Đổi link hướng 1 chỉ cần sửa `huong1_url`. Hướng 2 hiện "Đã đóng" khi công tắc `huong2_mo` ở trang Cài đặt tắt; `huong1_url` trống thì hướng 1 hiện "Sắp mở". Tìm chỗ còn `[TODO]`: `grep -n "TODO" content/landing_ui.json`. Test: `python -m pytest tests/test_landing.py -q` (cần node để chạy phần DOM giả). `/play/`, `/admin/`, `/play/#demo` không đổi.

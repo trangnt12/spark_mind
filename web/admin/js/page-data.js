@@ -27,7 +27,7 @@
     if (kieu === "nhan") return h("span", {class: "nhan nhan-" + v}, t.nhan[v] || v);
     if (kieu === "datetime") return SM.gio(v);
     if (kieu === "float") return String(Math.round(v * 10) / 10);
-    if (Array.isArray(v)) return v.join(", ");   // danh sách (vd. cờ chống gian lận)
+    if (Array.isArray(v)) return v.length ? v.join(", ") : h("span", {class: "mo-ta"}, "—");   // danh sách (vd. cờ chống gian lận)
     if (v && Array.isArray(v.tinh_huong)) return hienGame3(v.tinh_huong);   // bài game 3: đọc từng tình huống
     if (kieu === "json" || typeof v === "object") return h("pre", {class: "json-nho"}, JSON.stringify(v, null, 2));
     return String(v);
@@ -47,7 +47,7 @@
   function oLoc(bl, tt, tai) {
     var t = SM.ui.du_lieu, o;
     if (bl.kieu === "enum" || bl.kieu === "bool") {
-      var dsLc = bl.kieu === "bool" ? [["true", t.co], ["false", t.khong]] : bl.lua_chon.map(function (x) { return [x, bl.khoa === "data_label" ? (t.nhan[x] || x) : x]; });
+      var dsLc = bl.kieu === "bool" ? [["true", t.co], ["false", t.khong]] : bl.lua_chon.map(function (x) { return [x, bl.khoa === "data_label" ? (t.nhan[x] || x) : (bl.khoa === "co" ? (t.loc_co[x] || x) : x)]; });
       o = h("select", {"aria-label": bl.nhan}, h("option", {value: ""}, bl.nhan + ": " + t.tat_ca), dsLc.map(function (x) { return h("option", {value: x[0]}, x[1]); }));
     } else {
       o = h("input", {type: "text", placeholder: bl.nhan, "aria-label": bl.nhan});
@@ -83,13 +83,21 @@
     return h("th", {"aria-sort": dang ? (tt.order === "asc" ? "ascending" : "descending") : "none"}, nut);
   }
 
+  /* Nút mắt (chỉ admin, bảng có co_xem_tra_loi): mở khung xem câu trả lời của mã. */
+  function nutXemTraLoi(d) {
+    var nhan = SM.ui.xem_ma.nut_xem;
+    var nut = h("button", {type: "button", class: "nut-bieu-tuong", title: nhan, "aria-label": nhan}, SM.icon("eye", 18));
+    nut.addEventListener("click", function () { SM.trang.moXemTraLoiMa(d._id, nut); });
+    return h("td", {}, nut);
+  }
+
   function bangDong(b, d) {
     var link = "#/data/" + b.khoa + "/" + encodeURIComponent(d._id);
     return h("tr", {}, b.cot.map(function (c, i) {
       var noi = hienGiaTri(c.kieu, d[c.khoa]);
       var ngan = ["text", "email", "json"].indexOf(c.kieu) < 0 && !Array.isArray(d[c.khoa]);   // danh sách (cờ) có thể rất dài nên cho xuống dòng   // cột ngắn (ngày, số, nhãn, ID) không xuống dòng giữa chừng
       return h("td", {class: ngan ? "ngan" : null}, i === 0 ? h("a", {href: link}, noi) : noi);
-    }), h("td", {}, h("a", {href: link, class: "xem"}, SM.ui.du_lieu.chi_tiet)));
+    }), b.co_xem_tra_loi ? nutXemTraLoi(d) : null, h("td", {}, h("a", {href: link, class: "xem"}, SM.ui.du_lieu.chi_tiet)));
   }
 
   function phanTrang(kq, tt, tai) {
@@ -151,7 +159,7 @@
         if (!kq.ok) { noi.replaceChildren(h("p", {class: "loi"}, SM.chuLoi(kq.ma))); return; }
         tt.page = kq.data.trang;
         noi.replaceChildren(kq.data.dong.length ? h("div", {class: "cuon-ngang"}, h("table", {class: "bang"},
-          h("thead", {}, h("tr", {}, b.cot.map(function (c) { return dauCot(c, b, tt, tai); }), h("th", {}, t.thao_tac))),
+          h("thead", {}, h("tr", {}, b.cot.map(function (c) { return dauCot(c, b, tt, tai); }), b.co_xem_tra_loi ? h("th", {}, SM.ui.xem_ma.cot_xem) : null, h("th", {}, t.thao_tac))),
           h("tbody", {}, kq.data.dong.map(function (d) { return bangDong(b, d); })))) : h("p", {class: "mo-ta"}, t.rong), phanTrang(kq.data, tt, tai));
       });
     }

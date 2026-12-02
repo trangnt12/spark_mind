@@ -295,7 +295,7 @@ def test_cham_game1_luu_sua_va_f5_van_con(he):
     bai = bai_cua_muc(he, ma)
     r = gui_bai(he["r1"], bai, [{"item_code": ma, "diem": {"nhom": "C"}, "ghi_chu": " hợp lý ", "thoi_gian_cham_giay": 12}])
     assert r.json()["trang_thai"] == "dang_do" and r.json()["so_cham"] == 1       # mới chấm 1/5 mục: bài còn đang dở
-    assert rating_cua(he, "r1", ma) == {"diem": {"nhom": "C"}, "ghi_chu": "hợp lý", "hoan_tat": True}
+    assert rating_cua(he, "r1", ma) == {"diem": {"nhom": "C"}, "ghi_chu": "hợp lý", "group_note": "", "hoan_tat": True}   # group_note = lý do chọn H, rỗng khi không phải H
     gui_bai(he["r1"], bai, [{"item_code": ma, "diem": {"nhom": "X"}, "thoi_gian_cham_giay": 5}])
     doc = he["db"]["ratings"].find_one({"item_code": ma, "rater": "cham1"})
     assert doc["diem"] == {"nhom": "X"} and doc["thoi_gian_cham_giay"] == 12 and doc["thoi_gian_sua_giay"] == 5   # lần đầu giữ nguyên, lần sửa cộng riêng

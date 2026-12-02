@@ -37,6 +37,7 @@ class MucBody(BaseModel):
     item_code: str = Field(max_length=20)
     diem: dict = Field(max_length=10)
     ghi_chu: str = Field(default="", max_length=1000)
+    group_note: str = Field(default="", max_length=2000)   # lý do khi chọn nhóm H; giới hạn thật (5–200) kiểm ở rating_content.ly_do_h
     thoi_gian_cham_giay: int = Field(default=0, ge=0, le=86400)
 
 
@@ -47,6 +48,7 @@ class BaiBody(BaseModel):
 class DiemBody(BaseModel):
     diem: dict = Field(max_length=10)
     ghi_chu: str = Field(default="", max_length=1000)
+    group_note: str = Field(default="", max_length=2000)
     thoi_gian_cham_giay: int = Field(default=0, ge=0, le=86400)
 
 
@@ -98,4 +100,4 @@ def luu_bai(bai_ma: str, body: BaiBody, ctx=Depends(ghi)):
 
 @router.put("/items/{item_code}/rating")
 def luu(item_code: str, body: DiemBody, ctx=Depends(ghi)):
-    return chay_ma(rating_store.luu_diem, ctx["db"], ctx["user"]["username"], item_code[:20], body.diem, body.ghi_chu, body.thoi_gian_cham_giay)
+    return chay_ma(rating_store.luu_diem, ctx["db"], ctx["user"]["username"], item_code[:20], body.diem, body.ghi_chu, body.thoi_gian_cham_giay, body.group_note)

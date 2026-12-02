@@ -1,10 +1,13 @@
 """Hướng dẫn chấm đọc từ content/rating_guide.json (không viết cứng trong code). Là nguồn DUY NHẤT cho mã nhóm và tiêu chí."""
 import json
+import re
 from functools import lru_cache
 
 from . import config
 
 X = "X"   # "không chấm được" (mã X ở cả game 1 và game 3)
+MA_LOI_MUC = ("diem_khong_hop_le", "thieu_ly_do_h", "ly_do_h_qua_dai")   # mã lỗi hợp lệ khi kiểm tra một mục
+RE_KHOANG_TRANG = re.compile(r"[\s\x00-\x1f\x7f]+")   # xuống dòng, tab, ký tự điều khiển -> một dấu cách (lý do chỉ một dòng)
 
 
 @lru_cache
@@ -41,6 +44,27 @@ def kiem_tra_diem(game: int, diem) -> dict:
     if game == 1:
         return _diem_game1(diem)
     return _diem_game3(diem)
+
+
+def ly_do_h(game: int, diem_sach: dict, group_note) -> str:
+    """Lý do khi chọn nhóm H (game 1). Nhóm khác H (hoặc game 3): trả "" và BỎ QUA lý do gửi lên (không lưu).
+    Nhóm H: lý do một dòng, độ dài trong khoảng ở rating_guide.json (game1.ly_do_h); thiếu thì ném ValueError("thieu_ly_do_h"), dài quá thì "ly_do_h_qua_dai".
+    Chỉ làm sạch khoảng trắng; không đổi ký tự HTML (giao diện chỉ hiện bằng textContent nên không chèn mã được)."""
+    cau_hinh = huong_dan()["game1"]["ly_do_h"]
+    if game != 1 or diem_sach.get("nhom") != cau_hinh["ma_nhom"]:
+        return ""
+    chu = RE_KHOANG_TRANG.sub(" ", group_note if isinstance(group_note, str) else "").strip()
+    if len(chu) < cau_hinh["toi_thieu"]:
+        raise ValueError("thieu_ly_do_h")
+    if len(chu) > cau_hinh["toi_da"]:
+        raise ValueError("ly_do_h_qua_dai")
+    return chu
+
+
+def kiem_tra_muc(game: int, diem, group_note="") -> tuple:
+    """Kiểm tra một mục người chấm gửi lên. Trả (điểm sạch, hoàn_tất, lý do H đã làm sạch hoặc ""). Sai thì ném ValueError(mã lỗi)."""
+    sach, hoan_tat = kiem_tra_diem(game, diem)
+    return sach, hoan_tat, ly_do_h(game, sach, group_note)
 
 
 def _diem_game1(diem: dict) -> tuple:

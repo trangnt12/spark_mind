@@ -135,10 +135,14 @@ BANG = {
     "access_codes": {
         "nhom": "cau_hinh", "ten": "Mã tham gia", "che_do": "crud", "co_nhan": True,
         "cot": [("code", "Mã", "bi_mat"), ("source", "Nguồn", "text"), ("data_label", "Nhãn", "nhan"),
-                ("batch", "Lô", "text"), ("is_used", "Đã dùng", "bool"), ("used_at", "Dùng lúc", "datetime"), ("created_at", "Tạo lúc", "datetime")],
+                ("batch", "Lô", "text"), ("is_used", "Đã dùng", "bool"), ("used_at", "Dùng lúc", "datetime"), ("created_at", "Tạo lúc", "datetime"),
+                ("flags", "Cờ (của người dùng mã)", "ds")],   # cờ đọc từ participants.flags (đã lưu), thêm lúc trả danh sách: xem admin_code_flags.py
         "chi_tiet": {},
         "tim": ["code"],
-        "loc": [("source", "Nguồn", "enum", NGUON_THAM_GIA), ("batch", "Lô", "text", None), ("is_used", "Đã dùng", "bool", None), _nhan_loc()],
+        "loc": [("source", "Nguồn", "enum", NGUON_THAM_GIA), ("batch", "Lô", "text", None), ("is_used", "Đã dùng", "bool", None), _nhan_loc(),
+                ("co", "Đang bị đánh cờ", "enum", ["any"] + LUA_CHON_CO)],   # "any" = có cờ bất kỳ; còn lại là từng loại cờ
+        "co_cot_co": True,                 # bảng này có cột cờ và bộ lọc cờ lấy từ participants (admin_code_flags.py)
+        "xem_cau_tra_loi": ADMIN,          # chỉ admin được bấm "mắt" xem câu trả lời của mã (server/admin_codes_view_api.py)
         "sap_xep": ["created_at", "used_at", "source", "is_used", "batch"], "mac_dinh": ("created_at", -1),
         "quyen": {"doc": XEM, "xuat": XEM, "ghi": ADMIN, "xoa": ADMIN},
         "ghi": {"code": {"nhan": "Mã", "kieu": "text", "bat_buoc": True, "sua": False},

@@ -17,10 +17,12 @@
   /* Gửi các mục đã đổi lên server (một lần cho cả bài). Thành công thì bỏ cờ "đã đổi" của đúng những mục vừa gửi và trừ giờ đã gửi. */
   function luuDoi(nc) {
     var chup = Object.assign({}, nc.ban);
-    var gui = nc.cac.filter(function (c) { return chup[c.ma]; }).map(function (c) { return Object.assign(c.lay(), {thoi_gian_cham_giay: nc.tg.giay(c.ma)}); });
+    var doi = nc.cac.filter(function (c) { return chup[c.ma]; });
+    var chan = doi.filter(function (c) { return c.thieuLyDo && c.thieuLyDo(); });   // ý H chưa có lý do: không gửi (server cũng từ chối)
+    var gui = doi.filter(function (c) { return chan.indexOf(c) < 0; }).map(function (c) { return Object.assign(c.lay(), {thoi_gian_cham_giay: nc.tg.giay(c.ma)}); });
     return SM.api("PUT", "/api/rate/bai/" + encodeURIComponent(nc.d.bai_ma), {muc: gui}).then(function (kq) {
       if (kq.ok) gui.forEach(function (g) { if (nc.ban[g.item_code] === chup[g.item_code]) delete nc.ban[g.item_code]; nc.tg.tru(g.item_code, g.thoi_gian_cham_giay); });
-      return kq;
+      return kq.ok && chan.length ? {ok: false, ma: "thieu_ly_do_h"} : kq;   // lưu được các mục khác nhưng báo còn ý H thiếu lý do
     });
   }
 
@@ -68,7 +70,20 @@
     location.hash = ma ? "#/rate/" + ma : "#/rate";
   }
 
+  /* Chặn Lưu khi còn ý nhóm H chưa có lý do: báo rõ, đánh dấu ý đó, đưa tiêu điểm vào ô lý do đầu tiên. Trả true nếu bị chặn. */
+  function chanThieuLyDo(nc) {
+    var thieu = nc.cac.filter(function (c) { return c.thieuLyDo && c.thieuLyDo(); });
+    if (!thieu.length) return false;
+    nc.cac.forEach(function (c) { c.danhDau(thieu.indexOf(c) >= 0); });
+    nc.loi.textContent = SM.thayThe(nc.t.thieu_ly_do_h, {n: thieu.length, min: huongDan.game1.ly_do_h.toi_thieu});
+    nc.tinNhan.textContent = ""; nc.canhBao.hidden = true;
+    if (thieu[0].el.scrollIntoView) thieu[0].el.scrollIntoView({block: "center", behavior: "smooth"});
+    thieu[0].lyDo.focus();
+    return true;
+  }
+
   function luuNut(nc, khiXong) {
+    if (!nc.khoa && chanThieuLyDo(nc)) return;
     nc.tinNhan.textContent = nc.t.dang_luu; nc.loi.textContent = "";
     luuDoi(nc).then(function (kq) {
       if (!kq.ok) { baoLoi(nc, kq); return; }

@@ -304,6 +304,18 @@ button.dang-chon { background: var(--xanh-nhat); border-color: var(--xanh-dam); 
 .hd-noi p, .hd-noi li { max-width: 110ch; }
 .hd-che-do { display: flex; flex-wrap: wrap; gap: 8px; }
 .hd-muc { outline: none; scroll-margin-top: calc(var(--cao-tren) + 12px); }
+/* Khung xem câu trả lời của một mã tham gia (modal giữa màn hình) */
+.lop-xem { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 14px; }
+.lop-xem-man { position: absolute; inset: 0; background: rgba(31, 45, 36, .5); }
+.hop-xem { position: relative; display: flex; flex-direction: column; width: min(760px, 100%); max-height: 92dvh; background: var(--trang); border-radius: 18px; box-shadow: 0 12px 36px rgba(0, 0, 0, .25); }
+.hop-xem-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 2px solid var(--xanh-nhat); }
+.hop-xem-dau h2 { margin: 0; }
+.hop-xem-noi { flex: 1; padding: 14px 18px 22px; overflow: auto; }
+.khoi-xem { margin-top: 14px; }
+.khoi-xem h3 { margin: 0 0 6px; }
+.dau-xem p { margin: 4px 0; }
+.ds-y { margin: 4px 0; padding-left: 22px; }
+.nut-bieu-tuong { display: inline-grid; place-items: center; min-width: 36px; min-height: 36px; padding: 0; color: var(--xanh-dam); background: none; border: 1px solid var(--vien-dam); border-radius: 10px; box-shadow: none; }
 .lop-slide { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 14px; background: rgba(31, 45, 36, .55); }
 .lop-slide-hop { width: min(1000px, 100%); max-height: 94dvh; overflow: auto; border-radius: 22px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }

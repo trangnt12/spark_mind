@@ -18,6 +18,11 @@
 .vung-ghi-chu { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; }
 .vung-ghi-chu .o-ghi-chu { width: 100%; min-height: 40px; padding: 6px 12px; font: inherit; font-size: var(--cs-thuong); color: var(--chu); background: var(--trang); border: 1px solid var(--vien-dam); border-radius: 10px; }
 .o-ghi-chu[hidden] { display: none; }
+/* Ô lý do khi chọn nhóm H (Phần 1): chỉ hiện khi nhóm là H */
+.vung-ly-do-h { margin-top: 6px; }
+.vung-ly-do-h[hidden] { display: none; }
+.vung-ly-do-h .o-ly-do-h { width: 100%; min-height: 40px; padding: 6px 12px; font: inherit; font-size: var(--cs-thuong); color: var(--chu); background: var(--trang); border: 1px solid var(--vien-dam); border-radius: 10px; }
+.chua-du .o-ly-do-h { border-color: var(--loi); }
 button.nut-chu { min-height: 32px; padding: 0 2px; font-size: var(--cs-phu); color: var(--xanh-dam); background: none; border: 0; box-shadow: none; text-decoration: underline; }
 
 /* ----- Nút chọn (nhóm và điểm): chưa chọn nền trắng viền xám; đã chọn nền xanh đậm chữ trắng ----- */
