@@ -1,0 +1,4 @@
+# Thư viện chỉ cho phân tích và chạy AI chấm điểm trên MÁY CỤC BỘ (scripts/ai_score.py, scripts/ai_vs_human.py).
+# KHÔNG đưa vào requirements-server.txt (Render): server không gọi Claude API.
+# Cài thêm: pip install -r requirements.txt -r requirements-analysis.txt
+anthropic

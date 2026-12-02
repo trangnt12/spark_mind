@@ -24,7 +24,7 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 | 29–30/11 | Deploy lên Render, kiểm tra bảo mật, sao lưu Atlas TRƯỚC khi deploy. |
 | 1–4/12 | Hai người chấm (`rater_01`, `rater_02`) chấm thử đợt pilot trên web, gửi ghi chú và thời gian mỗi bài. Họ chỉ chấm được từ thứ Ba 1/12. |
 | 3/12 (Thứ Năm) | MỞ THU THẬT hướng 2. |
-| 3–20/12 | Kiểm tra và sao lưu hằng ngày; viết chương 1 đến 3; viết script chấm AI (Haiku 5.5 và Sonnet 5.5, ngân sách 5 USD) trước khoảng 10/12; chốt điểm tổng hợp game. |
+| 3–20/12 | Kiểm tra và sao lưu hằng ngày; viết chương 1 đến 3; viết script chấm AI (chỉ Sonnet 5.5, ngân sách 5 USD; script xong 2/12) trước khoảng 10/12; chốt điểm tổng hợp game. |
 | 20/12 (Chủ nhật) | `han_dong_huong2` = cuối ngày 20/12. Đóng thu; sao lưu. Người bắt đầu trước hạn vẫn làm tiếp trong ân hạn 48 giờ đến hết 22/12. |
 | 21/12 (sáng) | Rút mẫu chấm MỘT lần duy nhất theo người, chỉ từ người hoàn thành đến hết 20/12 (nhãn `that`, đặt tên đợt, ghi seed và số người vào `docs/decisions.md`). Số người chọn theo thời gian mỗi bài đo ở pilot **[CHỜ]**. Người hoàn thành trong ân hạn vẫn nằm trong dữ liệu mô hình nhưng không nằm trong mẫu chấm. |
 | 23/12 (sáng) | Hết ân hạn: sao lưu, ĐÓNG BĂNG dữ liệu và mô hình. |

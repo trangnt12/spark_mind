@@ -62,6 +62,24 @@ RATING_MUC_TOI_THIEU_KAPPA = 20      # ít hơn số mục hai người cùng ch
 RATING_NGUONG_LECH_GAME3 = 2         # game 3: hai người lệch từ số điểm này trở lên ở BẤT KỲ tiêu chí nào (hoặc một bên X, một bên không) thì liệt kê để thảo luận
 RATING_GIAY_TOI_DA_MOT_MUC = 3600    # chặn số vô lý từ trình duyệt: thời gian chấm một mục tối đa 1 giờ
 
+# ---- AI chấm điểm (chạy cục bộ, scripts/ai_score.py; điểm ghi vào collection ai_scores, tách hẳn khỏi điểm người chấm) ----
+# Giá USD mỗi triệu token: gia_vao / gia_ra = đầu vào / đầu ra; gia_cache_ghi = ghi cache 5 phút; gia_cache_doc = đọc cache. None = chỉ in số token, không in tiền.
+# Nguồn giá của claude-sonnet-5-5: bảng giá chính thức Anthropic, kiểm tra ngày 2/12/2026. Giá đổi thì sửa ở đây và ghi lại ngày kiểm tra.
+# Quyết định 2/12/2026: chỉ dùng MỘT mô hình, claude-sonnet-5-5, cho mọi việc AI chấm (cần độ chính xác cao). Muốn thêm mô hình khác: khai báo ở đây rồi dùng --model.
+# temperature: None = không gửi (tài liệu API: claude-sonnet-5-5 từ chối giá trị khác mặc định). Đổi sang 0 nếu API cho phép.
+# ep_tool: True = ép gọi tool bằng tool_choice. Tài liệu API: claude-sonnet-5-5 từ chối tool_choice ép (lỗi 400), nên dùng tool_choice tự động + strict.
+# Nếu API trả 400 vì tool_choice hoặc temperature thì code tự bỏ tham số đó và thử lại (xem src/sparkmind/ai_client.py).
+AI_MODELS = {
+    "claude-sonnet-5-5": {"gia_vao": 2.0, "gia_ra": 10.0, "gia_cache_ghi": 2.5, "gia_cache_doc": 0.10, "temperature": None, "ep_tool": False},
+}
+AI_MODEL_MAC_DINH = ("claude-sonnet-5-5",)   # mặc định chạy đúng một mô hình
+AI_NGAN_SACH_USD = 5.0                 # ngân sách kế hoạch cho toàn bộ việc AI chấm (docs/decisions.md 29/11)
+AI_MAX_CALLS_MAC_DINH = 100            # số lần gọi API tối đa trong MỘT lần chạy
+AI_NOTE_TOI_DA = 200                   # độ dài tối đa ghi chú của AI
+AI_MAX_TOKENS = 4000                   # trần token đầu ra mỗi lần gọi (gồm cả token suy nghĩ)
+AI_THU_LAI_TOI_DA = 3                  # số lần thử lại khi bị giới hạn tốc độ hoặc lỗi máy chủ
+AI_CHO_THU_LAI_GIAY = (2, 5, 12)       # thời gian chờ trước mỗi lần thử lại (tăng dần)
+
 # ---- Công tắc đóng/mở (trang Cài đặt, phiên 4a) ----
 HUONG2_GIA_HAN_GIO = 48              # hướng 2 đóng rồi: người ĐÃ bắt đầu (có phiên, chưa hoàn thành) vẫn làm tiếp và nộp được trong số giờ này
 CAI_DAT_NHO_DEM_GIAY = 10            # server nhớ cài đặt tối đa số giây này (nhiều tiến trình vẫn thấy công tắc đổi trong ~10 giây)
