@@ -19,10 +19,13 @@ function lienKetChiTiet() {
   return h("a", { href: DIA_CHI_CHI_TIET, class: "xem-chi-tiet", onclick: mo }, tt.ui.dong_y.xem_chi_tiet);
 }
 
+/** Màn chứa ô đồng ý để quay về. Hướng 2: manThongTin. Hướng 1 đặt tt.chiTiet = { ten: "s1_a", ve: manPhanA }. */
+function veManDongY() { return (tt.chiTiet ? tt.chiTiet.ve : manThongTin)(); }
+
 /** Nút Quay lại: về màn đồng ý (giữ nguyên những gì đã nhập). */
 function quayLaiTuChiTiet() {
   boDiaChiChiTiet();
-  manThongTin();
+  veManDongY();
 }
 
 /** Vẽ màn chi tiết rồi tải văn bản. Không gọi datMan: tải lại trang (F5) vẫn về đúng màn đồng ý với chữ đã gõ. */
@@ -39,7 +42,9 @@ async function manChiTietDongY() {
 
 /** Nút Back/Forward của trình duyệt: khớp màn với địa chỉ, chỉ khi đang ở bước đồng ý (đã có mã, chưa có token). */
 window.addEventListener("popstate", () => {
-  if (tt.token || tt.demo || !tt.ma || (docMan() || {}).man !== "thong_tin") return;
+  const dangODongY = tt.chiTiet ? (docMan() || {}).man === tt.chiTiet.ten
+    : !(tt.token || tt.demo || !tt.ma || (docMan() || {}).man !== "thong_tin");
+  if (!dangODongY) return;
   if (laDiaChiChiTiet() && !tt.dangChiTiet) manChiTietDongY();
-  else if (!laDiaChiChiTiet() && tt.dangChiTiet) manThongTin();
+  else if (!laDiaChiChiTiet() && tt.dangChiTiet) veManDongY();
 });

@@ -179,3 +179,12 @@ def test_app_js_giu_logic_o_phu_huynh_va_gan_lien_ket_vao_o_1():
 def test_trinh_duyet_man_chi_tiet_giu_tick_va_markdown_an_toan():
     r = subprocess.run([NODE, str(Path(__file__).with_name("consent_dom_test.js")), str(GOC)], capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_huong1_o_tick_nam_o_phan_a_giong_huong_2():
+    """Hướng 1: ô đồng ý có liên kết "Xem chi tiết", nằm ở màn phần A (cùng thẻ với ô phụ huynh), nạp đủ file màn chi tiết."""
+    js = (GOC / "web/survey1.js").read_text(encoding="utf-8")
+    assert 'oTich("dongY", s1.ui.dong_y.o_dong_y, lienKetChiTiet()), hopNguoiLon' in js
+    assert 'loiTai("dongY", tt.ui.loi.thieu_dong_y)' in js
+    html = (GOC / "web/survey1.html").read_text(encoding="utf-8")
+    assert html.index("markdown.js") < html.index("consent_chi_tiet.js") < html.index("/play/app.js")

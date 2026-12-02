@@ -3,19 +3,18 @@
 // và thoigian.js. Chữ câu hỏi: /api/content/form-b. Chữ riêng: /api/huong1/noi-dung. Nút và lỗi chung: research_ui.json. Thu và gửi bài: survey1_gui.js.
 "use strict";
 
-/** Màn 1: giới thiệu khảo sát (tiêu đề, mô tả của form), thông tin nghiên cứu và ô đồng ý. */
+/** Màn 1: giới thiệu khảo sát (tiêu đề, mô tả của form) và thông tin nghiên cứu. Ô đồng ý nằm ở cuối màn phần A (giống hướng 2). */
 function manDongY() {
   datMan("s1_dong_y");
   const u = s1.ui.dong_y, loi = h("div", { class: "loi an", role: "alert" });
   const tiep = async () => {
-    if (!tt.tl.dongY) { baoLoi(loi, tt.ui.loi.thieu_dong_y); return 200; }
     if (!docNhap().bd) ghiNhap("bd", Date.now());   // mốc bắt đầu làm bài, để tính tổng thời gian
     manPhanA();
     return 200;
   };
   hienThi(1, banner(h("span", { class: "emo" }, u.bieu_tuong), tt.fb.tieu_de), h("div", { class: "the" }, h("p", { class: "mo-ta" }, tt.fb.mo_ta)),
     h("div", { class: "the" }, h("h2", {}, u.tieu_de), u.doan.map(dongMoTa)),
-    h("div", { class: "the" }, oTich("dongY", u.o_dong_y)), khungNut(loi, nutGui(tt.ui.chung.nut_tiep_tuc, tiep, loi)));
+    khungNut(loi, nutGui(tt.ui.chung.nut_tiep_tuc, tiep, loi)));
   danhDauGioiThieu();
 }
 
@@ -24,13 +23,16 @@ function buocSauA() {
   const t = tt.tl;
   if (thieuCau(["A1", "A2", "A3", "A4"])) return 200;
   if (!(t.A3 || "").trim()) { loiTai("A3"); cuonDenLoi(); return 200; }
+  if (!t.dongY) { loiTai("dongY", tt.ui.loi.thieu_dong_y); cuonDenLoi(); return 200; }
   if (t.A1 <= LOP_CAN_NGUOI_LON && !t.nguoiLon) { loiTai("nguoiLon", tt.ui.loi.thieu_nguoi_lon); cuonDenLoi(); return 200; }
   if (t.A4 === s1.maChua) manPhanC(); else manPhanB();
   return 200;
 }
 
-/** Màn 2: phần A (A1-A4). Học sinh từ lớp 6 đến 12 thì hiện thêm ô xác nhận của phụ huynh hoặc giáo viên. */
+/** Màn 2: phần A (A1-A4) rồi thẻ đồng ý (ô tích + "Xem chi tiết"). Học sinh từ lớp 6 đến 12 thì hiện thêm ô xác nhận của phụ huynh hoặc giáo viên. */
 function manPhanA() {
+  tt.dangChiTiet = false;                        // rời màn "Xem chi tiết" (consent_chi_tiet.js)
+  tt.chiTiet = { ten: "s1_a", ve: manPhanA };    // để nút Quay lại ở màn chi tiết về đúng màn này
   datMan("s1_a");
   const a = Object.fromEntries(tt.fb.phan_a_thong_tin.map((c) => [c.id, c]));
   const loi = h("div", { class: "loi an", role: "alert" });
@@ -42,7 +44,8 @@ function manPhanA() {
     if (capHienTai() !== capCu) { capCu = capHienTai(); truong.capNhat(); }
   };
   const nut = nutGui(tt.ui.chung.nut_tiep_tuc, async () => buocSauA(), loi);
-  hienThi(2, h("div", { class: "the" }, h("h2", {}, tt.fb.tieu_de_phan.A), oChonLop(a.A1, khiDoiLop), cauChon(a.A2), truong, cauChon(a.A4), hopNguoiLon),
+  hienThi(2, h("div", { class: "the" }, h("h2", {}, tt.fb.tieu_de_phan.A), oChonLop(a.A1, khiDoiLop), cauChon(a.A2), truong, cauChon(a.A4)),
+    h("div", { class: "the" }, oTich("dongY", s1.ui.dong_y.o_dong_y, lienKetChiTiet()), hopNguoiLon),
     khungNut(loi, nut, nutQuayLai(manDongY)));
   khiDoiLop();
 }
@@ -95,10 +98,10 @@ function manDaNop() {
 
 const BUOC_KHOI_PHUC = { s1_dong_y: manDongY, s1_a: manPhanA, s1_b: manPhanB, s1_c: manPhanC };
 
-/** Mở đúng màn đang làm dở (tải lại trang F5); chưa đồng ý thì bắt đầu từ màn 1. */
+/** Mở đúng màn đang làm dở (tải lại trang F5); chưa vào phần A thì bắt đầu từ màn 1. */
 function vaoDungBuoc() {
   const man = docMan(), ve = man && BUOC_KHOI_PHUC[man.man];
-  if (ve && tt.tl.dongY) ve(); else manDongY();
+  if (ve && (tt.tl.dongY || man.man === "s1_a")) ve(); else manDongY();   // từ phần B trở đi phải đã tích đồng ý ở phần A
 }
 
 /** Nhớ câu trả lời đang gõ (bản nháp), đo thời gian từng câu Likert và bỏ dấu lỗi khi người dùng trả lời lại. */
