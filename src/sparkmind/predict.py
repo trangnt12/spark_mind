@@ -87,7 +87,7 @@ def chay_mo_hinh(tra_loi: dict, mh: dict) -> dict:
 
 
 def du_doan(tra_loi: dict) -> dict:
-    """Dự đoán từ các câu B4 (khóa 'B4_1'..'B4_7', số nguyên 1–5; được phép thiếu, thiếu thì dùng trung vị)."""
+    """Dự đoán từ các câu B4 (khóa 'B4_1'..'B4_7', số nguyên 1–5; được phép thiếu: câu thiếu để trống NaN cho XGBoost tự xử lý, không điền trung vị)."""
     _kiem_tra_tra_loi(tra_loi)
     mh = nap_mo_hinh()
     r = chay_mo_hinh(tra_loi, mh)

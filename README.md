@@ -8,8 +8,8 @@ Dự đoán năng lực tư duy sáng tạo (tự nhận thức) của học sin
 |---|---|
 | `src/sparkmind/` | Code dùng chung: tên cột, làm sạch, kết nối MongoDB, đọc dữ liệu |
 | `scripts/` | Lệnh chạy một lần hoặc theo lịch (nhập Excel, làm sạch, sao lưu...) |
-| `notebooks/` | Notebook phân tích: 01 làm sạch, 02 mô tả, 03 mô hình, 04 SHAP, 05 xuất |
-| `server/` | Web FastAPI. Hiện có `/health` và nhận form từ Google Form; còn lại làm từ 21/11 |
+| `notebooks/` | Notebook phân tích: 01 làm sạch, 02 mô tả, 03 mô hình, 04 SHAP |
+| `server/` | Web FastAPI: trang chủ, hướng 1 (khảo sát web, demo dự đoán, nhận Google Form), hướng 2 (mã tham gia, form B, 3 trò chơi, kết quả), quản trị và chấm điểm, `/health` |
 | `integrations/` | Code chạy ở dịch vụ khác (Google Apps Script) |
 | `content/` | Nội dung đổi được: câu hỏi, đề game, lời khuyên (không nằm trong code) |
 | `data/raw/` | File Excel gốc. **Không lên GitHub** |
