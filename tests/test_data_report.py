@@ -58,3 +58,22 @@ def test_gia_dinh_goi_luat_lam_sach():
     ds = rc.nguoi_that(tao_db())
     co = report_gia_dinh.co_theo_nguoi(ds)[ds[0]["id"]]
     assert co["co_mot_muc_12"] and not co["in_chinh"]
+
+
+def test_pilot_ngay_bat_dau_va_ban_dong_y_tinh_tu_du_lieu():
+    from sparkmind import report_luu_y as ly
+    def n(gio, source="hired_team"):
+        return {"source": source, "bat_dau": gio}
+    ds = [n(datetime(2026, 11, 25, 21, 35)), n(datetime(2026, 11, 26, 23, 15)), n(datetime(2026, 11, 26, 23, 16)),
+          n(datetime(2026, 11, 28, 17, 47)), n(datetime(2026, 11, 20, 8, 0), "volunteer"),
+          n(datetime(2026, 12, 3, 9, 0)), n(None)]   # volunteer, hired_team sau ngày mở thu, thiếu giờ: không tính là pilot
+    assert "Pilot bắt đầu ngày 25/11" in ly._ngay_pilot(ds) and "4 người hired_team" in ly._ngay_pilot(ds)
+    assert "bản A: 2 người, bản B: 2 người, bản C: 0 người" in ly._dong_y_pilot(ds)
+    assert "bản C: 1 người" in ly._dong_y_pilot([n(datetime(2026, 11, 28, 21, 11))])
+    assert "Không có người" in ly._ngay_pilot([])
+
+
+def test_bao_cao_khong_con_hai_cau_sai():
+    bao_cao = data_report.lap_bao_cao(tao_db(), rc.gio_vn(LUC))
+    assert "Văn bản đồng ý của pilot" in bao_cao
+    assert "trước hai lần cập nhật" not in bao_cao and "ghi nhóm pilot làm từ" not in bao_cao
