@@ -115,7 +115,7 @@ Tất cả giới hạn theo IP đều bị S-01 qua mặt. **S-05 (đã sửa):
 - Sao lưu: `scripts/backup_mongo.py` chỉ đọc; `restore_mongo.py` chỉ vào database mới và chặn `spark-mind`; không có lệnh drop ở đâu (có test).
 
 ### 12. Rủi ro đã chấp nhận
-- **IP giả mạo trên Render (S-01 phần b, c):** giới hạn tốc độ nhập mã, demo, hướng 1 và `ip_hash` chỉ để gắn cờ, không phải rào chắn chắc chắn (đã ghi ở `docs/decisions.md`). Riêng khóa đăng nhập quản trị cần xử lý riêng (S-01 phần a).
+- **IP giả mạo trên Render (S-01 phần b, c):** giới hạn tốc độ nhập mã, demo, hướng 1 và `ip_hash` (chỉ để kiểm tra thủ công) không phải rào chắn chắc chắn (đã ghi ở `docs/decisions.md`). Riêng khóa đăng nhập quản trị cần xử lý riêng (S-01 phần a).
 - **Thời gian đo ở phía trình duyệt:** `thoi_gian_cau`, `an_tab_ms`, đếm dán/rời tab do trình duyệt gửi, có thể bị giả; chỉ dùng để gắn cờ, không dùng để loại bài hay chấm điểm (đã ghi ở mục Cờ chống gian lận).
 - **Bộ đếm tốc độ trong RAM từng tiến trình:** mất khi khởi động lại, không chia sẻ giữa nhiều tiến trình. Hiện chạy một tiến trình nên chấp nhận được.
 - **Một người làm hướng 1 nhiều lần:** không phát hiện được (không email, không mã).

@@ -10,7 +10,7 @@ File Excel cũ ──(import)─────┘          │
                                         │
                   ┌─────────────────────┴───────────────┐
                   ▼                                     ▼
-          Notebook 02–05                        Server: dự đoán, kết quả
+          Notebook 02–04                        Mô hình đã lưu (models/) cho server dự đoán
 ```
 
 ## Nguyên tắc
@@ -27,8 +27,17 @@ File Excel cũ ──(import)─────┘          │
 ## Mô hình KHÔNG tự huấn luyện lại mỗi lần có form
 Số trong báo cáo phải cố định. Quy ước:
 - Làm sạch: tự động, mỗi form mới.
-- Huấn luyện lại và xuất bảng, hình: chạy tay (notebook 03–05) khi cần xem số mới.
+- Huấn luyện lại và xuất bảng, hình: chạy tay (notebook 03, 04, `scripts/train_b4.py`, `scripts/train_rf.py`) khi cần xem số mới.
 - Khi chốt số cho báo cáo: **đóng băng** một phiên bản dữ liệu (xuất CSV, ghi ngày và số form), mọi bảng trong báo cáo lấy từ phiên bản đó.
+
+## Hướng 2 (web có mã tham gia)
+```
+Người tham gia ─► participants, behavior_answers, self_assessment, game_responses (dữ liệu gốc hướng 2)
+                      │
+                      ├─► make_rating_sample.py ─► rating_items ─► ratings (người) và ai_scores (AI, chạy cục bộ)
+                      └─► export_h2_features.py ─► outputs/h2_*.csv ─► validate_h2.py (kiểm chứng ngoài mẫu)
+```
+Lịch: cả hai hướng ngừng thu hết 20/12/2026 (hướng 2 có ân hạn 48 giờ đến hết 22/12); đóng băng hướng 1 ngày 23/12; rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn rút dữ liệu hết 23:59 ngày 22/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12. Mẫu chấm thật chỉ gồm người AI cũng chấm được (consent v2, hoặc v1 đã xác nhận lại). Đợt chấm lưu cả danh sách thứ tự theo seed; ai rút dữ liệu sau đó thì xóa trên web rồi chạy `replace_withdrawn.py` để lấy người dự bị kế tiếp.
 
 ## Khóa chuẩn của một form
 `thoi_gian, A1, A2, A3, A4, B1, B2, B3, B4_1..B4_7, B5, B6, B7, C1..C5, C6, nguon`.

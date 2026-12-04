@@ -125,16 +125,19 @@ Table participants {
   consent boolean [not null]
   consent_at datetime
   consent_version varchar [note: 'v2 from consent v2 (AI + anonymised data release); missing = v1 (old text). Old rows are never rewritten']
+  consent_text_revision varchar [note: 'wording revision of v2 shown at sign-up, e.g. v2.1; missing = original v2 wording']
+  consent_text_revision_date varchar [note: 'YYYY-MM-DD of that wording revision']
+  consent_reconfirmed object [note: 'v1 participants who later accepted v2 (scripts/reconfirm_consent.py): {version, date, method, guardian (under 18 only: self-declared with --include-minors, or direct parent confirmation with --codes-file)}. consent_version stays v1']
   guardian_consent boolean [note: 'required if under 18']
-  ip_hash varchar [note: 'HMAC with secret key, for flagging only']
+  ip_hash varchar [note: 'HMAC with secret key; kept so the research team can check manually when automated or spam submissions are suspected; never used to exclude or identify participants. Rate limiting uses the IP temporarily in server memory and does not store it']
   session_token varchar [unique, note: 'random token (secrets.token_urlsafe), sent to the browser; never exported']
   user_agent varchar
   started_at datetime
   completed_at datetime [note: 'gán MỘT LẦN (không ghi đè) khi đã nộp đủ mọi game trong config.GAME_BAT_BUOC (hiện 1, 2, 3); trống = chưa hoàn thành']
   sua_luc datetime [note: 'lần sửa phần A gần nhất (nút Quay lại); trống nếu chưa sửa']
   so_lan_sua int [note: 'số lần sửa phần A']
-  flags "varchar[]" [note: 'cờ chống gian lận, mỗi cờ dạng mã:bước. Mã: lam_qua_nhanh | mot_dap_an | bi_gian_doan; bước: form_b | khoi_c | game1 | game2. Chỉ hướng 2. Tính lại toàn bộ mỗi lần nộp một bước (flags_store.py) hoặc bằng scripts/compute_flags.py. KHÔNG được làm biến mô hình']
-  flag_count int [note: 'số cờ KHÔNG tính bi_gian_doan (cờ này chỉ để tham khảo). KHÔNG được làm biến mô hình']
+  flags "varchar[]" [note: 'cờ chống gian lận, mỗi cờ dạng mã:bước. Mã: lam_qua_nhanh | mot_dap_an | bi_gian_doan | game2_chon_het_hoac_khong | copy_ai_goc; bước: form_b | khoi_c | game1 | game2 | game3. Chỉ hướng 2. Tính lại toàn bộ mỗi lần nộp một bước (flags_store.py) hoặc bằng scripts/compute_flags.py. KHÔNG được làm biến mô hình']
+  flag_count int [note: 'số cờ KHÔNG tính cờ tham khảo (bi_gian_doan, game2_chon_het_hoac_khong). KHÔNG được làm biến mô hình']
   indexes {
     code_id [unique]
     email
@@ -192,7 +195,7 @@ Table game_responses {
   data_label varchar [note: 'thu | pilot | that. Missing is treated as that (safe: never deleted by the test-data cleanup). Set by make_codes.py --data-label, copied access_codes -> participants -> child tables']
   game int [not null, note: '1 | 2 | 3']
   prompt_id varchar [note: 'game 1: id đồ vật; game 2: "game2" (một đề cố định); game 3: "game3" (hai tình huống cố định)']
-  answer json [note: 'game 1: {ideas, n_ideas}. game 2: {selected_ids (id các ý chọn là SAI, theo thứ tự hiển thị), score 0-5, n_correct, n_wrong}. game 3 (MỘT bản ghi mỗi người, ghi MỘT lần cho cả hai tình huống khi bấm Nộp bài; mỗi tình huống một mục): {tinh_huong: [{tinh_huong_id "g3_t1"|"g3_t2", noi_dung (đúng văn bản người chơi nhập), so_tu, thoi_gian_lam (giây dùng ô nhập của tình huống đó, TRÌNH DUYỆT đo, trừ lúc ẩn tab; chỉ để gắn cờ), so_lan_dan, so_lan_roi_tab, nop_luc}]}. Điểm AI và điểm người chấm của game 3 KHÔNG nằm ở đây: sẽ thêm sau (1-4/12) ở collection riêng, khóa (participant_id, tinh_huong_id), nên không đổi cấu trúc này']
+  answer json [note: 'game 1: {ideas, n_ideas}. game 2: {selected_ids (id các ý chọn là SAI, theo thứ tự hiển thị), score 0-5, n_correct, n_wrong}. game 3 (MỘT bản ghi mỗi người, ghi MỘT lần cho cả hai tình huống khi bấm Nộp bài; mỗi tình huống một mục): {tinh_huong: [{tinh_huong_id "g3_t1"|"g3_t2", noi_dung (đúng văn bản người chơi nhập), so_tu, thoi_gian_lam (giây dùng ô nhập của tình huống đó, TRÌNH DUYỆT đo, trừ lúc ẩn tab; chỉ để gắn cờ), so_lan_dan, so_lan_roi_tab, nop_luc}]}. Điểm AI và điểm người chấm KHÔNG nằm ở đây: bài được chép sang rating_items (item_code ẩn danh; nguon_khoa), điểm ở ratings và ai_scores theo item_code']
   duration_sec int [note: 'game 3: thời gian cả game do SERVER tính (lúc nộp trừ started_at), không phải tổng thoi_gian_lam']
   paste_count int [note: 'game 3: tổng so_lan_dan']
   tab_leave_count int [note: 'game 3: tổng so_lan_roi_tab']
@@ -203,6 +206,7 @@ Table game_responses {
   indexes { (participant_id, game) [unique] }
 }
 
+// scores: khai báo từ thiết kế ban đầu, KHÔNG đoạn code nào ghi vào (0 bản ghi). Điểm người ở ratings, điểm AI ở ai_scores.
 Table scores {
   id objectid [pk]
   response_id objectid [not null]
@@ -259,7 +263,7 @@ Table audit_log {
   user_id objectid
   username varchar
   role varchar
-  action varchar [note: 'login | login_failed | logout | change_password | user_create | user_create_script | user_reset_password | user_lock | user_unlock | data_create | data_update | data_delete | data_export | test_data_delete | settings_update | rating_sample | rating_lock | rating_unlock | rating_export | rating_key_export | delete_test_codes (scripts/delete_test_codes.py)']
+  action varchar [note: 'login | login_failed | logout | change_password | user_create | user_create_script | user_reset_password | user_lock | user_unlock | data_create | data_update | data_delete | data_export | test_data_delete | settings_update | rating_sample | rating_lock | rating_unlock | rating_export | rating_key_export | delete_test_codes (scripts/delete_test_codes.py) | login_locked | code_answers_view | rating_raters_edit | rating_batch_delete | ai_score_run | delete_unused_pilot_codes | relabel_pilot_to_that | relabel_codes_that_to_thu | reconfirm_consent_v2 | rating_replace_withdrawn']
   collection varchar
   doc_id varchar
   detail json [note: 'never contains passwords, hashes or tokens (filtered)']
@@ -289,6 +293,24 @@ Table rating_batches {
   locked bool [note: 'true: người chấm không lưu hay sửa được']
   locked_at datetime
   created_at datetime
+  seed int [note: 'seed của lần rút đầu. Đợt rút trước 04/12/2026 (pilot_28_11) không có các trường từ đây xuống: không rút thêm, không thay người']
+  toi_da_y1 int [note: 'số ý game 1 tối đa mỗi người; null = lấy hết']
+  thu_tu_rut json [note: 'mảng participant_id: TOÀN BỘ người đủ điều kiện, trộn một lần theo seed. Người đã xóa được bỏ ra khi chạy replace_withdrawn.py']
+  vi_tri int [note: 'đã dùng tới vị trí này trong thu_tu_rut; phía sau là dự bị']
+  trong_mau json [note: 'mảng participant_id đang trong mẫu']
+  so_da_thay int [note: 'tổng số người đã được thay']
+  so_khong_thay int [note: 'tổng số người rút mà không còn dự bị để thay']
+  thay_the json [note: 'mảng {luc, so_rut, so_thay, so_khong_thay}; chỉ số đếm']
+}
+
+// Mốc cao nhất đã cấp cho mã bài, mã mục, thứ tự (src/sparkmind/code_counters.py). Không xóa: xóa là mã cũ có thể bị cấp lại.
+Table rating_counters {
+  _id varchar [pk, note: '"ma" (dùng chung cả database) hoặc "dot:<tên đợt>"']
+  bai int [note: 'chỉ ở _id "ma": số lớn nhất của B-xxxx']
+  g1 int [note: 'chỉ ở _id "ma": số lớn nhất của G1-xxxx']
+  g3 int [note: 'chỉ ở _id "ma": số lớn nhất của G3-xxxx']
+  thu_tu_bai int [note: 'chỉ ở "dot:...": thứ tự bài lớn nhất']
+  thu_tu int [note: 'chỉ ở "dot:...": thứ tự mục lớn nhất']
 }
 
 Table rating_items {

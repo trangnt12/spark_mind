@@ -66,3 +66,34 @@
 | A2 | định dạng | Khác  | Khác |
 | B4.5 | phát biểu | Nếu không có AI, tôi vẫn có thể hoàn thành bài tập/công việc tốt như bình thường | Nếu không có AI, tôi vẫn có thể hoàn thành bài tập/công việc tốt như bình thường. |
 | C1.4 | phát biểu | Tôi tự tin vào khả năng sáng tạo của bản thân | Tôi tự tin vào khả năng sáng tạo của bản thân. |
+
+## Chữ đồng ý hướng 2: v2 -> v2.1 (04/12/2026)
+
+| Nơi | Loại | Chữ cũ | Chữ mới |
+|---|---|---|---|
+| Bản ngắn, thông tin thu thập | mục đích IP băm | ...(không lưu địa chỉ gốc) dùng để phát hiện nộp bài trùng lặp. | ...(không lưu địa chỉ gốc). Dấu vân tay này chỉ dùng để phát hiện và chặn gửi bài tự động hoặc spam, không dùng để loại người tham gia và không dùng để xác định danh tính. |
+| Bản ngắn, rút dữ liệu | rút dữ liệu | ...kèm email bạn đã dùng để tham gia và mã tham gia (nếu có). | ...kèm mã nghiên cứu (mã tham gia bạn được phát); bạn có thể ghi thêm email đã dùng để tham gia, nếu có. |
+| Chi tiết mục 2 | bỏ thông tin không thu | bài làm viết tay; bao gồm họ tên, địa chỉ email, ... | bài làm (gõ trên máy) trong các trò chơi; bao gồm địa chỉ email, ... |
+| Chi tiết mục 2 | nêu thêm | (không có) | Đoạn mới: số lần sửa bài, loại trình duyệt và thiết bị, thời gian làm bài, dấu hiệu chất lượng. |
+| Chi tiết mục 2 | nêu thêm | (không có) | Đoạn mới: dấu vân tay mã hóa của địa chỉ mạng và mục đích của nó. |
+| Chi tiết mục 2, 3 | diễn đạt | bài làm viết tay (4 chỗ) | bài làm |
+| Chi tiết mục 3 (gửi AI) | bỏ họ tên | không bao gồm họ tên, địa chỉ email hoặc địa chỉ IP | không bao gồm địa chỉ email hoặc địa chỉ IP |
+| Chi tiết mục 3 (công bố) | bỏ họ tên | không chứa họ tên, địa chỉ email hoặc nội dung bài làm viết tay | không chứa địa chỉ email hoặc nội dung bài làm |
+| Chi tiết mục 4 | bỏ họ tên | bao gồm họ tên và địa chỉ email | bao gồm địa chỉ email |
+| Chi tiết mục 5 | rút dữ liệu | vui lòng cung cấp mã nghiên cứu để nhóm nghiên cứu hỗ trợ xác định dữ liệu có liên quan. | vui lòng cung cấp mã nghiên cứu (mã tham gia được phát) ...; có thể ghi thêm địa chỉ email đã dùng để tham gia, nếu có. |
+| Trang giới thiệu, hướng 2 | mục đích IP băm | ... để phát hiện nộp bài trùng lặp. | ..., chỉ dùng để phát hiện và chặn gửi bài tự động hoặc spam, không dùng để loại người tham gia và không dùng để xác định danh tính. |
+| Trang giới thiệu, cách dùng dữ liệu | rút dữ liệu | ...liên hệ trực tiếp người nghiên cứu. | ...(ở Hướng 2, gửi kèm mã nghiên cứu, tức mã tham gia của bạn). |
+| Trang giới thiệu, hỏi đáp | rút dữ liệu | kèm email đã dùng để tham gia và mã tham gia (nếu có). | kèm mã nghiên cứu (mã tham gia của bạn); có thể ghi thêm email đã dùng để tham gia, nếu có. |
+
+## Bỏ câu kiểm tra chú ý KT1, KT2 (04/12/2026)
+- Hai câu này chỉ nằm trong `content/form_b.json` (khóa `cau_kiem_tra_chu_y`), **web chưa bao giờ hiển thị** và không có câu trả lời nào được lưu. Đã xóa khỏi file; không ảnh hưởng người đã làm.
+
+## Sửa lại câu về IP băm cho đúng code (04/12/2026, vẫn là v2.1, chưa deploy)
+
+Các dòng "mục đích IP băm" ở bảng v2 -> v2.1 phía trên ghi chữ trung gian, đã được thay bằng chữ dưới đây trước khi deploy.
+
+| Nơi | Chữ trung gian | Chữ dùng thật |
+|---|---|---|
+| Bản ngắn, chi tiết mục 2, trang giới thiệu | Dấu vân tay này chỉ dùng để phát hiện và chặn gửi bài tự động hoặc spam, không dùng để loại người tham gia và không dùng để xác định danh tính. | Dấu vân tay này được lưu để nhóm nghiên cứu kiểm tra thủ công khi nghi ngờ có gửi bài tự động hoặc spam, không dùng để loại người tham gia và không dùng để xác định danh tính. Việc giới hạn tốc độ gửi yêu cầu dùng địa chỉ IP tạm thời trong bộ nhớ của máy chủ, không lưu lại. |
+
+**Người đã đồng ý trước v2.1:** không gửi thông báo riêng cho 16 người đã đồng ý v2 (quyết định của Trang 04/12; đếm lại cùng ngày bằng `consent_report.py`: 23 người v2 chữ ban đầu, còn tăng cho tới khi deploy). Chữ họ đã thấy là cột "Chữ cũ" ở bảng v2 -> v2.1.

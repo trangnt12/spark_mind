@@ -27,7 +27,7 @@
     "ghi_chu": "Sai số trung bình khoảng {sai_so_noi} điểm, nên chỉ nên xem đây là một khoảng, không phải một con số chính xác."
   },
   "so_mo_hinh": {
-    "_ghi_chu": "NƠI DUY NHẤT ghi số của mô hình B4 hiện trên trang kết quả. Khi huấn luyện lại (đóng băng ~22/12) chỉ sửa ở đây; tests/test_result_page.py so với models/model_b4_meta.json.",
+    "_ghi_chu": "NƠI DUY NHẤT ghi số của mô hình B4 hiện trên trang kết quả. Khi huấn luyện lại (đóng băng hướng 1 ngày 23/12) chỉ sửa ở đây; tests/test_result_page.py so với models/model_b4_meta.json.",
     "dung_tren_10": 6,
     "sai_so_diem": 10.5,
     "sai_so_noi": 10

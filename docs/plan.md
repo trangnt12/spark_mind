@@ -3,7 +3,8 @@ Nguồn: bảng `notebook_hang_ngay` của Trang. Mốc đã chốt (đổi 23/1
 
 > **Lịch ngày 29/11/2026 thay thế bản ngày 23/11 ở bảng bên dưới (từ dòng 29/11 trở đi) và ở mục "Lịch cuối năm".** Các dòng cũ giữ lại chỉ để tra lịch sử; lịch có hiệu lực là mục "Lịch mới (29/11/2026)" ngay dưới đây.
 
-## Việc hôm nay (29/11/2026)
+## Việc ngày 29/11/2026 (đã qua, giữ làm lịch sử)
+Ô chưa đánh dấu nghĩa là CHƯA ĐƯỢC XÁC NHẬN trong repo, không chắc là chưa làm.
 - [ ] Xem giao diện người chấm trên máy (trang chủ có thẻ và biểu đồ khi dữ liệu rỗng, danh sách bài, chấm chi tiết, hướng dẫn).
 - [x] Chạy prompt S-01 (khóa đăng nhập theo tên) và S-08 (ghim phiên bản): xong 27/11, xem `docs/decisions.md` mục "Khóa đăng nhập theo tên và ghim thư viện". (Còn việc nhỏ: chưa build thử trên Render, sẽ biết khi deploy tối nay.)
 - [ ] Kiểm tra Console (F12) không có lỗi CSP ở `/`, `/huong-1`, `/play`, `/admin`, trang chấm, trang hướng dẫn.
@@ -11,34 +12,36 @@ Nguồn: bảng `notebook_hang_ngay` của Trang. Mốc đã chốt (đổi 23/1
 - [ ] Đọc kỹ slide trong `content/rater_guide.json` (slide 5, 7, 8).
 - [ ] Commit từng nhóm thay đổi (không có `.env`, `outputs/`, `backups/`).
 - [ ] Tối (nhóm pilot đã nghỉ): sao lưu Atlas, deploy, kiểm tra cookie Secure và HttpOnly, Console không lỗi CSP.
-- [ ] Trên bản đã deploy: xóa các đợt chấm cũ, rút đợt pilot (nhãn `pilot`, 9 người, seed 2711, chọn `rater_01`, `rater_02`, `test_rate`).
+- [x] Trên bản đã deploy: xóa các đợt chấm cũ, rút đợt pilot (nhãn `pilot`, 9 người, seed 2711, chọn `rater_01`, `rater_02`, `test_rate`).
 - [ ] Nhắn hai người chấm (không gấp, họ chấm từ thứ Ba 1/12); hỏi họ có rảnh 21 đến 27/12 và bao nhiêu giờ mỗi ngày.
-- [ ] Quyết định giữ hay bỏ dữ liệu pilot (xem `docs/decisions.md` mục 29/11).
+- [x] Quyết định giữ hay bỏ dữ liệu pilot (giữ, đổi nhãn 01/12) (xem `docs/decisions.md` mục 29/11).
 - [ ] Sau pilot: đổi tài khoản Atlas riêng cho Render (S-02) vào buổi tối.
 
 Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 3/12; S-10 chưa làm (ghi vào hạn chế báo cáo).
 
-## Lịch mới (29/11/2026, thay thế bản ngày 23/11 và "Lịch cuối năm" bên dưới)
+## Lịch mới (29/11/2026, cập nhật 04/12; thay thế bản ngày 23/11 và "Lịch cuối năm" bên dưới)
 | Ngày | Việc |
 |---|---|
 | 29–30/11 | Deploy lên Render, kiểm tra bảo mật, sao lưu Atlas TRƯỚC khi deploy. |
 | 1–4/12 | Hai người chấm (`rater_01`, `rater_02`) chấm thử đợt pilot trên web, gửi ghi chú và thời gian mỗi bài. Họ chỉ chấm được từ thứ Ba 1/12. |
 | 3/12 (Thứ Năm) | MỞ THU THẬT hướng 2. |
 | 3–20/12 | Kiểm tra và sao lưu hằng ngày; viết chương 1 đến 3; viết script chấm AI (chỉ Sonnet 5.5, ngân sách 5 USD; script xong 2/12) trước khoảng 10/12; chốt điểm tổng hợp game. |
-| 20/12 (Chủ nhật) | `han_dong_huong2` = cuối ngày 20/12. Đóng thu; sao lưu. Người bắt đầu trước hạn vẫn làm tiếp trong ân hạn 48 giờ đến hết 22/12. |
-| 21/12 (sáng) | Rút mẫu chấm MỘT lần duy nhất theo người, chỉ từ người hoàn thành đến hết 20/12 (nhãn `that`, đặt tên đợt, ghi seed và số người vào `docs/decisions.md`). Số người chọn theo thời gian mỗi bài đo ở pilot **[CHỜ]**. Người hoàn thành trong ân hạn vẫn nằm trong dữ liệu mô hình nhưng không nằm trong mẫu chấm. |
-| 23/12 (sáng) | Hết ân hạn: sao lưu, ĐÓNG BĂNG dữ liệu và mô hình. |
-| 21–27/12 | Người chấm chấm trong một tuần. Song song, từ sáng 23/12 (sau đóng băng): chạy lại mô hình (notebook 03 và 04 với `NGUON='mongo'`, kiểm định ngoài, có và không có bài bị cờ, `make_contrib_thresholds.py`, `train_b4.py`, cập nhật demo: 6/10, ±10, `model_version`); chạy điểm AI cho toàn bộ bài game 3 (sau khi đóng thu). |
-| 27/12 | Tính kappa, so điểm AI với điểm người. |
-| 28/12–2/1 | Viết kết quả và bàn luận. |
+| 20/12 (Chủ nhật) | CẢ HAI HƯỚNG ngừng thu hết ngày: đóng Google Form (hướng 1); `han_dong_huong2` = cuối ngày 20/12; sao lưu. Người hướng 2 bắt đầu trước hạn vẫn làm tiếp trong ân hạn 48 giờ đến hết 22/12 (giữ, chốt 04/12). |
+| trước sáng 21/12 | Ghi xác nhận lại v2 (`reconfirm_consent.py`) cho người đã đủ xác nhận: chỉ người đó mới vào được mẫu chấm. |
+| 21/12 (sáng) | Rút mẫu chấm MỘT lần duy nhất theo người, nhãn `that`, đủ điều kiện bài làm VÀ AI chấm được (v2, hoặc v1 đã xác nhận lại); loại 9 người đã chấm thử; ghi tên đợt, seed và số người vào `docs/decisions.md`. Số người **[CHỜ]**. |
+| 23/12 (sáng) | Sao lưu, ĐÓNG BĂNG dữ liệu và mô hình HƯỚNG 1; chạy lại mô hình (notebook 03 và 04 với `NGUON='mongo'`, kiểm định ngoài, có và không có bài bị cờ, `make_contrib_thresholds.py`, `train_b4.py`, cập nhật demo: 6/10, ±10, `model_version`). |
+| 21–27/12 | Chấm tay hướng 2 (người chấm) và chạy điểm AI trên cùng mẫu. |
+| 22/12 (23:59) | Hết ân hạn rút dữ liệu (và hết ân hạn nộp tiếp 48 giờ của hướng 2). Ai rút dữ liệu sau khi rút mẫu: xóa trên web rồi chạy `scripts/replace_withdrawn.py` (README, mục "Khi có người rút dữ liệu"). |
+| 29–30/12 | Tính kappa, so điểm AI với điểm người. |
+| 31/12 | ĐÓNG BĂNG dữ liệu và kết quả chấm HƯỚNG 2; chạy lại kiểm chứng ngoài mẫu. |
+| 28/12–2/1 | Viết kết quả và bàn luận (số hướng 2 cuối cùng điền sau khi đóng băng 31/12). |
 | 2–3/1/2027 | Gửi thầy bản gần hoàn chỉnh. |
 | 11/1/2027 | Nộp điện tử về trường. |
 | Tháng 1 (tùy chọn) | Mở hướng 1 trên web (đổi `huong1_url` và dòng "Hướng dẫn dùng Google Form"); xuất CSV Google Form và kiểm tra số lượng TRƯỚC khi xóa form. |
 
-**Đã quyết ngày 29/11:** bên thu thật được báo "đến 20/12" (17 ngày, 3/12–20/12); `han_dong_huong2` = cuối ngày 20/12; ân hạn 48 giờ đến hết 22/12; đóng băng dữ liệu và mô hình sáng 23/12; mẫu chấm chỉ rút từ người hoàn thành đến hết 20/12.
+**Đã quyết (29/11, cập nhật 04/12):** bên thu thật được báo "đến 20/12"; `han_dong_huong2` = cuối ngày 20/12; cả hai hướng ngừng thu hết 20/12; giữ ân hạn 48 giờ; đóng băng hướng 1 ngày 23/12; rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn rút dữ liệu hết 23:59 ngày 22/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12; pilot đã đổi nhãn sang `that` (01/12).
 
 **[CHỜ QUYẾT ĐỊNH]** còn lại:
-- Giữ hay bỏ dữ liệu pilot (quyết ngày 29/11; nghiêng về giữ; nếu giữ cần script relabel pilot thành `that` và ghi trong báo cáo rằng văn bản đồng ý đã sửa sau khi pilot làm).
 - Số người trong mẫu chấm (chọn theo thời gian mỗi bài đo ở pilot).
 
 | Ngày | Việc | Kết quả |
@@ -74,7 +77,7 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 - 24/11 (sửa): kết quả game 2 tô xanh/đỏ có ✓/✗; `GET /api/research/progress` (`src/sparkmind/progress.py`, `server/progress_api.py`) để F5 hoặc nhập lại mã về đúng bước dở dang, điền sẵn câu trả lời, khóa sửa khảo sát sau `completed_at`; đổi `edited_at`/`edit_count` thành `sua_luc`/`so_lan_sua`.
 - 24/11: game 2 (`server/game2.py`, `src/sparkmind/game2_store.py`, `score_game2.py`, `web/game2.js`) và `completed_at` (`game_store.kiem_tra_hoan_thanh`, danh sách `config.GAME_BAT_BUOC`).
 - 23/11: `docs/rubric_game1.md` và `src/sparkmind/score_game1.py` (lọc ý hợp lệ, đếm fluency; không chấm lúc nộp).
-- **Làm khi phân tích (sau khi thu xong, sau 20/12):** chấm đa dạng (flexibility) và độc đáo (originality) của game 1. AI gán nhóm công dụng cho từng ý hợp lệ và gom ý tương tự; 2 người chấm kiểm tra lại một mẫu (cùng mẫu rút một lần sáng 21/12, xem lịch 29/11). Độc đáo tính trong cùng đồ vật, ý xuất hiện ở dưới 5% người chơi. Chi tiết: `docs/rubric_game1.md`.
+- **Làm khi phân tích (sau khi thu xong, sau 20/12):** chấm đa dạng (flexibility) và độc đáo (originality) của game 1. AI gán nhóm công dụng cho từng ý hợp lệ và gom ý tương tự; 2 người chấm kiểm tra lại một mẫu (cùng mẫu rút một lần sáng 21/12, xem lịch mới). Độc đáo tính trong cùng đồ vật, ý xuất hiện ở dưới 5% người chơi. Chi tiết: `docs/rubric_game1.md`.
 
 - 26/11 (phiên 4b, sức khỏe hệ thống và rà soát bảo mật): trang `#/health` (`src/sparkmind/health.py`, `server/admin_health_api.py`, `web/admin/js/page-health.js`), `docs/security_review.md` (15 phát hiện, có mức độ), sửa ngay: tiêu đề bảo mật toàn site, giới hạn body 256 KB, bộ đếm tốc độ không phình RAM, tắt `/docs`. Test: `tests/test_health_security.py`. **Việc còn lại cho Trang (nên xong trước 29/11):** chọn cách chặn dò mật khẩu admin khi IP giả được (S-01), tạo tài khoản Atlas `readWrite` riêng cho Render (S-02), mở thử 5 trang sau khi deploy xem Console có lỗi CSP (S-14), kiểm cờ Secure của cookie (S-13); trước 1/12: ghim `requirements-server.txt` (S-08). Phiên 4 phần còn lại (nếu có) vẫn trước 15/12.
 - 26/11 (hướng 1 trên web, kênh thu thứ hai, đóng mặc định): `/huong-1/khao-sat` (`server/huong1_web.py`, `src/sparkmind/form1_web.py`, `web/survey1*.js`, `content/survey1_ui.json`, `tests/test_huong1_web.py`, `tests/survey1_dom_test.js`); lưu `survey_form1` với `nguon="web"`; cờ `trung_mau` trong `run_cleaning.py`. Việc còn lại cho Trang: xác nhận các chỗ không khớp ở `docs/decisions.md` (mục "Hướng 1 trên web"), đối chiếu văn bản đồng ý với Google Form; từ tháng 1 bật công tắc `huong1_web_mo` và đổi `huong1_url` ở `content/landing_ui.json`.
@@ -97,15 +100,15 @@ Lý do đổi (23/11, nay đã bị thay): thu hướng 2 mở sớm hơn (1/12 
 | 20/12 | Hướng 2 đóng thu (vẫn đúng: cuối ngày 20/12) |
 | 22/12 | ~~Chốt (đóng băng) dữ liệu~~ (nay: sáng 23/12); hướng 1 đóng thu (khoảng) |
 | 23/12 | ~~Hạn chót người chấm nộp kết quả~~ (nay: người chấm 21–27/12) |
-| 23–27/12 | Chạy lại mô hình, SHAP, Kappa |
+| 23–27/12 | ~~Chạy lại mô hình, SHAP, Kappa~~ (nay: mô hình hướng 1 sáng 23/12, kappa 29–30/12) |
 | 24/12–2/1 | Viết đề án |
 | 2–3/1/2027 | Gửi thầy bản gần hoàn chỉnh |
 | 11/1/2027 | Nộp điện tử về trường |
 
-## Danh sách đóng băng mô hình (sáng 23/12, thay bản ~22/12)
+## Danh sách đóng băng mô hình hướng 1 (sáng 23/12, thay bản ~22/12)
 Làm theo thứ tự, mỗi bước chạy xong mới sang bước sau:
 1. Chạy lại notebook 03 và 04 trên dữ liệu đã đóng băng.
-2. Huấn luyện lại `models/`: mô hình đủ biến (notebook 04) và mô hình B4 (`python scripts/train_b4.py`).
+2. Huấn luyện lại `models/`: mô hình đủ biến (notebook 04), mô hình B4 (`python scripts/train_b4.py`) và Random Forest (`python scripts/train_rf.py`).
 3. Chạy lại `python scripts/make_contrib_thresholds.py` (cập nhật `models/do_lon.json`).
 4. Cập nhật MỘT nơi duy nhất: `so_mo_hinh` trong `content/results_ui.json` (`dung_tren_10` = `dung_khoang_x_tren_10`, `sai_so_diem` = MAE, `sai_so_noi` = MAE bỏ phần lẻ, cả ba lấy từ `models/model_b4_meta.json`) và ghi số thật vào `docs/decisions.md`. `tests/test_result_page.py` báo lỗi nếu hai nơi lệch nhau. `model_version` tự đổi theo ngày và số dòng của meta.
 5. Chạy `python -m pytest tests -q`, rồi commit và deploy.
