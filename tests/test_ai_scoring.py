@@ -171,6 +171,20 @@ def test_tham_so_theo_mo_hinh_va_tu_bo_tool_choice_khi_bi_tu_choi():
     assert cl2.goi[0]["tool_choice"] == {"type": "auto"} and cl2.goi[0]["system"][0]["cache_control"] == {"type": "ephemeral"}
 
 
+def test_chi_phi_chay_that_khong_cong_doi_token_cache():
+    """Token cache trong tóm tắt phải bằng đúng tổng đã lưu ở ai_scores (mỗi lần gọi chỉ cộng một lần), và tiền tính ra đúng."""
+    db = tao_db()
+    phan_hoi = [tra("g1"), tra("g1"), tra("g3")]
+    for r in phan_hoi:
+        r.usage = SimpleNamespace(input_tokens=1000, output_tokens=100, cache_read_input_tokens=2000, cache_creation_input_tokens=400)
+    t = chay(db, ClientGia(phan_hoi))["theo_model"]["claude-sonnet-5-5"]
+    assert (t["token_vao"], t["token_ra"], t["cache_doc"], t["cache_ghi"]) == (3000, 300, 6000, 1200)
+    assert t["cache_doc"] == sum(d["cache_read_tokens"] for d in db.ai_scores.find())
+    assert t["cache_ghi"] == sum(d["cache_write_tokens"] for d in db.ai_scores.find())
+    usd = ai_run.tien("claude-sonnet-5-5", t["token_vao"], t["token_ra"], t["cache_doc"], t["cache_ghi"])
+    assert usd == pytest.approx((3000 * 2.0 + 300 * 10.0 + 1200 * 2.5 + 6000 * 0.10) / 1_000_000)   # = 0.0126 USD
+
+
 def test_max_calls_dung_dung():
     db = tao_db()
     viec, _ = viec_cua(db)
