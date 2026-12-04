@@ -123,6 +123,7 @@ python scripts/import_excel.py               # đưa Excel vào MongoDB (an toà
 python scripts/run_cleaning.py               # làm sạch dữ liệu trong MongoDB
 python scripts/run_cleaning.py --csv         # làm sạch và ghi thêm CSV
 python scripts/run_cleaning.py --tu-excel    # thử không cần MongoDB
+python scripts/data_report.py                # báo cáo số liệu thu thập (chỉ đọc), lưu outputs/data_report.md
 python scripts/import_schools.py --file <danh_sach_truong.xlsx>   # nạp danh sách trường
 python scripts/export_school_review.py       # xuất bảng tên trường cần duyệt tay
 uvicorn server.main:app --reload            # chạy thử server trên máy

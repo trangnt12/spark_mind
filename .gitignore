@@ -38,3 +38,6 @@ backups/
 
 # Ghi chú cá nhân: tổng quan cho BA
 note_ba_overview.md
+
+# Báo cáo số liệu sinh từ database (scripts/data_report.py), không commit
+outputs/data_report.md
