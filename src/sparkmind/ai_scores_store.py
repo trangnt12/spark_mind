@@ -9,7 +9,7 @@ from .thoi_gian import utc_now
 
 COL_AI = "ai_scores"
 COL_MUC = "rating_items"   # chỉ đọc
-COL_NGUOI = "participants"   # chỉ đọc (chỉ lấy consent_version)
+COL_NGUOI = "participants"   # chỉ đọc (chỉ lấy consent_version, consent_reconfirmed)
 GAME_THEO_TASK = {"g1": 1, "g3": 3}
 
 
@@ -31,7 +31,7 @@ def loc_theo_consent(db, ten_dot: str, muc: list) -> tuple:
     Chỉ đọc. Mục không tìm thấy người làm bài thì bỏ (an toàn). Không đưa participant_id ra ngoài hàm này."""
     ma_muc = [m["item_code"] for m in muc]
     pid = {d["item_code"]: d.get("participant_id") for d in db[COL_MUC].find({"rating_batch": ten_dot, "item_code": {"$in": ma_muc}}, {"item_code": 1, "participant_id": 1})}
-    nguoi = {n["_id"]: n for n in db[COL_NGUOI].find({"_id": {"$in": [p for p in pid.values() if p is not None]}}, {"consent_version": 1})}
+    nguoi = {n["_id"]: n for n in db[COL_NGUOI].find({"_id": {"$in": [p for p in pid.values() if p is not None]}}, {"consent_version": 1, "consent_reconfirmed": 1})}
     duoc = [m for m in muc if consent.co_dieu_khoan_ai(nguoi.get(pid.get(m["item_code"])))]
     return duoc, len(muc) - len(duoc)
 

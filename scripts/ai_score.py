@@ -9,7 +9,7 @@
 
 Cần ANTHROPIC_API_KEY trong .env và pip install -r requirements-analysis.txt. Không in khóa API hay chuỗi kết nối.
 Chỉ ĐỌC rating_items; chỉ GHI ai_scores và audit_log. Không đụng điểm người chấm.
-Chỉ gửi bài của người đã đồng ý bản consent có điều khoản AI (v2 trở lên); người còn lại bị bỏ qua và đếm ở "skipped_no_ai_consent".
+Chỉ gửi bài của người đã đồng ý bản consent có điều khoản AI (v2 trở lên, hoặc v1 đã xác nhận lại v2: consent_reconfirmed.version = "v2"); người còn lại bị bỏ qua và đếm ở "skipped_no_ai_consent".
 Không có tham số nào để bỏ qua kiểm tra này. Xem số liệu consent: python scripts/consent_report.py
 """
 import argparse
