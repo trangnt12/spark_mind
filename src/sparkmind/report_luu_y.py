@@ -1,4 +1,4 @@
-"""Báo cáo số liệu, mục cuối: những chỗ chưa chắc hoặc cần Trang xác nhận. CHỈ ĐỌC."""
+"""Báo cáo số liệu, mục cuối: những chỗ chưa chắc và điều cần nhớ khi đọc số. CHỈ ĐỌC."""
 from datetime import date, datetime
 
 from . import report_huong1
@@ -28,7 +28,7 @@ def _truoc_ngay_mo(nguoi: list) -> str:
     som = [n for n in nguoi if n["source"] == "volunteer" and n["bat_dau"].date() < NGAY_MO_THU]
     v1 = sum(n["v"] == "v1" for n in som)
     return (f"**{len(som)} người volunteer bắt đầu TRƯỚC ngày mở thu {NGAY_MO_THU:%d/%m} ({v1} người consent v1)**, đang mang nhãn that. "
-            "Trang xác nhận họ là người thật và được tính vào mẫu. Người v1 không được AI chấm và không nằm trong dữ liệu công bố.")
+            "Trang đã xác nhận (04/12) họ là người thật và được tính vào mẫu. Người v1 chỉ được AI chấm nếu đã xác nhận lại v2 (consent_reconfirmed).")
 
 
 def _pilot(nguoi: list) -> list:
@@ -58,8 +58,8 @@ def _huong1(db) -> str:
     if len(report_huong1.ban_ghi_moi(goc)):
         return "**Google Form / web.** Có bản ghi mới từ 20/11, xem mục 9."
     cuoi = goc["thoi_gian"].max().strftime("%d/%m/%Y") if len(goc) else "không có"
-    return (f"**Google Form không có bản ghi nào từ 20/11** (form gốc mới nhất: {cuoi}). Theo kế hoạch hướng 1 vẫn thu bằng Google Form đến hết "
-            "tháng 12. Trang kiểm tra tab Responses của form: nếu có câu trả lời mới thì Apps Script chưa gửi được sang server.")
+    return (f"**Google Form không có bản ghi nào từ 20/11** (form gốc mới nhất: {cuoi}). Theo kế hoạch hướng 1 thu bằng Google Form đến hết "
+            "ngày 20/12. Trang kiểm tra tab Responses của form: nếu có câu trả lời mới thì Apps Script chưa gửi được sang server.")
 
 
 def _co_dinh() -> list:
@@ -67,9 +67,8 @@ def _co_dinh() -> list:
             "**consent v1/v2** của mã chưa ai dùng không xác định được, nên nằm ở cột \"Chưa gắn người\".",
             "**Số người ban đầu nhãn pilot** lấy từ audit_log của lần đổi. Người pilot bị xóa mà không ghi audit_log (nếu có) thì không thấy được.",
             "**\"Người\" là một mã tham gia**, chưa chắc là một con người: chưa kiểm tra trùng email hay thiết bị (báo cáo không đọc email, IP).",
-            "**Dữ liệu thử có thể còn lẫn trong nhãn that.** Báo cáo chỉ tin nhãn; Trang xác nhận không còn mã của nhóm nghiên cứu trong nhãn that.",
-            "**Câu kiểm tra chú ý KT1/KT2** (có trong content/form_b.json): web hướng 2 chưa lưu câu trả lời nào, nên không có số liệu chú ý.",
-            "**Mục 8** coi A4 = 3 (đã từng dùng) là KHÔNG dùng AI, đúng như luật `dung_ai` của hướng 1. Trang xác nhận có muốn vậy cho hướng 2."]
+            "**Dữ liệu thử có thể còn lẫn trong nhãn that.** Báo cáo chỉ tin nhãn; Trang đã xác nhận (04/12) không còn mã của nhóm nghiên cứu trong nhãn that.",
+            "**Mục 8** coi A4 = 3 (đã từng dùng) là KHÔNG dùng AI, đúng như luật `dung_ai` của hướng 1; Trang đã chốt (04/12) áp dụng cho cả hướng 2."]
 
 
 def muc_cuoi(db, nguoi: list) -> str:
