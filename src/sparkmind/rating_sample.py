@@ -3,6 +3,7 @@
 Dùng chung cho nút trong trang quản trị và scripts/make_rating_sample.py. Cùng seed + cùng dữ liệu = cùng mẫu, cùng thứ tự bài.
 Mỗi mục vẫn là một dòng rating_items (điểm vẫn lưu theo từng mục). Mã bài (B-0001) và mã mục (G1-0001, G3-0001) cấp SAU khi trộn nên không suy ra được người chơi.
 Không rút lại người đã có trong cùng đợt (rút bổ sung thì nối thêm bài mới vào cuối).
+Mẫu thật (nhãn that) mặc định LOẠI người đã chấm thử (họ là bộ chỉnh prompt AI, xem nguoi_da_cham_thu).
 """
 import json
 import random
@@ -82,6 +83,20 @@ def _da_co(db, ten_dot: str) -> set:
     return set(db[COL_MUC].distinct("participant_id", {"rating_batch": ten_dot}))
 
 
+def nguoi_da_cham_thu(db) -> set:
+    """participant_id có mục trong một đợt chấm thử (rating_items nhãn pilot). Tính theo dữ liệu, không ghi cứng mã hay tên đợt.
+    Đổi nhãn pilot -> that không đụng rating_items nên vẫn nhận ra họ; XÓA đợt chấm thử thì mất dấu."""
+    return set(db[COL_MUC].distinct("participant_id", {"data_label": config.NHAN_CHAM_THU}))
+
+
+def _ung_vien_rut(db, nhan: str, loai_cham_thu: bool) -> tuple:
+    """(ứng viên được phép rút, số đếm). Chỉ mẫu nhãn that mới loại người đã chấm thử."""
+    tat_ca = _ung_vien(db, nhan)
+    thu = nguoi_da_cham_thu(db) if loai_cham_thu and nhan == config.NHAN_MAC_DINH else set()
+    con = [u for u in tat_ca if u["pid"] not in thu]
+    return con, {"du_dieu_kien_truoc_loai": len(tat_ca), "loai_cham_thu": len(tat_ca) - len(con), "du_dieu_kien": len(con)}
+
+
 def _gioi_han_y(rng, y1: list, toi_da: int | None) -> list:
     """Tối đa `toi_da` ý ngẫu nhiên (theo rng); giữ nguyên thứ tự người chơi viết."""
     if toi_da is None or len(y1) <= toi_da:
@@ -90,10 +105,10 @@ def _gioi_han_y(rng, y1: list, toi_da: int | None) -> list:
     return [y for i, y in enumerate(y1) if i in giu]
 
 
-def _chon_bai(db, nhan, ten_dot, n_nguoi, toi_da_y1, rng) -> list:
+def _chon_bai(db, ung_vien, ten_dot, n_nguoi, toi_da_y1, rng) -> list:
     """Danh sách bài đã rút và đã TRỘN thứ tự: [{pid, y1, o3}]. Chưa ghi gì."""
     da_co = _da_co(db, ten_dot)
-    con = [u for u in _ung_vien(db, nhan) if u["pid"] not in da_co]
+    con = [u for u in ung_vien if u["pid"] not in da_co]
     chon = rng.sample(con, min(n_nguoi, len(con)))
     bai = [{**u, "y1": _gioi_han_y(rng, u["y1"], toi_da_y1)} for u in chon]
     rng.shuffle(bai)
@@ -155,18 +170,21 @@ def _tom_tat(bai: list, n_nguoi: int, dry_run: bool) -> dict:
 
 
 def rut_mau(db, nhan: str, ten_dot: str, n_nguoi: int, toi_da_y1: int | None, seed: int, dry_run: bool = False,
-            user: dict | None = None, raters: list | None = None) -> dict:
-    """Rút n_nguoi người chơi (mỗi người một bài). toi_da_y1=None: lấy hết ý hợp lệ. dry_run=True: chỉ tính, không ghi gì (kể cả audit)."""
+            user: dict | None = None, raters: list | None = None, loai_cham_thu: bool = True) -> dict:
+    """Rút n_nguoi người chơi (mỗi người một bài). toi_da_y1=None: lấy hết ý hợp lệ. dry_run=True: chỉ tính, không ghi gì (kể cả audit).
+    loai_cham_thu=True: mẫu nhãn that không lấy người đã chấm thử; số người bị loại có trong kết quả và audit_log."""
     _kiem_tham_so(nhan, ten_dot, n_nguoi, toi_da_y1, seed)
     dot = _chuan_bi_dot(db, nhan, ten_dot)
     ten_nguoi_cham = kiem_nguoi_cham(db, raters or [])   # tên phải là rater thật, đang hoạt động (kể cả khi xem trước)
-    bai = _chon_bai(db, nhan, ten_dot, n_nguoi, toi_da_y1, random.Random(seed))
-    kq = _tom_tat(bai, n_nguoi, dry_run)
+    ung_vien, so_dem = _ung_vien_rut(db, nhan, loai_cham_thu)
+    bai = _chon_bai(db, ung_vien, ten_dot, n_nguoi, toi_da_y1, random.Random(seed))
+    kq = {**_tom_tat(bai, n_nguoi, dry_run), **so_dem}
     if dry_run:
         return kq
     if not dot:
         db[COL_DOT].insert_one({"name": ten_dot, "data_label": nhan, "raters": ten_nguoi_cham, "locked": False, "locked_at": None, "created_at": utc_now()})
     _ghi_bai(db, bai, nhan, ten_dot, seed)
     write_audit(db, user, "rating_sample", COL_MUC, ten_dot, {"nhan": nhan, "seed": seed, "yeu_cau": {"nguoi": n_nguoi, "toi_da_y1": toi_da_y1},
-                                                              "da_rut": {"nguoi": kq["so_nguoi"], "y1": kq["tong_y1"], "bai2": kq["tong_bai2"]}, "thieu": kq["thieu"], "raters": ten_nguoi_cham})
+                                                              "da_rut": {"nguoi": kq["so_nguoi"], "y1": kq["tong_y1"], "bai2": kq["tong_bai2"]}, "thieu": kq["thieu"], "raters": ten_nguoi_cham,
+                                                              "loai_cham_thu": {"bat": loai_cham_thu, "so_nguoi": kq["loai_cham_thu"]}})
     return kq

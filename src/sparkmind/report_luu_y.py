@@ -18,9 +18,8 @@ def _gio(db) -> str:
 
 def _cham_thu(db) -> str:
     thu, du = id_da_cham_thu(db), id_du_dieu_kien(db)
-    return (f"**Loại {len(thu)} người đã chấm thử.** Mình lấy những người có bài trong đợt nhãn pilot. `docs/decisions.md` (01/12) lại ghi "
-            f"sau khi đổi nhãn họ \"đủ điều kiện vào mẫu chấm thật\", và `rating_sample.py` KHÔNG tự loại họ ({len(thu & du)} người đang nằm "
-            "trong danh sách đủ điều kiện). Trang cần chốt loại hay giữ; nếu loại thì phải sửa code trước khi rút mẫu ngày 21/12.")
+    return (f"**{len(thu)} người đã chấm thử bị loại khỏi mẫu chấm thật** ({len(thu & du)} người trong số đó đủ điều kiện). "
+            "`rating_sample.py` nhận ra họ qua các mục nhãn pilot trong `rating_items`: nếu đợt chấm thử bị xóa thì không còn loại được.")
 
 
 def _truoc_ngay_mo(nguoi: list) -> str:

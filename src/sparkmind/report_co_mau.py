@@ -1,6 +1,5 @@
 """Báo cáo số liệu, mục 4 và 5: cờ chất lượng và mẫu chấm. CHỈ ĐỌC."""
 from . import ai_scores_store, config, flags, flags_store, rating_sample
-from .rating_store import COL_MUC
 from .report_chung import bang, dem, theo_phien_ban
 
 
@@ -64,7 +63,7 @@ def id_du_dieu_kien(db) -> set:
 
 def id_da_cham_thu(db) -> set:
     """Người có bài trong đợt chấm nhãn pilot."""
-    return set(db[COL_MUC].distinct("participant_id", {"data_label": "pilot"}))
+    return rating_sample.nguoi_da_cham_thu(db)
 
 
 def muc_5(db, ds: list) -> str:

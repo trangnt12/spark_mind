@@ -21,6 +21,7 @@ BAT_TAI_LIEU_API = os.environ.get("BAT_TAI_LIEU_API", "") == "1"   # =1 mới b�
 # Trang quản trị (thống kê)
 NHAN_HOP_LE = ("thu", "pilot", "that")   # nhãn dữ liệu (trường data_label): thử, thử nghiệm 30/11, thật
 NHAN_MAC_DINH = "that"                    # bản ghi chưa có data_label được coi là "that" (an toàn: không bao giờ bị xóa nhầm)
+NHAN_CHAM_THU = "pilot"                   # nhãn của đợt chấm thử; người có bài trong đó bị loại khỏi mẫu chấm thật
 NHAN_DU_LIEU_THU = ("thu", "pilot")       # các nhãn bị ẩn bởi công tắc "ẩn dữ liệu thử" và bị "xóa dữ liệu thử" xóa
 # Các game bắt buộc để được coi là hoàn thành (gán participants.completed_at). Thêm game mới: thêm số vào đây.
 # Nộp xong cả 3 game thì participants.completed_at được gán và GET /api/research/result mới trả kết quả (chưa xong thì 409).

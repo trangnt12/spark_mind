@@ -427,3 +427,5 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Script:** `python scripts/delete_test_codes.py --codes MA1 MA2` (mặc định dry-run).
 - **Chốt an toàn:** chỉ xóa mã tồn tại, `data_label = thu` (thiếu nhãn coi như `that`), không còn bản ghi nào ở `participants`, `behavior_answers`, `self_assessment`, `game_responses`, `scores`, `rating_items`, `ratings`, `ai_scores`. Chỉ xóa trong `access_codes`.
 - **`--apply`:** cần sao lưu mới hơn 24 giờ, gõ `XOA MA THU`; ghi một dòng `audit_log` (`delete_test_codes`: số mã xóa, ngày, lý do). Test: `tests/test_delete_test_codes.py`.
+
+- 4/12: mẫu chấm tay loại 9 người đã chấm thử (bộ chỉnh prompt AI; `rating_sample.py` mặc định loại ai có mục nhãn pilot trong `rating_items`; thay câu "đủ điều kiện vào mẫu chấm thật" ở mục 01/12; không xóa đợt chấm thử vì sẽ mất dấu).

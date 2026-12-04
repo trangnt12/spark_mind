@@ -42,6 +42,7 @@ def main(argv=None) -> None:
         sys.exit(f"Không rút được: {e.noi_dung}")
     print(f"{'DRY-RUN (chưa ghi gì)' if kq['dry_run'] else 'ĐÃ GHI'}: đợt {a.batch}, nhãn {a.label}, seed {a.seed}")
     print(f"  {kq['so_nguoi']} người (thiếu {kq['thieu']}); Phần 1: {kq['tong_y1']} ý (trung bình {kq['tb_y1']} ý/người); Phần 2: {kq['tong_bai2']} bài; tổng {kq['tong']} mục")
+    print(f"  Đủ điều kiện: {kq['du_dieu_kien_truoc_loai']} người; loại người đã chấm thử: {kq['loai_cham_thu']}; còn {kq['du_dieu_kien']}")
 
 
 if __name__ == "__main__":
