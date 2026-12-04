@@ -41,3 +41,5 @@ note_ba_overview.md
 
 # Báo cáo số liệu sinh từ database (scripts/data_report.py), không commit
 outputs/data_report.md
+# Kết quả kiểm chứng hướng 2 (scripts/validate_h2.py), không commit
+outputs/h2_*

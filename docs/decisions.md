@@ -429,3 +429,10 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **`--apply`:** cần sao lưu mới hơn 24 giờ, gõ `XOA MA THU`; ghi một dòng `audit_log` (`delete_test_codes`: số mã xóa, ngày, lý do). Test: `tests/test_delete_test_codes.py`.
 
 - 4/12: mẫu chấm tay loại 9 người đã chấm thử (bộ chỉnh prompt AI; `rating_sample.py` mặc định loại ai có mục nhãn pilot trong `rating_items`; thay câu "đủ điều kiện vào mẫu chấm thật" ở mục 01/12; không xóa đợt chấm thử vì sẽ mất dấu).
+
+## Kiểm chứng ngoài mẫu: mô hình hướng 1 trên hướng 2 (04/12/2026)
+- **Chuyển đặc trưng:** `src/sparkmind/h2_features.py` đổi mã hướng 2 thành chữ hướng 1 rồi gọi `cleaning.clean` (đủ 35 cột `DAC_TRUNG`). Lệnh: `python scripts/export_h2_features.py` (chỉ đọc; nhãn `that`, đã hoàn thành, A4 = 1 hoặc 2), rồi `python scripts/validate_h2.py`. File trong `outputs/h2_*`, không commit.
+- **Người chấm thử:** 9 người đã chấm thử VẪN NẰM trong kiểm chứng ngoài mẫu. Quyết định loại họ chỉ áp dụng cho mẫu chấm tay (họ dùng để chỉnh prompt AI); mô hình hướng 1 không học từ họ.
+- **Ba bản:** `outputs/h2_flags.csv` (`in_chinh`, `in_chat`, `in_rat_chat`) là **áp luật hướng 1 lên hướng 2**, chỉ để đối chiếu và báo cáo trên cả 3 bản, không trộn vào đặc trưng. Mô hình giữ nguyên bản đã lưu (học trên bản chặt), chỉ tập người được kiểm chứng thay đổi.
+- **Mã A1 = 12** ("Sinh viên năm 5 trở lên / Khác") đổi thành `lop_so` = 17: chấp nhận. `validate_h2.py` chạy thêm một lần bỏ nhóm này.
+- **Ghi vào hạn chế báo cáo:** (1) `lop_so` = 17 nằm ngoài khoảng dữ liệu huấn luyện (bản chặt chỉ có 6–16) và không phân biệt được "năm 5 trở lên" với "Khác"; (2) dữ liệu huấn luyện trả lời form chữ cũ, hướng 2 dùng form v2; riêng B1 đổi nghĩa câu hỏi ("dùng công cụ nào nhất" thành "thường dùng những công cụ nào"), B6 đổi hướng dẫn ("phương án đúng" thành "phương án phù hợp").
