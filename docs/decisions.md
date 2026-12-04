@@ -422,3 +422,8 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Dùng khi:** dữ liệu thử của nhóm nghiên cứu lỡ mang nhãn `that`. Script: `python scripts/relabel_participants.py --codes MA1 MA2 --to thu` (mặc định dry-run).
 - **Phạm vi:** chỉ `that` (kể cả thiếu nhãn) -> `thu`, chỉ các mã được nêu: `access_codes`, `participants`, `behavior_answers`, `self_assessment`, `game_responses`, `scores`. Mã có bản ghi pilot bị bỏ qua. Không đụng `survey_form1`, `survey_clean`, `rating_*`, `ratings`, `ai_scores`. Không xóa gì.
 - **An toàn:** `--apply` cần sao lưu mới hơn 24 giờ, gõ `DOI NHAN THU`, mọi mã phải tồn tại; ghi một dòng `audit_log` (`relabel_codes_that_to_thu`, mã đã che). Test: `tests/test_relabel_participants.py`.
+
+## Xóa mã tham gia thử (04/12/2026)
+- **Script:** `python scripts/delete_test_codes.py --codes MA1 MA2` (mặc định dry-run).
+- **Chốt an toàn:** chỉ xóa mã tồn tại, `data_label = thu` (thiếu nhãn coi như `that`), không còn bản ghi nào ở `participants`, `behavior_answers`, `self_assessment`, `game_responses`, `scores`, `rating_items`, `ratings`, `ai_scores`. Chỉ xóa trong `access_codes`.
+- **`--apply`:** cần sao lưu mới hơn 24 giờ, gõ `XOA MA THU`; ghi một dòng `audit_log` (`delete_test_codes`: số mã xóa, ngày, lý do). Test: `tests/test_delete_test_codes.py`.
