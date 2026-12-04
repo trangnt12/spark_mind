@@ -7,6 +7,7 @@ import hashlib
 
 import pandas as pd
 
+from . import config
 from .h2_features import dac_trung
 from .h2_flags import COT_CO, co_ba_ban
 from .h2_labels import nhan_muc
@@ -14,7 +15,7 @@ from .modeling import DAC_TRUNG
 from .report_chung import LOC_THAT
 from .research_store import COL_HANH_VI, COL_NGUOI, COL_TU_DANH_GIA
 
-A4_DANG_DUNG = ("1", "2")   # A4 = 3 "đã từng dùng" không tính là đang dùng (giống hướng 1)
+A4_DANG_DUNG = config.A4_DANG_DUNG_AI   # A4 = 3 "đã từng dùng" không tính là đang dùng (giống hướng 1)
 COT_MA = "ma_an_danh"
 TRUONG_HANH_VI = ("participant_id", "a4", "b1", "b1_other", "b2_frequency", "b3", "b3_other", "b5_duration",
                   "b6_prompting", "b6_other", "b7_after_answer", *(f"b4_{i}" for i in range(1, 8)))

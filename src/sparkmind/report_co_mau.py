@@ -66,6 +66,14 @@ def id_da_cham_thu(db) -> set:
     return rating_sample.nguoi_da_cham_thu(db)
 
 
+def _dong_ai(mau: set) -> list:
+    """Các dòng về người AI chấm được (v2 hoặc v1 đã xác nhận lại) và người rút được vào mẫu chấm tay."""
+    return [("**AI chấm được (v2, hoặc v1 đã xác nhận lại) và hoàn thành**", lambda n: n["xong"] and n["ai"]),
+            ("- trong đó là v1 đã xác nhận lại", lambda n: n["xong"] and n["ai"] and n["v"] == "v1"),
+            ("- trong đó vào được mẫu chấm tay", lambda n: n["xong"] and n["id"] in mau),
+            ("**Vào được mẫu chấm tay (đủ bài làm, AI chấm được, không chấm thử)**", lambda n: n["id"] in mau)]
+
+
 def muc_5(db, ds: list) -> str:
     du, thu = id_du_dieu_kien(db), id_da_cham_thu(db)
     dong = [("Đủ điều kiện (game 1 có >= 1 ý hợp lệ và đủ hai ô game 3)", lambda n: n["id"] in du),
@@ -75,8 +83,7 @@ def muc_5(db, ds: list) -> str:
             ("- trong đó đang đủ điều kiện", lambda n: n["id"] in thu and n["id"] in du),
             ("**Đủ điều kiện SAU khi loại người đã chấm thử**", lambda n: n["id"] in du - thu),
             ("Hoàn thành nhưng KHÔNG đủ điều kiện", lambda n: n["xong"] and n["id"] not in du),
-            ("**AI chấm được: consent v2 và hoàn thành**", lambda n: n["xong"] and n["v"] == "v2"),
-            ("- trong đó đủ điều kiện mẫu chấm tay", lambda n: n["xong"] and n["v"] == "v2" and n["id"] in du)]
+            *_dong_ai(rating_sample.nguoi_vao_mau_that(db))]
     cu = ai_scores_store.dem_ai_scores_theo_consent(db)
     chu = ", ".join(f"{k}: {v}" for k, v in sorted(cu.items())) or "không có"
     return ("## 5. Mẫu chấm tay và mẫu AI chấm\n\n"

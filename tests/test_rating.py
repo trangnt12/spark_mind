@@ -45,10 +45,10 @@ def vao(db, ten, role, ip):
     return c
 
 
-def nguoi_choi(db, nhan, so_game1=3, y=None, co_game3=True):
+def nguoi_choi(db, nhan, so_game1=3, y=None, co_game3=True, dong_y="v2"):
     """Một người chơi đã nộp game 1 (đồ vật gạch) và game 3 (cả hai tình huống), có email để kiểm tra không rò."""
     pid = ObjectId()
-    db["participants"].insert_one({"_id": pid, "email": EMAIL, "data_label": nhan, "ip_hash": "abc"})
+    db["participants"].insert_one({"_id": pid, "email": EMAIL, "data_label": nhan, "ip_hash": "abc", "consent_version": dong_y})
     y = y or [f"dùng gạch làm đồ vật số {pid}-{i}" for i in range(so_game1)]
     db["game_responses"].insert_one({"participant_id": pid, "game": 1, "data_label": nhan, "prompt_id": "g1_gach", "submitted_at": 1,
                                      "answer": {"ideas": y, "n_ideas": len(y)}})
@@ -144,13 +144,16 @@ def test_seed_lap_lai_cung_mau_cung_thu_tu_va_seed_khac_ra_mau_khac(du_lieu):
 def test_rut_bo_sung_noi_them_bai_moi_khong_lap_nguoi(du_lieu):
     rut(du_lieu, n_nguoi=5, seed=1)
     truoc = {str(m["participant_id"]) for m in muc_cua(du_lieu)}
-    rut(du_lieu, n_nguoi=5, seed=2)                                               # cùng đợt, seed khác
+    with pytest.raises(LoiNghiepVu) as e:
+        rut(du_lieu, n_nguoi=5, seed=2)                                           # cùng đợt mà seed khác: không cho
+    assert e.value.noi_dung == "dot_khac_tham_so"
+    rut(du_lieu, n_nguoi=5, seed=1)                                               # rút thêm: lấy tiếp trong danh sách đã lưu
     bai = theo_bai(du_lieu)
     nguoi = [str(ds[0]["participant_id"]) for ds in bai.values()]
     assert len(bai) == 10 and len(set(nguoi)) == 10 and truoc == set(nguoi[:5])   # người cũ đứng trước, người mới nối thêm
     assert list(bai) == [f"B-{i:04d}" for i in range(1, 11)] and [ds[0]["thu_tu_bai"] for ds in bai.values()] == list(range(1, 11))
     assert len(muc_cua(du_lieu)) == 50
-    sau = rut(du_lieu, n_nguoi=200, seed=3)                                       # đòi nhiều hơn số còn lại: lấy hết 2 người, báo thiếu
+    sau = rut(du_lieu, n_nguoi=200, seed=1)                                       # đòi nhiều hơn số còn lại: lấy hết 2 người, báo thiếu
     assert sau["so_nguoi"] == 2 and sau["thieu"] == 198 and len(theo_bai(du_lieu)) == 12
 
 
@@ -167,7 +170,7 @@ def test_chi_nguoi_du_dieu_kien_va_chi_y_hop_le_va_nhan_that_khop_ca_thieu_nhan(
     db["game_responses"].update_many({"participant_id": pid}, {"$unset": {"data_label": ""}})    # thiếu nhãn = that
     nguoi_choi(db, "that", y=["gạch", "x"])                                       # không có ý hợp lệ nào: không thành bài
     nguoi_choi(db, "that", so_game1=3, co_game3=False)                             # chưa nộp game 3: không đủ điều kiện
-    kq = rut(db, nhan="that", n_nguoi=10)
+    kq = rut(db, nhan="that", n_nguoi=10, dry_run=True)
     assert kq["so_nguoi"] == 2 and kq["tong_y1"] == 2 and kq["tong_bai2"] == 4 and kq["thieu"] == 8
 
 
@@ -521,6 +524,7 @@ def test_xuat_csv_diem_va_khoa_khong_co_email(he):
 
 def test_don_du_lieu_thu_xoa_ca_muc_diem_va_dot_nhung_giu_nhan_that(he):
     db = he["db"]
+    nguoi_choi(db, "that")                                                        # thêm một người để còn dự bị
     rut(db, nhan="that", ten_dot="dot_that", n_nguoi=1, toi_da_y1=2)
     cham_het(he, "r1")
     db["ratings"].insert_one({"item_code": muc_cua(db, "dot_that")[0]["item_code"], "rater": "cham1", "diem": {"nhom": "A"}, "hoan_tat": True, "rating_batch": "dot_that"})

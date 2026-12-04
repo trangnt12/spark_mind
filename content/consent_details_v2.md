@@ -8,27 +8,31 @@ Việc tham gia nghiên cứu là hoàn toàn tự nguyện. Người tham gia c
 
 ### 2. Loại dữ liệu được thu thập
 
-Trong quá trình tham gia SparkMind, hệ thống có thể thu thập và xử lý các loại dữ liệu sau: câu trả lời khảo sát, kết quả thực hiện trò chơi, bài làm viết tay và các thông tin do người tham gia cung cấp thông qua biểu mẫu, bao gồm họ tên, địa chỉ email, giới tính, lớp học và trường học (tùy thuộc vào nội dung biểu mẫu thực tế).
+Trong quá trình tham gia SparkMind, hệ thống có thể thu thập và xử lý các loại dữ liệu sau: câu trả lời khảo sát, kết quả thực hiện trò chơi, bài làm (gõ trên máy) trong các trò chơi và các thông tin do người tham gia cung cấp thông qua biểu mẫu, bao gồm địa chỉ email, giới tính, lớp học và trường học (tùy thuộc vào nội dung biểu mẫu thực tế).
 
-Dữ liệu nghiên cứu được gắn với một mã định danh riêng nhằm phục vụ việc quản lý, đối chiếu và phân tích. Hệ thống không yêu cầu người tham gia cung cấp số điện thoại hoặc thông tin tài khoản ngân hàng. Để hạn chế việc tiết lộ thông tin cá nhân, người tham gia được khuyến nghị không ghi họ tên, địa chỉ email, số điện thoại hoặc địa chỉ nơi ở trong nội dung bài làm viết tay.
+Hệ thống cũng ghi lại số lần sửa bài, loại trình duyệt và thiết bị đang dùng, thời gian làm bài (gồm thời gian làm từng câu, số lần rời khỏi trang và số lần dán nội dung) và tự tính một số dấu hiệu chất lượng bài làm (ví dụ làm quá nhanh hoặc chọn một đáp án cho mọi câu). Những thông tin này chỉ dùng để đánh giá chất lượng dữ liệu chung của nghiên cứu, không dùng để đánh giá hay công bố riêng về cá nhân.
+
+Hệ thống lưu dấu vân tay mã hóa của địa chỉ mạng (địa chỉ IP đã băm, không lưu địa chỉ gốc). Dấu vân tay này được lưu để nhóm nghiên cứu kiểm tra thủ công khi nghi ngờ có gửi bài tự động hoặc spam, không dùng để loại người tham gia và không dùng để xác định danh tính. Việc giới hạn tốc độ gửi yêu cầu dùng địa chỉ IP tạm thời trong bộ nhớ của máy chủ, không lưu lại.
+
+Dữ liệu nghiên cứu được gắn với một mã định danh riêng nhằm phục vụ việc quản lý, đối chiếu và phân tích. Hệ thống không yêu cầu người tham gia cung cấp số điện thoại hoặc thông tin tài khoản ngân hàng. Để hạn chế việc tiết lộ thông tin cá nhân, người tham gia được khuyến nghị không ghi họ tên, địa chỉ email, số điện thoại hoặc địa chỉ nơi ở trong nội dung bài làm.
 
 ### 3. Phạm vi tiếp cận và chia sẻ dữ liệu
 
-Dữ liệu nghiên cứu chỉ được cung cấp trong phạm vi cần thiết cho các cá nhân, đơn vị trực tiếp tham gia thực hiện và đánh giá đề tài. Cụ thể, học viên thực hiện đề tài và giảng viên hướng dẫn được tiếp cận dữ liệu nghiên cứu để phục vụ hoạt động nghiên cứu, quản lý và kiểm tra kết quả. Hai người chấm được tiếp cận các bài làm viết tay đã gắn mã nghiên cứu nhằm thực hiện việc đánh giá và chấm điểm.
+Dữ liệu nghiên cứu chỉ được cung cấp trong phạm vi cần thiết cho các cá nhân, đơn vị trực tiếp tham gia thực hiện và đánh giá đề tài. Cụ thể, học viên thực hiện đề tài và giảng viên hướng dẫn được tiếp cận dữ liệu nghiên cứu để phục vụ hoạt động nghiên cứu, quản lý và kiểm tra kết quả. Hai người chấm được tiếp cận các bài làm đã gắn mã nghiên cứu nhằm thực hiện việc đánh giá và chấm điểm.
 
-Bên cạnh đó, bài làm viết tay có thể được gửi đến dịch vụ trí tuệ nhân tạo Claude do Anthropic cung cấp để hỗ trợ đánh giá và phân tích câu trả lời. Trước khi gửi, hệ thống thực hiện che địa chỉ email và số điện thoại nếu phát hiện các thông tin này trong nội dung bài làm. Tuy nhiên, họ tên hoặc các thông tin nhận dạng khác do người tham gia tự ghi trong bài làm có thể không được hệ thống phát hiện và che tự động. Theo thiết kế hiện tại, yêu cầu gửi đến Claude không bao gồm họ tên, địa chỉ email hoặc địa chỉ IP của người tham gia.
+Bên cạnh đó, bài làm có thể được gửi đến dịch vụ trí tuệ nhân tạo Claude do Anthropic cung cấp để hỗ trợ đánh giá và phân tích câu trả lời. Trước khi gửi, hệ thống thực hiện che địa chỉ email và số điện thoại nếu phát hiện các thông tin này trong nội dung bài làm. Tuy nhiên, họ tên hoặc các thông tin nhận dạng khác do người tham gia tự ghi trong bài làm có thể không được hệ thống phát hiện và che tự động. Theo thiết kế hiện tại, yêu cầu gửi đến Claude không bao gồm địa chỉ email hoặc địa chỉ IP của người tham gia.
 
 Việc sử dụng dịch vụ Claude và các nền tảng điện toán đám mây có thể dẫn đến việc dữ liệu được xử lý hoặc lưu trữ trên máy chủ đặt ngoài lãnh thổ Việt Nam. Các hạ tầng dự kiến sử dụng bao gồm MongoDB Atlas và nhà cung cấp dịch vụ máy chủ web. Phạm vi và địa điểm lưu trữ dữ liệu phụ thuộc vào cấu hình thực tế của từng nhà cung cấp dịch vụ.
 
 Ngoài các trường hợp đã nêu, dữ liệu cá nhân không được chia sẻ cho tổ chức hoặc cá nhân khác, trừ trường hợp có yêu cầu của cơ quan nhà nước có thẩm quyền theo quy định pháp luật.
 
-Khi công bố kết quả nghiên cứu, nhóm nghiên cứu sử dụng số liệu tổng hợp và có thể công bố hoặc chia sẻ bộ dữ liệu đã được ẩn danh hóa nhằm phục vụ cộng đồng nghiên cứu khoa học. Bộ dữ liệu này không chứa họ tên, địa chỉ email hoặc nội dung bài làm viết tay. Các thông tin có khả năng xác định danh tính của người tham gia sẽ được loại bỏ hoặc khái quát hóa trước khi công bố hoặc chia sẻ.
+Khi công bố kết quả nghiên cứu, nhóm nghiên cứu sử dụng số liệu tổng hợp và có thể công bố hoặc chia sẻ bộ dữ liệu đã được ẩn danh hóa nhằm phục vụ cộng đồng nghiên cứu khoa học. Bộ dữ liệu này không chứa địa chỉ email hoặc nội dung bài làm. Các thông tin có khả năng xác định danh tính của người tham gia sẽ được loại bỏ hoặc khái quát hóa trước khi công bố hoặc chia sẻ.
 
 ### 4. Thời gian lưu trữ dữ liệu
 
 Kết quả nghiên cứu đã được tổng hợp được lưu trữ lâu dài nhằm phục vụ việc tham khảo và đối chiếu kết quả. Đối với dữ liệu gốc, nhóm nghiên cứu tiếp tục lưu trữ để phục vụ công tác kiểm tra, xác minh và đối chiếu kết quả nghiên cứu trong thời gian cần thiết.
 
-Sau khi hoàn tất đề án và các công bố khoa học có liên quan, các thông tin nhận dạng trực tiếp của người tham gia, bao gồm họ tên và địa chỉ email, sẽ được xóa hoặc ẩn danh hóa. Dữ liệu sau khi được ẩn danh hóa có thể được lưu trữ lâu dài và sử dụng để công bố, chia sẻ cho mục đích nghiên cứu khoa học như đã nêu tại Mục 3.
+Sau khi hoàn tất đề án và các công bố khoa học có liên quan, các thông tin nhận dạng trực tiếp của người tham gia, bao gồm địa chỉ email, sẽ được xóa hoặc ẩn danh hóa. Dữ liệu sau khi được ẩn danh hóa có thể được lưu trữ lâu dài và sử dụng để công bố, chia sẻ cho mục đích nghiên cứu khoa học như đã nêu tại Mục 3.
 
 Người tham gia có thể yêu cầu xóa dữ liệu theo quy định tại Mục 5. Tuy nhiên, sau khi dữ liệu đã được ẩn danh hóa và công bố hoặc chia sẻ, việc xác định, thu hồi hoặc xóa riêng dữ liệu của một cá nhân có thể không còn khả thi.
 
@@ -36,7 +40,7 @@ Người tham gia có thể yêu cầu xóa dữ liệu theo quy định tại M
 
 Người tham gia có quyền được thông báo về việc thu thập và sử dụng dữ liệu cá nhân; quyền đồng ý hoặc không đồng ý với việc xử lý dữ liệu; quyền yêu cầu xem, chỉnh sửa, xóa hoặc hạn chế xử lý dữ liệu; và quyền rút lại sự đồng ý theo quy định pháp luật. Các yêu cầu liên quan đến việc thực hiện quyền của người tham gia sẽ được nhóm nghiên cứu tiếp nhận và xử lý theo quy định hiện hành.
 
-Để thực hiện các quyền nêu trên hoặc gửi yêu cầu, thắc mắc liên quan đến dữ liệu cá nhân, người tham gia có thể liên hệ nhóm nghiên cứu qua địa chỉ email: nguyenthitrang.ttd@gmail.com. Khi gửi yêu cầu, người tham gia vui lòng cung cấp mã nghiên cứu để nhóm nghiên cứu hỗ trợ xác định dữ liệu có liên quan.
+Để thực hiện các quyền nêu trên hoặc gửi yêu cầu, thắc mắc liên quan đến dữ liệu cá nhân, người tham gia có thể liên hệ nhóm nghiên cứu qua địa chỉ email: nguyenthitrang.ttd@gmail.com. Khi gửi yêu cầu, người tham gia vui lòng cung cấp mã nghiên cứu (mã tham gia được phát) để nhóm nghiên cứu xác định dữ liệu có liên quan; có thể ghi thêm địa chỉ email đã dùng để tham gia, nếu có.
 
 ### 6. Biện pháp bảo vệ dữ liệu
 

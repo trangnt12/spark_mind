@@ -8,8 +8,9 @@ Dự đoán năng lực tư duy sáng tạo (tự nhận thức) của học sin
 |---|---|
 | `src/sparkmind/` | Code dùng chung: tên cột, làm sạch, kết nối MongoDB, đọc dữ liệu |
 | `scripts/` | Lệnh chạy một lần hoặc theo lịch (nhập Excel, làm sạch, sao lưu...) |
-| `notebooks/` | Notebook phân tích: 01 làm sạch, 02 mô tả, 03 mô hình, 04 SHAP, 05 xuất |
-| `server/` | Web FastAPI. Hiện có `/health` và nhận form từ Google Form; còn lại làm từ 21/11 |
+| `notebooks/` | Notebook phân tích: 01 làm sạch, 02 mô tả, 03 mô hình, 04 SHAP |
+| `web/` | Giao diện trình duyệt (HTML, CSS, JavaScript): trang chủ, `/play/`, hướng 1, quản trị `web/admin/` |
+| `server/` | Web FastAPI: trang chủ, hướng 1 (khảo sát web, demo dự đoán, nhận Google Form), hướng 2 (mã tham gia, form B, 3 trò chơi, kết quả), quản trị và chấm điểm, `/health` |
 | `integrations/` | Code chạy ở dịch vụ khác (Google Apps Script) |
 | `content/` | Nội dung đổi được: câu hỏi, đề game, lời khuyên (không nằm trong code) |
 | `data/raw/` | File Excel gốc. **Không lên GitHub** |
@@ -24,8 +25,24 @@ Dự đoán năng lực tư duy sáng tạo (tự nhận thức) của học sin
 Tạo tài khoản người chấm (admin: trang Người dùng, vai trò `rater`). Rút mẫu bằng nút ở trang "Mẫu chấm" hoặc bằng script (mặc định chỉ xem, thêm `--apply` để ghi):
 
 ```bash
-python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-people 30 --seed 1
-python scripts/make_rating_sample.py --label thu --batch pilot_28_11 --n-people 30 --max-ideas 8 --seed 1 --apply
+# Thay TEN_DOT, SO_NGUOI, SEED bằng giá trị thật (mẫu thật rút MỘT lần sáng 21/12; chấm 21–27/12, kappa 29–30/12, đóng băng 31/12; ân hạn rút dữ liệu hết 23:59 ngày 22/12).
+# Mẫu nhãn that tự loại người đã chấm thử và người AI không được chấm (v1 chưa xác nhận lại v2), và phải chừa ít nhất 1 người dự bị.
+python scripts/make_rating_sample.py --label that --batch TEN_DOT --n-people SO_NGUOI --seed SEED           # chỉ xem
+python scripts/make_rating_sample.py --label that --batch TEN_DOT --n-people SO_NGUOI --seed SEED --apply   # ghi thật
+```
+
+Lần rút đầu lưu cả danh sách thứ tự theo seed vào đợt; rút thêm vào cùng đợt thì lấy tiếp trong danh sách đó (dùng lại seed).
+
+### Khi có người rút dữ liệu
+
+```bash
+export PYTHONUTF8=1
+python scripts/replace_withdrawn.py --find-code MA_THAM_GIA      # lấy ID người tham gia (chỉ đọc)
+# Web quản trị > Người tham gia > dán ID vào ô tìm kiếm > mở bản ghi > Xóa (xóa cả bài làm, điểm chấm, điểm AI)
+python scripts/backup_mongo.py
+python scripts/replace_withdrawn.py --batch TEN_DOT              # chỉ xem
+python scripts/replace_withdrawn.py --batch TEN_DOT --apply      # ghi thật, gõ THAY NGUOI RUT
+python scripts/ai_score.py --batch TEN_DOT --apply               # AI chỉ chấm các mục mới
 ```
 
 Người chấm vào `/admin/#/rate`. Admin xem "Tiến độ chấm", "Độ đồng thuận" (kappa), "Xem câu trả lời" và tải CSV (chỉ admin). Hướng dẫn chấm nằm ở `content/rating_guide.json`. Chi tiết: `docs/decisions.md` mục "Chấm điểm trên web".
@@ -39,15 +56,15 @@ Người chấm vào `/admin/#/rate`. Admin xem "Tiến độ chấm", "Độ đ
 Cần `pip install -r requirements-analysis.txt` và dòng `ANTHROPIC_API_KEY=...` trong `.env` (không bao giờ đưa lên Render hay GitHub). Điểm AI ghi vào collection riêng `ai_scores`; người chấm không thấy.
 
 ```bash
-python scripts/ai_score.py                                  # liệt kê các đợt chấm
-python scripts/ai_score.py --batch pilot_28_11              # dry-run (mặc định): đếm mục, ước lượng token, KHÔNG gọi API
-python scripts/ai_score.py --batch pilot_28_11 --limit 2 --apply     # chạy thật 2 mục đầu
-python scripts/ai_score.py --batch pilot_28_11 --apply               # chạy thật cả đợt, mô hình mặc định claude-sonnet-5-5 (--model để đổi, --max-calls để giới hạn)
-python scripts/consent_report.py                            # chỉ đọc: số người theo consent_version x nhãn dữ liệu, số mục ai_scores của người đồng ý bản cũ
-python scripts/ai_vs_human.py --batch pilot_28_11 --model claude-sonnet-5-5   # so AI với người chấm (chỉ đọc), ghi CSV vào outputs/
+python scripts/ai_score.py                                  # liệt kê các đợt chấm (thay TEN_DOT bên dưới bằng tên đợt)
+python scripts/ai_score.py --batch TEN_DOT                  # dry-run (mặc định): đếm mục, ước lượng token, KHÔNG gọi API
+python scripts/ai_score.py --batch TEN_DOT --limit 2 --apply     # chạy thật 2 mục đầu
+python scripts/ai_score.py --batch TEN_DOT --apply               # chạy thật cả đợt, mô hình mặc định claude-sonnet-5-5 (--model để đổi, --max-calls để giới hạn)
+python scripts/consent_report.py                            # chỉ đọc: số người theo consent x nhãn, bản chữ, xác nhận lại, ai_scores
+python scripts/ai_vs_human.py --batch TEN_DOT --model claude-sonnet-5-5   # so AI với người chấm (chỉ đọc), ghi CSV vào outputs/
 ```
 
-`ai_score.py` CHỈ gửi bài của người đã đồng ý consent v2 trở lên (không có tham số để bỏ qua); số mục bị bỏ in ở dòng `skipped_no_ai_consent`.
+`ai_score.py` CHỈ gửi bài của người đã đồng ý consent v2 trở lên, hoặc v1 đã xác nhận lại v2 (không có tham số để bỏ qua); số mục bị bỏ in ở dòng `skipped_no_ai_consent`.
 
 Chi tiết, quy ước chấm của AI (`content/ai_scoring_conventions_v0.md`) và quyết định: `docs/decisions.md` mục "AI chấm điểm (02/12/2026)".
 
@@ -78,7 +95,7 @@ Rồi chạy `python -m pytest tests -q`: test kiểm tra registry và route (b�
 Dữ liệu nghiên cứu luôn để `readonly`; xóa chỉ cho admin và gõ lại ID.
 
 ## Khảo sát hướng 1 trên web (kênh thu thứ hai, đóng mặc định)
-Địa chỉ `/huong-1/khao-sat`. Công tắc `huong1_web_mo` ở trang Cài đặt đang tắt thì người dùng thấy trang "Trang này chưa mở" (API trả 423); đến hết tháng 12 hướng 1 vẫn thu bằng Google Form, từ tháng 1 mới bật. Câu hỏi lấy từ `content/form_b.json` (cùng nguồn với form B), chữ riêng ở `content/survey1_ui.json`. Bài nộp vào `survey_form1` với `nguon = "web"` (đúng các cột của bản ghi Google Form, thêm trường `thoi_gian_lam_bai`), làm sạch ngay; không thu email hay tên. Thử mà không để lại dữ liệu thật: mở `/huong-1/khao-sat?thu=1` (bài gán nhãn `thu` ở `survey_clean`, dọn ở trang Dọn dữ liệu thử). `python scripts/run_cleaning.py` gắn thêm cờ `trung_mau`. Kiểm tra: `python -m pytest tests/test_huong1_web.py -q` (phần trình duyệt cần node).
+Địa chỉ `/huong-1/khao-sat`. Công tắc `huong1_web_mo` ở trang Cài đặt đang tắt thì người dùng thấy trang "Trang này chưa mở" (API trả 423); hướng 1 thu bằng Google Form đến hết ngày 20/12/2026; web này từ tháng 1 mới bật. Câu hỏi lấy từ `content/form_b.json` (cùng nguồn với form B), chữ riêng ở `content/survey1_ui.json`. Bài nộp vào `survey_form1` với `nguon = "web"` (đúng các cột của bản ghi Google Form, thêm trường `thoi_gian_lam_bai`), làm sạch ngay; không thu email hay tên. Thử mà không để lại dữ liệu thật: mở `/huong-1/khao-sat?thu=1` (bài gán nhãn `thu` ở `survey_clean`, dọn ở trang Dọn dữ liệu thử). `python scripts/run_cleaning.py` gắn thêm cờ `trung_mau`. Kiểm tra: `python -m pytest tests/test_huong1_web.py -q` (phần trình duyệt cần node).
 
 ## Công tắc đóng/mở (trang Cài đặt)
 Vào web quản trị > Cài đặt (admin sửa, viewer chỉ xem): bật/tắt hướng 2, hướng 1 web, demo; đặt hạn tự đóng hướng 2; viết dòng thông báo ở đầu trang người dùng. Mỗi lần lưu có hộp xác nhận và được ghi vào `audit_log`. Hướng 2 đóng rồi, người đã bắt đầu vẫn nộp được thêm 48 giờ (`config.HUONG2_GIA_HAN_GIO`). Thay đổi có hiệu lực trong tối đa 10 giây. Kiểm tra: `python -m pytest tests/test_settings.py -q`.
@@ -117,15 +134,35 @@ mkdir -p data/raw           # đặt file Excel gốc vào data/raw/data_raw.xls
 
 ## Các lệnh hay dùng
 
+Trên Git Bash, nếu chữ tiếng Việt in ra bị lỗi `UnicodeEncodeError`, gõ một lần trong cửa sổ đó: `export PYTHONIOENCODING=utf-8`.
+
+| Lệnh (`python scripts/...`) | Việc | Có ghi dữ liệu không |
+|---|---|---|
+| `import_excel.py --dry-run` | Đưa Excel vào MongoDB (bỏ `--dry-run` để ghi) | Có |
+| `import_schools.py --file <danh_sach.xlsx>` | Nạp danh sách trường | Có |
+| `fix_nguon.py` | Sửa nhãn nguồn của form nhập từ Excel (xem `--help` trước) | Có |
+| `run_cleaning.py` (`--csv`, `--tu-excel`) | Làm sạch dữ liệu | Ghi `survey_clean` |
+| `export_school_review.py` | Xuất bảng tên trường để xem (đã quyết: không duyệt tay) | Chỉ ghi file |
+| `data_report.py` | Báo cáo số liệu, lưu `outputs/data_report.md` | Chỉ đọc |
+| `cronbach_alpha.py` | Độ tin cậy thang C1–C5 | Chỉ đọc |
+| `consent_report.py` | Số người theo phiên bản đồng ý | Chỉ đọc |
+| `reconfirm_consent.py --expect N --date ... --method ...` (thêm `--codes-file FILE` để chỉ nâng người đã được phụ huynh xác nhận trực tiếp) | Ghi xác nhận lại v2 cho người v1 | Chỉ khi `--apply` |
+| `make_codes.py`, `list_codes.py` | Tạo mã, đếm mã | `make_codes` ghi |
+| `compute_flags.py --dry-run` | Tính lại cờ chất lượng | Ghi khi bỏ `--dry-run` |
+| `make_rating_sample.py` | Rút mẫu chấm | Chỉ khi `--apply` |
+| `replace_withdrawn.py --batch TEN_DOT` (hoặc `--find-code MA`) | Thay người rút dữ liệu bằng người dự bị kế tiếp | Chỉ khi `--apply` |
+| `ai_score.py`, `ai_vs_human.py` | AI chấm; so AI với người (chỉ máy cá nhân) | `ai_score` ghi khi `--apply` |
+| `export_h2_features.py`, `validate_h2.py` | Kiểm chứng ngoài mẫu hướng 2 | Chỉ đọc |
+| `train_b4.py`, `train_rf.py`, `make_contrib_thresholds.py` | Huấn luyện và lưu mô hình vào `models/` | Ghi file mô hình |
+| `measure_memory.py` | Đo RAM khi nạp mô hình | Không |
+| `create_user.py` | Tạo tài khoản quản trị | Có |
+| `backup_mongo.py`, `restore_mongo.py` | Sao lưu, khôi phục vào database thử | Khôi phục chỉ khi `--apply` |
+| `migrate_data_label.py` | Gán nhãn cho bản ghi cũ | Chỉ khi `--apply` |
+| `relabel_pilot_to_that.py`, `relabel_participants.py`, `delete_test_codes.py` | Đổi nhãn, xóa mã thử | Chỉ khi `--apply` |
+
+Notebook: `jupyter notebook notebooks/` (01 làm sạch, 02 mô tả, 03 mô hình, 04 SHAP).
+
 ```bash
-python scripts/import_excel.py --dry-run     # thử: chỉ đếm form trong Excel
-python scripts/import_excel.py               # đưa Excel vào MongoDB (an toàn khi chạy lại)
-python scripts/run_cleaning.py               # làm sạch dữ liệu trong MongoDB
-python scripts/run_cleaning.py --csv         # làm sạch và ghi thêm CSV
-python scripts/run_cleaning.py --tu-excel    # thử không cần MongoDB
-python scripts/data_report.py                # báo cáo số liệu thu thập (chỉ đọc), lưu outputs/data_report.md
-python scripts/import_schools.py --file <danh_sach_truong.xlsx>   # nạp danh sách trường
-python scripts/export_school_review.py       # xuất bảng tên trường cần duyệt tay
 uvicorn server.main:app --reload            # chạy thử server trên máy
 python -m pytest tests -q                    # kiểm tra
 ```
@@ -147,6 +184,7 @@ Biến môi trường (đặt ở tab Environment của Render, **không** commi
 |---|---|
 | `MONGODB_URI` | Chuỗi kết nối MongoDB Atlas |
 | `MONGODB_DB` | Tên database (`spark-mind`, có gạch ngang) |
+| `IP_HASH_SECRET` | Khóa bí mật để băm địa chỉ IP (bắt buộc: thiếu thì người mới không bắt đầu được). Đặt một chuỗi ngẫu nhiên dài, giữ nguyên suốt đợt thu |
 | `INGEST_SECRET` | Khóa bí mật Apps Script gửi kèm (header `X-API-Key`) |
 | `PYTHON_VERSION` | `3.12.10` |
 

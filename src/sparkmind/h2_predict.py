@@ -1,4 +1,4 @@
-"""Dùng mô hình đủ biến của hướng 1 (models/xgb_clf.json, đã lưu, KHÔNG huấn luyện lại) dự đoán mức cho hướng 2.
+"""Dùng mô hình đủ biến của hướng 1 đã lưu (XGBoost: models/xgb_clf.json; Random Forest: models/rf_clf.json.gz) dự đoán mức cho hướng 2.
 
 Dựng đầu vào đúng như lúc huấn luyện, theo models/model_meta.json: điền thiếu bằng trung vị của dữ liệu
 huấn luyện, tách cap_hoc thành các cột 0/1, xếp đúng thứ tự cột.
@@ -9,14 +9,28 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
-from . import config
+from . import config, rf_export
 from .modeling import MUC_THU_TU
 
 THU_MUC_MODELS = config.ROOT / "models"
+FILE_RF, FILE_RF_META = "rf_clf.json.gz", "model_rf_meta.json"
 
 
 def doc_meta() -> dict:
     return json.loads((THU_MUC_MODELS / "model_meta.json").read_text(encoding="utf-8"))
+
+
+def doc_meta_rf() -> dict:
+    duong = THU_MUC_MODELS / FILE_RF_META
+    if not duong.exists():
+        raise FileNotFoundError("Chưa có mô hình Random Forest. Chạy: python scripts/train_rf.py")
+    return json.loads(duong.read_text(encoding="utf-8"))
+
+
+def du_doan_muc_rf(x: pd.DataFrame) -> np.ndarray:
+    """Như du_doan_muc nhưng bằng Random Forest."""
+    xac_suat = rf_export.xac_suat(rf_export.nap(THU_MUC_MODELS / FILE_RF), dung_ma_tran(x, doc_meta_rf()))
+    return xac_suat.argmax(axis=1)
 
 
 def dung_ma_tran(x: pd.DataFrame, meta: dict) -> pd.DataFrame:

@@ -89,6 +89,9 @@
     "dot_that_co_diem": "Đợt dữ liệu thật đã có điểm chấm thì KHÔNG xóa được qua web. Hãy xuất CSV để lưu, rồi dùng quy trình riêng (xin ý kiến Trang trước).",
     "xac_nhan_ten_dot_sai": "Tên đợt gõ lại chưa đúng, chưa xóa gì.",
     "trung_ma_muc": "Trùng mã mục, hãy thử lại.",
+    "khong_con_du_bi": "Mẫu dữ liệu thật phải chừa ít nhất 1 người dự bị: hãy giảm số người rồi bấm Xem trước.",
+    "dot_khong_co_thu_tu": "Đợt này rút trước khi có danh sách thứ tự, không rút thêm được. Hãy tạo đợt mới.",
+    "dot_khac_tham_so": "Rút thêm vào đợt đã có thì phải dùng đúng seed và số ý tối đa của lần rút đầu.",
     "rate_limited": "Bạn thao tác quá nhanh, đợi một chút rồi thử lại.",
     "can_hai_nguoi_cham": "Cần chọn hai người chấm khác nhau trong đợt này.",
     "khong_tim_thay": "Không tìm thấy.",
@@ -378,12 +381,13 @@
     "ten_bang": {
       "rating_items": "Mục cần chấm (rating_items)",
       "ratings": "Điểm của người chấm (ratings)",
-      "rating_batches": "Đợt chấm (rating_batches)"
+      "rating_batches": "Đợt chấm (rating_batches)",
+      "ai_scores": "Điểm AI (ai_scores)"
     }
   },
   "mau_cham": {
     "tieu_de": "Mẫu chấm",
-    "mo_ta": "Rút mẫu THEO NGƯỜI: mỗi người chơi là một bài (Phần 1 là các ý game 1, Phần 2 là hai ô game 3). Rút ngẫu nhiên, cùng seed thì ra đúng cùng mẫu, không rút lại người đã có trong đợt.",
+    "mo_ta": "Rút mẫu THEO NGƯỜI: mỗi người chơi là một bài (Phần 1 là các ý game 1, Phần 2 là hai ô game 3). Rút ngẫu nhiên, cùng seed thì ra đúng cùng mẫu. Cả danh sách thứ tự được lưu: người đứng sau là dự bị, rút thêm vào cùng đợt thì lấy tiếp trong danh sách đó (dùng lại seed cũ).",
     "tao": "Rút mẫu mới",
     "nhan": "Nhãn dữ liệu",
     "dot": "Tên đợt (ví dụ pilot_28_11)",
@@ -405,6 +409,8 @@
     "xem_truoc": "Xem trước (chưa ghi)",
     "rut_that": "Rút thật",
     "ket_qua_xem_truoc": "Xem trước: rút được {n} người. Phần 1: {y1} ý (trung bình {tb} ý mỗi người). Phần 2: {b2} bài.",
+    "du_bi": "Người dự bị còn lại trong danh sách: {db}.",
+    "canh_bao_het_du_bi": "Không còn người dự bị: dữ liệu thật sẽ không rút được. Hãy giảm số người.",
     "ket_qua_that": "Đã rút {n} người vào đợt: {y1} ý Phần 1 và {b2} bài Phần 2.",
     "danh_sach": "Các đợt chấm",
     "trong": "Chưa có đợt nào.",

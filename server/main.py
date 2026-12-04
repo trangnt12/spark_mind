@@ -1,4 +1,5 @@
-"""Server SparkMind (bản tối thiểu): /health và nhận form từ Google Form.
+"""Server SparkMind (FastAPI): trang chủ, hướng 1 (khảo sát web, demo dự đoán, nhận Google Form), hướng 2 (mã tham gia, form B,
+3 trò chơi, trang kết quả), quản trị và chấm điểm, /health.
 
 Chạy thử trên máy:  uvicorn server.main:app --reload
 Chạy trên Render:   uvicorn server.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"

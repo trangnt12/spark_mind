@@ -30,7 +30,7 @@ def tao_meta(tx, Xm: pd.DataFrame, ten_ban: str, n: int, f1_cv: dict) -> dict:
             "anh_xa_muc": {str(i): m for i, m in enumerate(M.MUC_THU_TU)},
             "phien_ban": {"xgboost": xgb.__version__, "sklearn": sklearn.__version__, "shap": shap.__version__},
             "macro_f1_cv_5x10": {k: float(v) for k, v in f1_cv.items()},
-            "ghi_chu": "Mô hình dự đoán năng lực sáng tạo TỰ NHẬN THỨC. Không lưu Random Forest."}
+            "ghi_chu": "Mô hình dự đoán năng lực sáng tạo TỰ NHẬN THỨC. Random Forest lưu riêng ở rf_clf.json.gz (scripts/train_rf.py)."}
 
 
 def luu_meta(meta: dict, duong_dan) -> None:

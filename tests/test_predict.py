@@ -110,12 +110,12 @@ def test_demo_khong_log_noi_dung(client, caplog):
 
 
 # (d) kết quả nghiên cứu
-def nguoi_xong(db, xong: bool, co_b4: bool = True) -> str:
+def nguoi_xong(db, xong: bool, co_b4: bool = True, a4: str = "1") -> str:
     token = "tok-" + str(db["participants"].count_documents({}))
     pid = db["participants"].insert_one({"session_token": token, "email": "a@b.vn",
                                          "completed_at": datetime.now() if xong else None}).inserted_id
-    if co_b4:
-        db["behavior_answers"].insert_one({"participant_id": pid, **{k.lower(): v for k, v in DUNG.items()}})
+    b4 = {k.lower(): v for k, v in DUNG.items()} if co_b4 else {}
+    db["behavior_answers"].insert_one({"participant_id": pid, "a4": a4, **b4})
     return token
 
 

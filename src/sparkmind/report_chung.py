@@ -53,8 +53,8 @@ def nguoi_that(db) -> list:
     hv = _theo_nguoi(db, COL_HANH_VI, truong_hv)
     tdg = _theo_nguoi(db, COL_TU_DANH_GIA, {f"c{i}": 1 for i in range(1, 6)})
     game = _game_da_nop(db)
-    can = {"source": 1, "consent_version": 1, "started_at": 1, "completed_at": 1, "flags": 1, "flag_count": 1, "code_id": 1}
-    return [{"id": p["_id"], "source": p.get("source") or "(thiếu)", "v": consent.phien_ban(p),
+    can = {"source": 1, "consent_version": 1, "consent_reconfirmed": 1, "started_at": 1, "completed_at": 1, "flags": 1, "flag_count": 1, "code_id": 1}
+    return [{"id": p["_id"], "source": p.get("source") or "(thiếu)", "v": consent.phien_ban(p), "ai": consent.co_dieu_khoan_ai(p),
              "bat_dau": gio_vn(p.get("started_at")), "xong_luc": gio_vn(p.get("completed_at")),
              "xong": bool(p.get("completed_at")), "flags": p.get("flags") or [], "flag_count": p.get("flag_count"),
              "code_id": p.get("code_id"), "hv": hv.get(p["_id"]), "tdg": tdg.get(p["_id"]), "game": game.get(p["_id"], set())}

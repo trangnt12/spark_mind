@@ -104,9 +104,7 @@ def chay(db, viec: list, gt) -> dict:
         t["ok" if doc["status"] == "ok" else "loi"] += 1
         t["token_vao"] += doc["input_tokens"]
         t["token_ra"] += doc["output_tokens"]
-        t["cache_doc"] += doc["cache_read_tokens"]
-        t["cache_ghi"] += doc["cache_write_tokens"]
-        t["cache_doc"] += doc["cache_read_tokens"]
+        t["cache_doc"] += doc["cache_read_tokens"]   # mỗi lần gọi chỉ cộng token cache MỘT lần
         t["cache_ghi"] += doc["cache_write_tokens"]
         tk["che"] += che
     tk["theo_model"] = dict(tk["theo_model"])

@@ -417,23 +417,6 @@
       "_ghi_chu": "Không dùng trong điểm sáng tạo, chỉ để mô tả. Trên form v2 nhãn là C2, khóa nội bộ vẫn là C6."
     }
   ],
-  "cau_kiem_tra_chu_y": [
-    {
-      "id": "KT1",
-      "vi_tri": "giữa lưới B4",
-      "text": "Để cho thấy bạn đang đọc kỹ, hãy chọn mức 2 (Không đồng ý) ở dòng này",
-      "dap_an_dung": 2
-    },
-    {
-      "id": "KT2",
-      "vi_tri": "giữa nhóm C1–C5",
-      "text": "Để cho thấy bạn đang đọc kỹ, hãy chọn mức 4 (Đồng ý) ở dòng này",
-      "dap_an_dung": 4
-    },
-    {
-      "_ghi_chu": "Trả lời sai KT1 hoặc KT2 thì gắn cờ, KHÔNG xóa. Làm 27/11."
-    }
-  ],
   "tieu_de_phan": {
     "A": "PHẦN A - THÔNG TIN CHUNG",
     "B": "PHẦN B - HÀNH VI SỬ DỤNG CÁC CÔNG CỤ AI",

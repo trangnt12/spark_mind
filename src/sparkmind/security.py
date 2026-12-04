@@ -11,7 +11,7 @@ from . import config
 def bam_ip(ip: str, secret: str | None = None) -> str:
     """Băm IP bằng HMAC-SHA256 với khóa bí mật IP_HASH_SECRET.
 
-    Cùng IP cho cùng kết quả (để gắn cờ trùng), nhưng không suy ngược ra IP được.
+    Cùng IP cho cùng kết quả (để kiểm tra thủ công khi nghi ngờ spam), nhưng không suy ngược ra IP được.
     """
     khoa = config.IP_HASH_SECRET if secret is None else secret
     if not khoa:

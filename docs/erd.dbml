@@ -4,65 +4,102 @@ Project spark_mind {  // project name only; the real MongoDB database on Atlas i
 }
 
 Table schools {
-  id objectid [pk]
+  id varchar [pk, note: '12 ký tự đầu của SHA-1 tên trường (import_schools.py)']
   name varchar [not null]
   abbreviation varchar
   name_key varchar [note: 'accent-free lowercase key for matching']
   level varchar [note: 'THCS / THPT / Đại học / Liên cấp']
-  indexes { name_key }
+  key varchar [note: 'level|name_key']
 }
 
-Table survey_raw {
+// Cột "id" trong sơ đồ này là trường _id của MongoDB.
+Table survey_form1 {
   id varchar [pk, note: 'hash of the content, same form never duplicates']
-  source varchar [note: 'google_form | web | excel_import. web = /huong-1/khao-sat (opened from January 2027; a try-out with ?thu=1 is written only to survey_clean with data_label = thu, never to survey_raw)']
-  submitted_at datetime
-  a1_grade varchar
-  a2_gender varchar
-  a3_school varchar [note: 'free text as typed']
-  a4_uses_ai varchar
-  b1_tools varchar
-  b2_frequency varchar
-  b3 varchar [note: 'chọn nhiều, dạng "1,3"']
-  b3_purposes varchar
-  b4_1 int
-  b4_2 int
-  b4_3 int
-  b4_4 int
-  b4_5 int
-  b4_6 int
-  b4_7 int
-  b5_duration varchar
-  b6_prompting varchar
-  b7_after_answer varchar
-  c1 int
-  c2 int
-  c3 int
-  c4 int
-  c5 int
-  c6 varchar
-  time_spent json [note: 'thoi_gian_lam_bai, ONLY for source = web: {tong_ms, an_tab_ms, khoang_ms{B4_1..B4_7,C1..C5}, sua_cuoi_ms}. Form-quality data only, never a model feature. Web answers are stored as TEXT identical to Google Form rows (codes mapped on the server); web collects NO email or name']
+  nguon varchar [note: 'google_form | web | excel_import. web = /huong-1/khao-sat (opened from January 2027; a try-out with ?thu=1 is written only to survey_clean with data_label = thu, never to survey_form1)']
+  thoi_gian datetime
+  A1 varchar [note: 'lớp']
+  A2 varchar [note: 'giới tính']
+  A3 varchar [note: 'trường, free text as typed']
+  A4 varchar [note: 'có dùng AI']
+  B1 varchar [note: 'công cụ; chọn nhiều, chữ đáp án nối bằng ", "']
+  B2 varchar [note: 'tần suất']
+  B3 varchar [note: 'mục đích; chọn nhiều, chữ đáp án nối bằng ", "']
+  B4_1 int
+  B4_2 int
+  B4_3 int
+  B4_4 int
+  B4_5 int
+  B4_6 int
+  B4_7 int
+  B5 varchar [note: 'thời lượng']
+  B6 varchar [note: 'cách viết câu lệnh; chọn nhiều']
+  B7 varchar [note: 'làm gì sau khi AI trả lời']
+  C1 int
+  C2 int
+  C3 int
+  C4 int
+  C5 int
+  C6 varchar
+  thoi_gian_lam_bai json [note: 'ONLY for nguon = web: {tong_ms, an_tab_ms, khoang_ms{B4_1..B4_7,C1..C5}, sua_cuoi_ms}. Form-quality data only, never a model feature. Web answers are stored as TEXT identical to Google Form rows (codes mapped on the server); web collects NO email or name']
 }
 
 Table survey_clean {
-  id varchar [pk, note: 'same id as survey_raw']
-  batch varchar
+  id varchar [pk, note: 'same id as survey_form1. The table also keeps a copy of every survey_form1 column (thoi_gian, A1..C6, nguon, thoi_gian_lam_bai)']
+  dot varchar [note: 'đợt thu, tính từ thoi_gian; nguon = web thì là "web" (columns.py DOT_RULES)']
   data_label varchar [note: 'thu | pilot | that. Missing is treated as that (safe: never deleted by the test-data cleanup). Set by make_codes.py --data-label, copied access_codes -> participants -> child tables']
-  creativity_score float [note: '0-100']
-  behavior_score float
-  level varchar [note: 'Thap / Trung_binh / Cao']
-  grade_level varchar [note: 'THCS / THPT / Đại học, from the grade']
-  school_key varchar
-  school_id objectid
-  flag_straightline_12 boolean
-  flag_straightline_c boolean
-  flag_straightline_b boolean
-  flag_contradiction boolean
-  in_main boolean
-  in_strict boolean
-  in_very_strict boolean
-  source varchar [note: 'google_form | web | excel_import, copied from survey_raw']
-  time_spent json [note: 'copied from survey_raw (web only)']
-  is_duplicate_sample boolean [note: 'trung_mau. Set only by scripts/run_cleaning.py: every answer A1..C6 (not the timestamp) identical to another row, across google_form and web. Flag only, does not change in_main/in_strict/in_very_strict. Not a model feature']
+  diem_sang_tao float [note: '0-100']
+  diem_hanh_vi float [note: 'trung bình B4, đã đảo B4_3 và B4_6']
+  muc varchar [note: 'Thap / Trung_binh / Cao']
+  dung_ai bool [note: 'A4 bắt đầu bằng "Có"']
+  du_lieu_day_du bool [note: 'đủ B4_1..B4_7 và C1..C5']
+  co_mot_muc_12 bool [note: 'cùng một mức cho cả 12 câu']
+  co_mot_muc_C bool [note: 'cùng một mức cho cả C1..C5']
+  co_mot_muc_B bool [note: 'cùng một mức cho cả B4']
+  co_mau_thuan bool [note: 'B4_3 >= 4 và B4_4 >= 4']
+  B2_so float
+  B5_so float
+  C6_so float
+  lop_so int
+  A2_nu int
+  A2_khac int
+  B1_chatgpt float [note: 'các cột B1_* là 0/1']
+  B1_gemini float
+  B1_copilot float
+  B1_claude float
+  B1_so float [note: 'số phương án B1 đã chọn']
+  B3_bai_tap float [note: 'các cột B3_* là 0/1']
+  B3_khai_niem float
+  B3_viet_luan float
+  B3_tom_tat float
+  B3_brainstorm float
+  B3_dich float
+  B3_giai_tri float
+  B3_so float
+  B6_ngan float [note: 'các cột B6_* là 0/1']
+  B6_ngu_canh float
+  B6_dinh_dang float
+  B6_vi_du float
+  B6_so float
+  B7_viet_lai float [note: 'các cột B7_* là 0/1; không có B7_so']
+  B7_doi_chieu float
+  B7_tiep_tuc float
+  B7_sao_chep float
+  in_chinh bool [note: 'bản rộng (361)']
+  in_chat bool [note: 'bản chính, chặt (297)']
+  in_rat_chat bool [note: 'bản rất chặt (231)']
+  cap_hoc varchar [note: 'THCS / THPT / Đại học / Không rõ, from the grade']
+  truong_cap varchar [note: 'cấp học suy từ tên trường người dùng gõ']
+  truong_khoa varchar [note: 'khóa so khớp tên trường']
+  truong_chuan varchar [note: 'tên trường dùng để báo cáo']
+  truong_tinh varchar [note: 'chỉ có khi có content/school_overrides.csv']
+  truong_mau_thuan_cap bool
+  truong_khop varchar [note: 'thu_cong | khop_1 | khop_cung_ten | khop_gan_dung | khop_doan | chua_chuan_hoa']
+  truong_ds_id varchar [note: 'schools.id khi khớp được đúng một trường, còn lại để rỗng']
+  truong_do_giong float [note: '0-1']
+  truong_ds_ten varchar
+  nguon varchar [note: 'google_form | web | excel_import, copied from survey_form1']
+  thoi_gian_lam_bai json [note: 'copied from survey_form1 (web only)']
+  trung_mau bool [note: 'Set only by scripts/run_cleaning.py: every answer A1..C6 (not the timestamp) identical to another row, across google_form and web. Flag only, does not change in_chinh/in_chat/in_rat_chat. Not a model feature']
 }
 
 Table access_codes {
@@ -85,20 +122,22 @@ Table participants {
   grade varchar
   gender varchar
   school_name varchar
-  school_id objectid
   consent boolean [not null]
   consent_at datetime
   consent_version varchar [note: 'v2 from consent v2 (AI + anonymised data release); missing = v1 (old text). Old rows are never rewritten']
+  consent_text_revision varchar [note: 'wording revision of v2 shown at sign-up, e.g. v2.1; missing = original v2 wording']
+  consent_text_revision_date varchar [note: 'YYYY-MM-DD of that wording revision']
+  consent_reconfirmed object [note: 'v1 participants who later accepted v2 (scripts/reconfirm_consent.py): {version, date, method, guardian (under 18 only: self-declared with --include-minors, or direct parent confirmation with --codes-file)}. consent_version stays v1']
   guardian_consent boolean [note: 'required if under 18']
-  ip_hash varchar [note: 'HMAC with secret key, for flagging only']
+  ip_hash varchar [note: 'HMAC with secret key; kept so the research team can check manually when automated or spam submissions are suspected; never used to exclude or identify participants. Rate limiting uses the IP temporarily in server memory and does not store it']
   session_token varchar [unique, note: 'random token (secrets.token_urlsafe), sent to the browser; never exported']
   user_agent varchar
   started_at datetime
   completed_at datetime [note: 'gán MỘT LẦN (không ghi đè) khi đã nộp đủ mọi game trong config.GAME_BAT_BUOC (hiện 1, 2, 3); trống = chưa hoàn thành']
   sua_luc datetime [note: 'lần sửa phần A gần nhất (nút Quay lại); trống nếu chưa sửa']
   so_lan_sua int [note: 'số lần sửa phần A']
-  flags "varchar[]" [note: 'cờ chống gian lận, mỗi cờ dạng mã:bước. Mã: lam_qua_nhanh | mot_dap_an | bi_gian_doan; bước: form_b | khoi_c | game1 | game2. Chỉ hướng 2. Tính lại toàn bộ mỗi lần nộp một bước (flags_store.py) hoặc bằng scripts/compute_flags.py. KHÔNG được làm biến mô hình']
-  flag_count int [note: 'số cờ KHÔNG tính bi_gian_doan (cờ này chỉ để tham khảo). KHÔNG được làm biến mô hình']
+  flags "varchar[]" [note: 'cờ chống gian lận, mỗi cờ dạng mã:bước. Mã: lam_qua_nhanh | mot_dap_an | bi_gian_doan | game2_chon_het_hoac_khong | copy_ai_goc; bước: form_b | khoi_c | game1 | game2 | game3. Chỉ hướng 2. Tính lại toàn bộ mỗi lần nộp một bước (flags_store.py) hoặc bằng scripts/compute_flags.py. KHÔNG được làm biến mô hình']
+  flag_count int [note: 'số cờ KHÔNG tính cờ tham khảo (bi_gian_doan, game2_chon_het_hoac_khong). KHÔNG được làm biến mô hình']
   indexes {
     code_id [unique]
     email
@@ -156,7 +195,7 @@ Table game_responses {
   data_label varchar [note: 'thu | pilot | that. Missing is treated as that (safe: never deleted by the test-data cleanup). Set by make_codes.py --data-label, copied access_codes -> participants -> child tables']
   game int [not null, note: '1 | 2 | 3']
   prompt_id varchar [note: 'game 1: id đồ vật; game 2: "game2" (một đề cố định); game 3: "game3" (hai tình huống cố định)']
-  answer json [note: 'game 1: {ideas, n_ideas}. game 2: {selected_ids (id các ý chọn là SAI, theo thứ tự hiển thị), score 0-5, n_correct, n_wrong}. game 3 (MỘT bản ghi mỗi người, ghi MỘT lần cho cả hai tình huống khi bấm Nộp bài; mỗi tình huống một mục): {tinh_huong: [{tinh_huong_id "g3_t1"|"g3_t2", noi_dung (đúng văn bản người chơi nhập), so_tu, thoi_gian_lam (giây dùng ô nhập của tình huống đó, TRÌNH DUYỆT đo, trừ lúc ẩn tab; chỉ để gắn cờ), so_lan_dan, so_lan_roi_tab, nop_luc}]}. Điểm AI và điểm người chấm của game 3 KHÔNG nằm ở đây: sẽ thêm sau (1-4/12) ở collection riêng, khóa (participant_id, tinh_huong_id), nên không đổi cấu trúc này']
+  answer json [note: 'game 1: {ideas, n_ideas}. game 2: {selected_ids (id các ý chọn là SAI, theo thứ tự hiển thị), score 0-5, n_correct, n_wrong}. game 3 (MỘT bản ghi mỗi người, ghi MỘT lần cho cả hai tình huống khi bấm Nộp bài; mỗi tình huống một mục): {tinh_huong: [{tinh_huong_id "g3_t1"|"g3_t2", noi_dung (đúng văn bản người chơi nhập), so_tu, thoi_gian_lam (giây dùng ô nhập của tình huống đó, TRÌNH DUYỆT đo, trừ lúc ẩn tab; chỉ để gắn cờ), so_lan_dan, so_lan_roi_tab, nop_luc}]}. Điểm AI và điểm người chấm KHÔNG nằm ở đây: bài được chép sang rating_items (item_code ẩn danh; nguon_khoa), điểm ở ratings và ai_scores theo item_code']
   duration_sec int [note: 'game 3: thời gian cả game do SERVER tính (lúc nộp trừ started_at), không phải tổng thoi_gian_lam']
   paste_count int [note: 'game 3: tổng so_lan_dan']
   tab_leave_count int [note: 'game 3: tổng so_lan_roi_tab']
@@ -167,6 +206,7 @@ Table game_responses {
   indexes { (participant_id, game) [unique] }
 }
 
+// scores: khai báo từ thiết kế ban đầu, KHÔNG đoạn code nào ghi vào (0 bản ghi). Điểm người ở ratings, điểm AI ở ai_scores.
 Table scores {
   id objectid [pk]
   response_id objectid [not null]
@@ -192,6 +232,7 @@ Table users {
   created_at datetime [note: 'UTC']
   created_by varchar [note: 'username of the admin, or "script"']
   last_login_at datetime
+  rater_guide_seen_at datetime [note: 'lúc người chấm xem xong hướng dẫn; trống nếu chưa']
   failed_attempts int [note: 'wrong passwords since last success; display only']
   locked_until datetime [note: 'last throttle lock; display only, the lock itself lives in login_attempts']
   indexes { username [unique] }
@@ -222,7 +263,7 @@ Table audit_log {
   user_id objectid
   username varchar
   role varchar
-  action varchar [note: 'login | login_failed | logout | change_password | user_create | user_create_script | user_reset_password | user_lock | user_unlock | data_create | data_update | data_delete | data_export | test_data_delete | settings_update | rating_sample | rating_lock | rating_unlock | rating_export | rating_key_export | delete_test_codes (scripts/delete_test_codes.py)']
+  action varchar [note: 'login | login_failed | logout | change_password | user_create | user_create_script | user_reset_password | user_lock | user_unlock | data_create | data_update | data_delete | data_export | test_data_delete | settings_update | rating_sample | rating_lock | rating_unlock | rating_export | rating_key_export | delete_test_codes (scripts/delete_test_codes.py) | login_locked | code_answers_view | rating_raters_edit | rating_batch_delete | ai_score_run | delete_unused_pilot_codes | relabel_pilot_to_that | relabel_codes_that_to_thu | reconfirm_consent_v2 | rating_replace_withdrawn']
   collection varchar
   doc_id varchar
   detail json [note: 'never contains passwords, hashes or tokens (filtered)']
@@ -252,6 +293,24 @@ Table rating_batches {
   locked bool [note: 'true: người chấm không lưu hay sửa được']
   locked_at datetime
   created_at datetime
+  seed int [note: 'seed của lần rút đầu. Đợt rút trước 04/12/2026 (pilot_28_11) không có các trường từ đây xuống: không rút thêm, không thay người']
+  toi_da_y1 int [note: 'số ý game 1 tối đa mỗi người; null = lấy hết']
+  thu_tu_rut json [note: 'mảng participant_id: TOÀN BỘ người đủ điều kiện, trộn một lần theo seed. Người đã xóa được bỏ ra khi chạy replace_withdrawn.py']
+  vi_tri int [note: 'đã dùng tới vị trí này trong thu_tu_rut; phía sau là dự bị']
+  trong_mau json [note: 'mảng participant_id đang trong mẫu']
+  so_da_thay int [note: 'tổng số người đã được thay']
+  so_khong_thay int [note: 'tổng số người rút mà không còn dự bị để thay']
+  thay_the json [note: 'mảng {luc, so_rut, so_thay, so_khong_thay}; chỉ số đếm']
+}
+
+// Mốc cao nhất đã cấp cho mã bài, mã mục, thứ tự (src/sparkmind/code_counters.py). Không xóa: xóa là mã cũ có thể bị cấp lại.
+Table rating_counters {
+  _id varchar [pk, note: '"ma" (dùng chung cả database) hoặc "dot:<tên đợt>"']
+  bai int [note: 'chỉ ở _id "ma": số lớn nhất của B-xxxx']
+  g1 int [note: 'chỉ ở _id "ma": số lớn nhất của G1-xxxx']
+  g3 int [note: 'chỉ ở _id "ma": số lớn nhất của G3-xxxx']
+  thu_tu_bai int [note: 'chỉ ở "dot:...": thứ tự bài lớn nhất']
+  thu_tu int [note: 'chỉ ở "dot:...": thứ tự mục lớn nhất']
 }
 
 Table rating_items {
@@ -324,6 +383,5 @@ Ref: participants.id - behavior_answers.participant_id
 Ref: participants.id - self_assessment.participant_id
 Ref: participants.id < game_responses.participant_id
 Ref: game_responses.id < scores.response_id
-Ref: survey_raw.id - survey_clean.id
-Ref: schools.id < survey_clean.school_id
-Ref: schools.id < participants.school_id
+Ref: survey_form1.id - survey_clean.id
+Ref: schools.id < survey_clean.truong_ds_id
