@@ -131,12 +131,20 @@ function manChuaCoKetQua(r) {
   if (r.status === 401) loiPhien(null, 401);       // phiên hỏng: xóa token và về màn nhập mã
 }
 
+/** Trang tổng kết của người KHÔNG đang dùng AI (A4 = 3, 4): chỉ thẻ cảm ơn và nút xem lại, không dự đoán, không báo lỗi. */
+function manChiCamOn() {
+  hienThi(TONG_BUOC, theCamOn(), theNutXemLai());
+  danhDauGioiThieu();
+  document.body.classList.add("man-ket-qua");
+}
+
 /** TRANG TỔNG KẾT cuối của người tham gia. Máy chủ chỉ trả kết quả khi participants đã có completed_at (nếu chưa thì 409).
  *  F5 hoặc nhập lại mã sau khi hoàn thành đều về đây. Nút "Xem lại kết quả bài làm" nằm dưới thẻ khả năng từng mức; cuối trang là thẻ cảm ơn. */
 async function manHoanThanh() {
   datMan("tong_ket");
   hienThi(TONG_BUOC, h("div", { class: "the" }, h("p", { class: "mo-ta", role: "status" }, tt.kq.dang_tinh)));
   const r = await goiApi("/api/research/result", undefined, { "X-Session-Token": tt.token });
-  if (r.status === 200) manKetQua(r.du_lieu, { buoc: TONG_BUOC, duoiDiem: [theNutXemLai()], cuoiTrang: [theCamOn()] });
-  else manChuaCoKetQua(r);
+  if (r.status !== 200) manChuaCoKetQua(r);
+  else if (r.du_lieu.co_du_doan === false) manChiCamOn();
+  else manKetQua(r.du_lieu, { buoc: TONG_BUOC, duoiDiem: [theNutXemLai()], cuoiTrang: [theCamOn()] });
 }

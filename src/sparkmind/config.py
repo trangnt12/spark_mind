@@ -27,19 +27,22 @@ NHAN_DU_LIEU_THU = ("thu", "pilot")       # các nhãn bị ẩn bởi công t�
 # Nộp xong cả 3 game thì participants.completed_at được gán và GET /api/research/result mới trả kết quả (chưa xong thì 409).
 GAME_BAT_BUOC = (1, 2, 3)
 GAME_DA_CO = (1, 2, 3)   # game đã có màn chơi, theo thứ tự chơi (endpoint tiến độ dùng để chỉ bước kế tiếp)
-# ---- Cờ chống gian lận hướng 2 (CHỈ GẮN CỜ, không xóa, không báo người chơi). Giá trị TẠM, chỉnh lại sau pilot 29/11 ----
-# Đổi ngưỡng ở đây rồi chạy lại: python scripts/compute_flags.py (xem docs/decisions.md, mục "Cờ chống gian lận")
+# ---- Cờ chống gian lận hướng 2 (CHỈ GẮN CỜ, không xóa, không báo người chơi). Định nghĩa chính, chốt 04/12/2026 ----
+# Chỉ đổi trong phân tích độ nhạy. Đổi ngưỡng ở đây rồi chạy lại: python scripts/compute_flags.py (xem docs/decisions.md, mục "Cờ chống gian lận")
 CO_NGUONG_CAU_NHANH_MS = 1000        # khoảng cách tới câu trước dưới số này (mili giây) = "câu nhanh"
 CO_TI_LE_CAU_NHANH = 0.6             # tỉ lệ câu nhanh từ mức này trở lên = lam_qua_nhanh
 CO_SO_CAU_TOI_THIEU = 3              # có ít hơn số câu đo được này thì không xét tỉ lệ câu nhanh (không đủ dữ liệu)
 CO_TONG_GIAY_TOI_THIEU = {"form_b": 40, "khoi_c": 15, "game1": 20, "game2": 20, "game3": 30}   # tổng thời gian một bước dưới số giây này = lam_qua_nhanh (game3: tính cho MỖI tình huống, theo thời gian dùng ô nhập)
-CO_GAME3_TONG_GIAY_TOI_THIEU = 60    # game 3: cả game (server tính từ lúc bắt đầu đến lúc nộp) dưới số giây này cũng = lam_qua_nhanh (NGƯỠNG TẠM, chỉnh lại sau pilot 29/11)
+CO_GAME3_TONG_GIAY_TOI_THIEU = 60    # game 3: cả game (server tính từ lúc bắt đầu đến lúc nộp) dưới số giây này cũng = lam_qua_nhanh
 CO_KHOANG_GIAN_DOAN_MS = 180_000     # một khoảng cách (đã trừ thời gian ẩn tab) dài hơn 3 phút = bi_gian_doan
 CO_AN_TAB_GIAN_DOAN_MS = 120_000     # tổng thời gian ẩn tab của một bước dài hơn 2 phút = bi_gian_doan
 CO_COPY_GIU_TU_GOC = 0.8             # copy_ai_goc (game 3): tỉ lệ từ của câu gốc AI còn trong bài >= mức này ...
-CO_COPY_TU_MOI_TOI_DA = 0.4          # ... VÀ tỉ lệ từ mới (không có trong câu gốc) < mức này. Ngưỡng TẠM, chỉnh sau pilot 29/11
+CO_COPY_TU_MOI_TOI_DA = 0.4          # ... VÀ tỉ lệ từ mới (không có trong câu gốc) < mức này.
 CO_THAM_KHAO = ("bi_gian_doan", "game2_chon_het_hoac_khong")     # cờ chỉ để tham khảo: KHÔNG tính vào flag_count
 THOI_GIAN_CAU_TOI_DA_MS = 86_400_000 # chặn số vô lý từ trình duyệt (1 ngày)
+
+# Mã A4 (hướng 2) được coi là ĐANG dùng AI: 1 thường xuyên, 2 thỉnh thoảng. 3 (đã từng) và 4 (chưa bao giờ) KHÔNG tính, giống hướng 1.
+A4_DANG_DUNG_AI = ("1", "2")
 
 MUC_TIEU_HUONG1 = 1000                # số form mục tiêu của hướng 1
 MUC_TIEU_HUONG2 = 300                 # số người hoàn thành mục tiêu của hướng 2
@@ -96,5 +99,8 @@ HUONG1_KHOA_NOP_LAI_GIO = 24         # trình duyệt đã nộp thì không cho
 # Văn bản đồng ý v2 (content/consent_details_v2.md) có điều khoản gửi bài làm cho dịch vụ AI chấm và công bố bộ dữ liệu ẩn danh.
 # Bản ghi KHÔNG có consent_version (hoặc giá trị lạ) được hiểu là v1; không sửa dữ liệu cũ trong database.
 CONSENT_PHIEN_BAN_HIEN_TAI = "v2"      # ghi vào participants.consent_version khi người dùng đồng ý
+# Bản sửa CHỮ của v2 (không đổi phạm vi đồng ý): ghi thêm vào người mới, không đụng người cũ. Đổi chữ đồng ý thì đổi hai dòng này.
+CONSENT_BAN_CHU = "v2.1"
+CONSENT_BAN_CHU_NGAY = "2026-12-04"
 CONSENT_AI_TU_PHIEN_BAN = 2            # từ phiên bản số này trở lên (v2, v3...) mới có điều khoản gửi dữ liệu cho AI
 CONSENT_FILE_CHI_TIET = "consent_details_v2.md"   # file trong content/ hiện ở màn "Xem chi tiết"

@@ -2,13 +2,14 @@
 
 - POST /api/predict/demo: nhận 7 câu B4, trả kết quả. KHÔNG ghi MongoDB, KHÔNG ghi nội dung request vào log.
 - GET /api/research/result: chỉ trả khi người tham gia đã hoàn thành (có completed_at). Không lưu thêm gì.
+  Chỉ người đang dùng AI (A4 = 1, 2) nhận dự đoán; người khác nhận {"co_du_doan": false}.
 Chữ thông báo lấy từ content/results_ui.json.
 """
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Request
 
 from server.content_api import doc_noi_dung
 from server.research import chay, lay_db_nghien_cuu, lay_ip
-from sparkmind import predict, research_store as kho, settings_store
+from sparkmind import config, predict, research_store as kho, settings_store
 from sparkmind.security import GioiHanTocDo
 
 router = APIRouter()
@@ -56,9 +57,8 @@ def du_doan_demo(request: Request, body=Body(default=None), db=Depends(lay_db_ng
     return {**predict.du_doan(kiem_tra_demo(body)), "che_do": "demo"}
 
 
-def _b4_da_luu(db, nguoi: dict) -> dict:
+def _b4_da_luu(hv: dict) -> dict:
     """Lấy 7 câu B4 đã lưu (đúng mã đáp án gốc, không đảo chiều). Thiếu câu nào thì báo 422."""
-    hv = db[kho.COL_HANH_VI].find_one({"participant_id": nguoi["_id"]}) or {}
     ans = {f"B4_{i}": hv.get(f"b4_{i}") for i in range(1, 8)}
     if any(not isinstance(v, int) or isinstance(v, bool) for v in ans.values()):
         raise HTTPException(status_code=422, detail=chu("loi_research", "thieu_b4"))
@@ -71,4 +71,7 @@ def ket_qua_nghien_cuu(x_session_token: str = Header(default=""), db=Depends(lay
     nguoi = chay(kho.tim_nguoi, db, x_session_token)
     if not nguoi.get("completed_at"):
         raise HTTPException(status_code=409, detail=chu("loi_research", "chua_xong"))
-    return {**predict.du_doan(_b4_da_luu(db, nguoi)), "che_do": "research"}
+    hv = db[kho.COL_HANH_VI].find_one({"participant_id": nguoi["_id"]}) or {}
+    if str(hv.get("a4")) not in config.A4_DANG_DUNG_AI:       # không đang dùng AI: không dự đoán, trang chỉ cảm ơn
+        return {"co_du_doan": False, "che_do": "research"}
+    return {**predict.du_doan(_b4_da_luu(hv)), "che_do": "research"}
