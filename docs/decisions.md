@@ -417,3 +417,8 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 ## Trang admin "Mã tham gia": lọc ngày và lọc cờ (02/12/2026)
 - **Bộ lọc cờ** có 3 lựa chọn chung: Tất cả (mặc định, gồm cả mã có cờ và không có cờ), Có cờ bất kỳ (`any`, kể cả cờ tham khảo), Không bị đánh cờ (`none`: người dùng mã không có cờ nào, hoặc mã chưa ai dùng); sau đó là từng loại cờ. `any` và `none` loại trừ nhau và cộng lại bằng Tất cả.
 - **Bộ lọc ngày** (kiểu `ngay` trong registry, hiện chỉ bảng `access_codes`): "Ngày tạo" (`created_at`) và "Ngày dùng" (`used_at`), mỗi cái có ô từ ngày / đến ngày (tham số `f.<trường>_tu`, `f.<trường>_den`). Trình duyệt đổi ngày theo giờ máy người dùng (Việt Nam) sang mốc UTC; API cũng nhận `YYYY-MM-DD` (hiểu là ngày UTC, "đến" gồm cả ngày đó). Mã không có `created_at`/`used_at` không lọt vào khi đang lọc theo ngày đó. Chỉ đọc, không đổi dữ liệu.
+
+## Đổi nhãn that sang thu theo mã tham gia (04/12/2026)
+- **Dùng khi:** dữ liệu thử của nhóm nghiên cứu lỡ mang nhãn `that`. Script: `python scripts/relabel_participants.py --codes MA1 MA2 --to thu` (mặc định dry-run).
+- **Phạm vi:** chỉ `that` (kể cả thiếu nhãn) -> `thu`, chỉ các mã được nêu: `access_codes`, `participants`, `behavior_answers`, `self_assessment`, `game_responses`, `scores`. Mã có bản ghi pilot bị bỏ qua. Không đụng `survey_form1`, `survey_clean`, `rating_*`, `ratings`, `ai_scores`. Không xóa gì.
+- **An toàn:** `--apply` cần sao lưu mới hơn 24 giờ, gõ `DOI NHAN THU`, mọi mã phải tồn tại; ghi một dòng `audit_log` (`relabel_codes_that_to_thu`, mã đã che). Test: `tests/test_relabel_participants.py`.
