@@ -6,6 +6,7 @@ Không có hàm xóa hàng loạt hay drop collection ở đây. Xóa luôn là 
 import re
 from datetime import datetime
 
+from . import code_counters
 from .admin_query import id_ung_vien
 from .admin_view import json_an_toan, lam_ve
 from .audit import write_audit
@@ -84,7 +85,12 @@ def _truoc_xoa_access_codes(db, doc: dict) -> None:
         raise LoiNghiepVu(409, "ma_da_dung")
 
 
+def _truoc_xoa_participants(db, doc: dict) -> None:
+    code_counters.luu_moc(db)   # sắp xóa mục chấm của người này: giữ mốc để mã của họ không cấp lại cho ai
+
+
 QUY_TAC = {
+    "participants": {"xoa": _truoc_xoa_participants},
     "access_codes": {"tao": _truoc_tao_access_codes, "dan_xuat": _chuan_lo, "sua": _truoc_sua_access_codes, "xoa": _truoc_xoa_access_codes},
 }
 

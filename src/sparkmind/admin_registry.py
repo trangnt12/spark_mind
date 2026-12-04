@@ -70,7 +70,8 @@ BANG = {
                 ("email", "Email", "email"), ("consent", "Đồng ý", "bool"), ("guardian_consent", "Phụ huynh đồng ý", "bool"),
                 ("ip_hash", "IP (băm)", "hash"), ("completed_at", "Hoàn thành", "datetime"),
                 ("flag_count", "Số cờ", "int"), ("flags", "Cờ chống gian lận", "ds")],
-        "chi_tiet": {"code_id": "Mã tham gia (ID)", "consent_at": "Đồng ý lúc", "consent_version": "Phiên bản đồng ý (không có = v1)", "sua_luc": "Sửa thông tin lúc"},
+        "chi_tiet": {"code_id": "Mã tham gia (ID)", "consent_at": "Đồng ý lúc", "consent_version": "Phiên bản đồng ý (không có = v1)", "consent_text_revision": "Bản sửa chữ đồng ý",
+                     "consent_text_revision_date": "Ngày bản sửa chữ", "consent_reconfirmed": "Xác nhận lại đồng ý", "sua_luc": "Sửa thông tin lúc"},
         "tim": ["school_name"],
         "loc": [("source", "Nguồn", "enum", NGUON_THAM_GIA), ("consent", "Đồng ý", "bool", None),
                 ("guardian_consent", "Phụ huynh đồng ý", "bool", None), ("flag_count", "Số cờ (không tính các cờ tham khảo)", "int", None),
@@ -83,7 +84,8 @@ BANG = {
                      {"bang": "scores", "truong": "response_id", "qua": "game_responses", "qua_truong": "participant_id"},
                      # mục chấm đã chép từ bài của người này và điểm của người chấm cho các mục đó (không nằm trong registry)
                      {"bang": "rating_items", "truong": "participant_id", "ngoai_registry": True},
-                     {"bang": "ratings", "truong": "item_code", "qua": "rating_items", "qua_truong": "participant_id", "qua_lay": "item_code", "ngoai_registry": True}],
+                     {"bang": "ratings", "truong": "item_code", "qua": "rating_items", "qua_truong": "participant_id", "qua_lay": "item_code", "ngoai_registry": True},
+                     {"bang": "ai_scores", "truong": "item_code", "qua": "rating_items", "qua_truong": "participant_id", "qua_lay": "item_code", "ngoai_registry": True}],
     },
     "behavior_answers": {
         "nhom": "huong2", "ten": "Form B (hành vi AI)", "che_do": "readonly", "co_nhan": True,

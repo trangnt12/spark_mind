@@ -21,7 +21,8 @@
   function chuKetQua(d, thu, t) {
     var chinh = SM.thayThe(thu ? t.ket_qua_xem_truoc : t.ket_qua_that, {n: d.so_nguoi, y1: d.tong_y1, b2: d.tong_bai2, tb: d.tb_y1});
     var thieu = d.thieu > 0 ? h("p", {class: "the the-vang", role: "alert"}, SM.thayThe(t.canh_bao_thieu, {n: d.so_nguoi, thieu: d.thieu})) : null;
-    return h("div", {}, h("p", {}, chinh), thieu);
+    var het = d.can_du_bi && !d.du_bi ? h("p", {class: "the the-vang", role: "alert"}, t.canh_bao_het_du_bi) : null;
+    return h("div", {}, h("p", {}, chinh), h("p", {}, SM.thayThe(t.du_bi, {db: d.du_bi})), thieu, het);
   }
 
   function formRut(t, sauRut) {

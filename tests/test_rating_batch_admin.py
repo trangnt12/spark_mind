@@ -149,6 +149,7 @@ def test_that_diem_lot_vao_luc_xoa_thi_dung_lai_dot(he, monkeypatch):
     """Điểm lọt vào giữa lúc kiểm tra và lúc xóa: đợt that được dựng lại, không mất điểm nào."""
     db = he["db"]
     nguoi_choi(db, "that")
+    nguoi_choi(db, "that")                                                        # dự bị
     rut(db, nhan="that", ten_dot="dot_that", n_nguoi=1, toi_da_y1=2)
     ma = muc_cua(db, "dot_that")[0]["item_code"]
     goc, lan = rating_batch_admin.dem_noi_dung_dot, []

@@ -77,3 +77,14 @@ def test_bao_cao_khong_con_hai_cau_sai():
     bao_cao = data_report.lap_bao_cao(tao_db(), rc.gio_vn(LUC))
     assert "Văn bản đồng ý của pilot" in bao_cao
     assert "trước hai lần cập nhật" not in bao_cao and "ghi nhóm pilot làm từ" not in bao_cao
+
+
+def test_dong_ai_cham_duoc_dem_ca_nguoi_xac_nhan_lai():
+    from sparkmind import report_co_mau
+    db = tao_db()
+    db.participants.update_one({"data_label": "that"}, {"$set": {"consent_version": "v1"}})
+    ten = "**AI chấm được (v2, hoặc v1 đã xác nhận lại) và hoàn thành**"
+    assert f"| {ten} | 0 | 0 | 0 |" in report_co_mau.muc_5(db, rc.nguoi_that(db))
+    db.participants.update_one({"data_label": "that"}, {"$set": {"consent_reconfirmed": {"version": "v2"}}})
+    sau = report_co_mau.muc_5(db, rc.nguoi_that(db))
+    assert f"| {ten} | 1 | 0 | 1 |" in sau and "| - trong đó là v1 đã xác nhận lại | 1 | 0 | 1 |" in sau

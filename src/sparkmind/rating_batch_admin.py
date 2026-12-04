@@ -7,7 +7,7 @@ Quy tắc xóa đợt (đã chốt, xem docs/decisions.md):
   - Không bao giờ đụng game_responses, participants, survey_form1.
 Sửa người chấm không bao giờ xóa điểm đã chấm.
 """
-from . import config
+from . import code_counters, config
 from .rating_store import COL_DIEM, COL_DOT, COL_MUC, lay_dot
 from .research_store import LoiNghiepVu
 from .user_store import COL_USERS, chuan_hoa_username
@@ -107,6 +107,7 @@ def xoa_dot(db, ten_dot: str, xac_nhan: str) -> dict:
     except LoiNghiepVu:
         db[COL_DOT].insert_one(dot)
         raise
+    code_counters.luu_moc(db)   # giữ mốc để mã của đợt đã xóa không cấp lại
     db[COL_DIEM].delete_many({"$or": [{"rating_batch": ten_dot}, {"item_code": {"$in": nd["ma"]}}]})
     db[COL_MUC].delete_many({"rating_batch": ten_dot})
     return {"name": ten_dot, "nhan": nhan_cua_dot(dot), "so_muc": nd["so_muc"], "so_diem": nd["so_diem"]}

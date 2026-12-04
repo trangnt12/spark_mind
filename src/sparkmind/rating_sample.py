@@ -1,20 +1,22 @@
 """Rút mẫu để chấm THEO NGƯỜI: mỗi "bài" là toàn bộ phần làm của MỘT người chơi (ẩn danh), gồm Phần 1 (các ý game 1) và Phần 2 (hai ô game 3).
 
 Dùng chung cho nút trong trang quản trị và scripts/make_rating_sample.py. Cùng seed + cùng dữ liệu = cùng mẫu, cùng thứ tự bài.
-Mỗi mục vẫn là một dòng rating_items (điểm vẫn lưu theo từng mục). Mã bài (B-0001) và mã mục (G1-0001, G3-0001) cấp SAU khi trộn nên không suy ra được người chơi.
-Không rút lại người đã có trong cùng đợt (rút bổ sung thì nối thêm bài mới vào cuối).
+Lần rút đầu của một đợt: trộn TOÀN BỘ người đủ điều kiện một lần theo seed rồi lấy N người đầu. Đợt (rating_batches) lưu seed,
+danh sách thứ tự đầy đủ (thu_tu_rut), vị trí đã dùng (vi_tri) và người đang trong mẫu (trong_mau). Người đứng sau là dự bị.
+Rút bổ sung và thay người (rating_replace.py) lấy tiếp trong đúng danh sách đó: người nộp bài sau lúc rút không vào được đợt.
+Mỗi mục vẫn là một dòng rating_items (ghi ở rating_write.py). Mẫu thật phải chừa ít nhất 1 người dự bị.
 Mẫu thật (nhãn that) mặc định LOẠI người đã chấm thử (họ là bộ chỉnh prompt AI, xem nguoi_da_cham_thu).
+Mẫu thật CHỈ lấy người AI cũng chấm được (consent v2, hoặc v1 đã xác nhận lại v2) để mọi bài chấm tay đều có điểm AI; không có cách bỏ qua.
 """
 import json
 import random
 
-from pymongo.errors import DuplicateKeyError
-
-from . import config, game3_store, score_game1
+from . import config, consent, game3_store, score_game1
 from .audit import write_audit
 from .rating_batch_admin import kiem_nguoi_cham
 from .rating_store import COL_DOT, COL_MUC, MAU_TEN_DOT, dot_kieu_cu, lay_dot
-from .research_store import LoiNghiepVu
+from .rating_write import ghi_bai
+from .research_store import COL_NGUOI, LoiNghiepVu
 from .thoi_gian import utc_now
 
 
@@ -89,12 +91,26 @@ def nguoi_da_cham_thu(db) -> set:
     return set(db[COL_MUC].distinct("participant_id", {"data_label": config.NHAN_CHAM_THU}))
 
 
+def nguoi_ai_cham_duoc(db) -> set:
+    """participant_id của người đã đồng ý bản có điều khoản AI (cùng luật với ai_score.py). Chỉ đọc 2 trường đồng ý."""
+    ds = db[COL_NGUOI].find({}, {"consent_version": 1, "consent_reconfirmed": 1})
+    return {p["_id"] for p in ds if consent.co_dieu_khoan_ai(p)}
+
+
 def _ung_vien_rut(db, nhan: str, loai_cham_thu: bool) -> tuple:
-    """(ứng viên được phép rút, số đếm). Chỉ mẫu nhãn that mới loại người đã chấm thử."""
-    tat_ca = _ung_vien(db, nhan)
-    thu = nguoi_da_cham_thu(db) if loai_cham_thu and nhan == config.NHAN_MAC_DINH else set()
-    con = [u for u in tat_ca if u["pid"] not in thu]
-    return con, {"du_dieu_kien_truoc_loai": len(tat_ca), "loai_cham_thu": len(tat_ca) - len(con), "du_dieu_kien": len(con)}
+    """(ứng viên được phép rút, số đếm). Chỉ mẫu nhãn that mới loại người đã chấm thử và người AI không được chấm."""
+    tat_ca, that = _ung_vien(db, nhan), nhan == config.NHAN_MAC_DINH
+    thu = nguoi_da_cham_thu(db) if loai_cham_thu and that else set()
+    sau_thu = [u for u in tat_ca if u["pid"] not in thu]
+    ai = nguoi_ai_cham_duoc(db) if that else None
+    con = [u for u in sau_thu if ai is None or u["pid"] in ai]
+    return con, {"du_dieu_kien_truoc_loai": len(tat_ca), "loai_cham_thu": len(tat_ca) - len(sau_thu),
+                 "loai_khong_ai": len(sau_thu) - len(con), "du_dieu_kien": len(con)}
+
+
+def nguoi_vao_mau_that(db) -> set:
+    """participant_id đang rút được vào mẫu chấm thật (đủ bài làm, AI chấm được, không chấm thử). Dùng cho báo cáo số liệu."""
+    return {u["pid"] for u in _ung_vien_rut(db, config.NHAN_MAC_DINH, True)[0]}
 
 
 def _gioi_han_y(rng, y1: list, toi_da: int | None) -> list:
@@ -105,60 +121,59 @@ def _gioi_han_y(rng, y1: list, toi_da: int | None) -> list:
     return [y for i, y in enumerate(y1) if i in giu]
 
 
-def _chon_bai(db, ung_vien, ten_dot, n_nguoi, toi_da_y1, rng) -> list:
-    """Danh sách bài đã rút và đã TRỘN thứ tự: [{pid, y1, o3}]. Chưa ghi gì."""
-    da_co = _da_co(db, ten_dot)
-    con = [u for u in ung_vien if u["pid"] not in da_co]
-    chon = rng.sample(con, min(n_nguoi, len(con)))
-    bai = [{**u, "y1": _gioi_han_y(rng, u["y1"], toi_da_y1)} for u in chon]
-    rng.shuffle(bai)
-    return bai
+def thu_tu_theo_seed(ung_vien: list, seed: int) -> list:
+    """participant_id của TOÀN BỘ ứng viên, trộn một lần theo seed. Cùng seed + cùng dữ liệu = đúng cùng danh sách."""
+    ds = sorted((u["pid"] for u in ung_vien), key=str)
+    random.Random(seed).shuffle(ds)
+    return ds
 
 
-def _so_tiep_theo(db, truong: str, tien_to: str) -> int:
-    """Số kế tiếp của một loại mã (lớn nhất đang có + 1) trong cả database."""
-    so = [int(m[truong].split("-")[1]) for m in db[COL_MUC].find({truong: {"$regex": f"^{tien_to}-"}}, {truong: 1})]
-    return max(so, default=0) + 1
+def lay_tiep(thu_tu: list, vi_tri: int, hop_le: dict, bo: set, so_can: int) -> tuple:
+    """Đi tiếp trong danh sách từ vi_tri, lấy tối đa so_can người còn đủ điều kiện (có trong hop_le, không nằm trong bo).
+    Trả (người được lấy, vị trí đã dùng mới). Người bị bỏ qua cũng tính là đã dùng."""
+    chon = []
+    while vi_tri < len(thu_tu) and len(chon) < so_can:
+        pid = thu_tu[vi_tri]
+        if pid in hop_le and pid not in bo:
+            chon.append(pid)
+        vi_tri += 1
+    return chon, vi_tri
 
 
-def _muc_cua_bai(bai: dict) -> list:
-    """Các mục của một bài theo thứ tự: Phần 1 (game 1) rồi Phần 2 (game 3). Mỗi mục: (game, khóa, prompt, nội dung)."""
-    return [(1, *y) for y in bai["y1"]] + [(3, *o) for o in bai["o3"]]
+def dem_du_bi(thu_tu: list, vi_tri: int, hop_le: dict, bo: set) -> int:
+    """Số người phía sau vị trí đã dùng còn lấy được."""
+    return sum(1 for pid in thu_tu[vi_tri:] if pid in hop_le and pid not in bo)
 
 
-def _ghi_bai(db, bai_ds: list, nhan: str, ten_dot: str, seed: int) -> None:
-    """Ghi các bài theo thứ tự đã trộn; mã bài, mã mục cấp theo thứ tự này."""
-    so_bai, so_g1, so_g3 = _so_tiep_theo(db, "bai_ma", "B"), _so_tiep_theo(db, "item_code", "G1"), _so_tiep_theo(db, "item_code", "G3")
-    thu_tu_bai = len(db[COL_MUC].distinct("bai_ma", {"rating_batch": ten_dot}))
-    thu_tu, luc = db[COL_MUC].count_documents({"rating_batch": ten_dot}), utc_now()
-    for bai in bai_ds:
-        thu_tu_bai += 1
-        for game, khoa, prompt, noi_dung in _muc_cua_bai(bai):
-            thu_tu += 1
-            ma = f"G{game}-{(so_g1 if game == 1 else so_g3):04d}"
-            so_g1, so_g3 = so_g1 + (game == 1), so_g3 + (game == 3)
-            _chen_muc(db, {"item_code": ma, "bai_ma": f"B-{so_bai:04d}", "thu_tu_bai": thu_tu_bai, "game": game, "noi_dung": noi_dung,
-                           "participant_id": bai["pid"], "nguon_khoa": khoa, "prompt_id": prompt, "data_label": nhan, "rating_batch": ten_dot,
-                           "thu_tu": thu_tu, "rut_luc": luc, "seed": seed})
-        so_bai += 1
+def lap_bai(u: dict, seed: int, toi_da_y1: int | None) -> dict:
+    """Bài của một người. Việc chọn bớt ý chỉ phụ thuộc seed và người đó, nên rút trước hay thay sau đều ra như nhau."""
+    return {**u, "y1": _gioi_han_y(random.Random(f"{seed}:{u['pid']}"), u["y1"], toi_da_y1)}
 
 
-def _chen_muc(db, muc: dict) -> None:
-    try:
-        db[COL_MUC].insert_one(muc)
-    except DuplicateKeyError:
-        raise LoiNghiepVu(409, "trung_ma_muc")
+def _chon_bai(db, ung_vien: list, dot: dict | None, ten_dot: str, n_nguoi: int, toi_da_y1: int | None, seed: int) -> tuple:
+    """Chưa ghi gì. Trả (các bài theo thứ tự danh sách, {thu_tu_rut, vi_tri}, số người dự bị còn lại)."""
+    thu_tu = dot["thu_tu_rut"] if dot else thu_tu_theo_seed(ung_vien, seed)
+    hop_le, bo = {u["pid"]: u for u in ung_vien}, _da_co(db, ten_dot)
+    chon, vi_tri = lay_tiep(thu_tu, dot["vi_tri"] if dot else 0, hop_le, bo, n_nguoi)
+    bai = [lap_bai(hop_le[p], seed, toi_da_y1) for p in chon]
+    return bai, {"thu_tu_rut": thu_tu, "vi_tri": vi_tri}, dem_du_bi(thu_tu, vi_tri, hop_le, bo)
 
 
-def _chuan_bi_dot(db, nhan: str, ten_dot: str) -> dict | None:
-    """Đợt đã có: phải cùng nhãn, chưa khóa và không phải đợt kiểu cũ (rút theo mục). Trả đợt (hoặc None nếu chưa có)."""
+def _chuan_bi_dot(db, nhan: str, ten_dot: str, toi_da_y1: int | None, seed: int) -> dict | None:
+    """Đợt đã có: phải cùng nhãn, chưa khóa, có danh sách thứ tự và cùng seed, cùng số ý tối đa. Trả đợt (None nếu chưa có)."""
     dot = lay_dot(db, ten_dot)
-    if dot and dot["data_label"] != nhan:
+    if not dot:
+        return None
+    if dot["data_label"] != nhan:
         raise LoiNghiepVu(409, "dot_khac_nhan")
-    if dot and dot.get("locked"):
+    if dot.get("locked"):
         raise LoiNghiepVu(423, "dot_da_khoa")
-    if dot and dot_kieu_cu(db, ten_dot):
+    if dot_kieu_cu(db, ten_dot):
         raise LoiNghiepVu(409, "dot_kieu_cu")
+    if "thu_tu_rut" not in dot:
+        raise LoiNghiepVu(409, "dot_khong_co_thu_tu")
+    if (dot["seed"], dot["toi_da_y1"]) != (seed, toi_da_y1):
+        raise LoiNghiepVu(409, "dot_khac_tham_so")
     return dot
 
 
@@ -169,22 +184,39 @@ def _tom_tat(bai: list, n_nguoi: int, dry_run: bool) -> dict:
             "tb_y1": round(y1 / len(bai), 1) if bai else 0, "tong": y1 + o3}
 
 
+def _luu_dot(db, nhan: str, ten_dot: str, seed: int, toi_da_y1: int | None, raters: list, bai: list, trang_thai: dict, moi: bool) -> None:
+    """Tạo đợt (nếu mới) kèm danh sách thứ tự, ghi bài, rồi cập nhật vị trí đã dùng và người trong mẫu."""
+    if moi:
+        db[COL_DOT].insert_one({"name": ten_dot, "data_label": nhan, "raters": raters, "locked": False, "locked_at": None, "created_at": utc_now(),
+                                "seed": seed, "toi_da_y1": toi_da_y1, "thu_tu_rut": trang_thai["thu_tu_rut"], "vi_tri": 0, "trong_mau": [],
+                                "so_da_thay": 0, "so_khong_thay": 0, "thay_the": []})
+    ghi_bai(db, bai, nhan, ten_dot, seed)
+    db[COL_DOT].update_one({"name": ten_dot}, {"$set": {"vi_tri": trang_thai["vi_tri"]}, "$push": {"trong_mau": {"$each": [b["pid"] for b in bai]}}})
+
+
+def _chi_tiet_audit(nhan: str, seed: int, n_nguoi: int, toi_da_y1: int | None, raters: list, loai: bool, kq: dict) -> dict:
+    """Nội dung audit_log của một lần rút: chỉ tham số và số đếm."""
+    return {"nhan": nhan, "seed": seed, "yeu_cau": {"nguoi": n_nguoi, "toi_da_y1": toi_da_y1},
+            "da_rut": {"nguoi": kq["so_nguoi"], "y1": kq["tong_y1"], "bai2": kq["tong_bai2"]}, "thieu": kq["thieu"], "du_bi": kq["du_bi"],
+            "raters": raters, "loai_cham_thu": {"bat": loai, "so_nguoi": kq["loai_cham_thu"]}, "loai_khong_ai": kq["loai_khong_ai"]}
+
+
 def rut_mau(db, nhan: str, ten_dot: str, n_nguoi: int, toi_da_y1: int | None, seed: int, dry_run: bool = False,
             user: dict | None = None, raters: list | None = None, loai_cham_thu: bool = True) -> dict:
     """Rút n_nguoi người chơi (mỗi người một bài). toi_da_y1=None: lấy hết ý hợp lệ. dry_run=True: chỉ tính, không ghi gì (kể cả audit).
-    loai_cham_thu=True: mẫu nhãn that không lấy người đã chấm thử; số người bị loại có trong kết quả và audit_log."""
+    loai_cham_thu=True: mẫu nhãn that không lấy người đã chấm thử; số người bị loại có trong kết quả và audit_log.
+    Mẫu nhãn that: n_nguoi phải nhỏ hơn số người còn rút được (chừa dự bị), nếu không thì 422 khi rút thật."""
     _kiem_tham_so(nhan, ten_dot, n_nguoi, toi_da_y1, seed)
-    dot = _chuan_bi_dot(db, nhan, ten_dot)
+    dot = _chuan_bi_dot(db, nhan, ten_dot, toi_da_y1, seed)
     ten_nguoi_cham = kiem_nguoi_cham(db, raters or [])   # tên phải là rater thật, đang hoạt động (kể cả khi xem trước)
     ung_vien, so_dem = _ung_vien_rut(db, nhan, loai_cham_thu)
-    bai = _chon_bai(db, ung_vien, ten_dot, n_nguoi, toi_da_y1, random.Random(seed))
-    kq = {**_tom_tat(bai, n_nguoi, dry_run), **so_dem}
+    bai, trang_thai, du_bi = _chon_bai(db, ung_vien, dot, ten_dot, n_nguoi, toi_da_y1, seed)
+    can_du_bi = nhan == config.NHAN_MAC_DINH
+    kq = {**_tom_tat(bai, n_nguoi, dry_run), **so_dem, "du_bi": du_bi, "can_du_bi": can_du_bi}
     if dry_run:
         return kq
-    if not dot:
-        db[COL_DOT].insert_one({"name": ten_dot, "data_label": nhan, "raters": ten_nguoi_cham, "locked": False, "locked_at": None, "created_at": utc_now()})
-    _ghi_bai(db, bai, nhan, ten_dot, seed)
-    write_audit(db, user, "rating_sample", COL_MUC, ten_dot, {"nhan": nhan, "seed": seed, "yeu_cau": {"nguoi": n_nguoi, "toi_da_y1": toi_da_y1},
-                                                              "da_rut": {"nguoi": kq["so_nguoi"], "y1": kq["tong_y1"], "bai2": kq["tong_bai2"]}, "thieu": kq["thieu"], "raters": ten_nguoi_cham,
-                                                              "loai_cham_thu": {"bat": loai_cham_thu, "so_nguoi": kq["loai_cham_thu"]}})
+    if can_du_bi and not du_bi:
+        raise LoiNghiepVu(422, "khong_con_du_bi")
+    _luu_dot(db, nhan, ten_dot, seed, toi_da_y1, ten_nguoi_cham, bai, trang_thai, dot is None)
+    write_audit(db, user, "rating_sample", COL_MUC, ten_dot, _chi_tiet_audit(nhan, seed, n_nguoi, toi_da_y1, ten_nguoi_cham, loai_cham_thu, kq))
     return kq

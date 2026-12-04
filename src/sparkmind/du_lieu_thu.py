@@ -3,7 +3,8 @@
 Chỉ xóa ở các bảng có nhãn (và rating_items, ratings, rating_batches của nhãn thu/pilot): access_codes, participants, các bảng con hướng 2, scores, survey_clean.
 survey_form1 (dữ liệu gốc) không nằm trong danh sách nên không bao giờ bị xóa.
 """
-from . import config
+from . import code_counters, config
+from .ai_scores_store import COL_AI
 from .audit import write_audit
 from .data_label import BANG_CO_NHAN
 from .rating_store import COL_DIEM, COL_DOT, COL_MUC
@@ -23,6 +24,13 @@ def _ma_muc_thu(db) -> list:
     return [m["item_code"] for m in db[COL_MUC].find(bo_loc_thu(), {"item_code": 1})]
 
 
+def _ma_muc_cua_nguoi_thu(db) -> list:
+    """Mã mục chấm của người SẼ BỊ XÓA (participants nhãn thu/pilot). Điểm AI chỉ xóa theo người, không theo nhãn của mục:
+    người pilot đã đổi sang that vẫn còn mục nhãn pilot nhưng họ không bị xóa nên điểm AI của họ giữ nguyên."""
+    ids = [n["_id"] for n in db["participants"].find(bo_loc_thu(), {"_id": 1})]
+    return [m["item_code"] for m in db[COL_MUC].find({"participant_id": {"$in": ids}}, {"item_code": 1})]
+
+
 def xem_truoc(db) -> dict:
     """Dry-run: số bản ghi SẼ bị xóa theo từng bảng (kể cả mục chấm, điểm chấm, đợt chấm). Không xóa gì."""
     loc = bo_loc_thu()
@@ -30,6 +38,7 @@ def xem_truoc(db) -> dict:
     kq[COL_MUC] = db[COL_MUC].count_documents(loc)
     kq[COL_DIEM] = db[COL_DIEM].count_documents({"item_code": {"$in": _ma_muc_thu(db)}})
     kq[COL_DOT] = db[COL_DOT].count_documents(loc)
+    kq[COL_AI] = db[COL_AI].count_documents({"item_code": {"$in": _ma_muc_cua_nguoi_thu(db)}})
     return kq
 
 
@@ -38,6 +47,8 @@ def xoa(db, user: dict, xac_nhan: str) -> dict:
     if xac_nhan != TU_XAC_NHAN:
         raise ValueError("xac_nhan_sai")
     loc, kq = bo_loc_thu(), {}
+    code_counters.luu_moc(db)   # giữ mốc trước khi xóa mục chấm
+    kq[COL_AI] = db[COL_AI].delete_many({"item_code": {"$in": _ma_muc_cua_nguoi_thu(db)}}).deleted_count   # trước khi xóa người và mục
     kq[COL_DIEM] = db[COL_DIEM].delete_many({"item_code": {"$in": _ma_muc_thu(db)}}).deleted_count   # điểm trước, rồi mới xóa mục
     for b in (*BANG_CO_NHAN, COL_MUC, COL_DOT):
         kq[b] = db[b].delete_many(loc).deleted_count
