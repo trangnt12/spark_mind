@@ -64,3 +64,8 @@ Trạng thái: chưa làm / đang làm / đã xong / để sau. Người quyết
 | 41 | Thay người rút dữ liệu sau khi rút mẫu | đã xong | Claude Code | Lưu danh sách thứ tự theo seed và `replace_withdrawn.py`. Cần deploy trước 21/12 nếu rút bằng nút web |
 | 42 | Xóa người trên web không xóa `ai_scores`; mã mục có thể bị cấp lại | đã xong | Claude Code | Đã sửa, thêm `rating_counters`. Bản trên Render chỉ đúng sau khi deploy |
 | 43 | Xóa cả một đợt chấm (đợt chưa có điểm người) không xóa `ai_scores` của đợt; sau đó không còn nối được điểm AI với người nếu họ xin rút | chưa làm | Trang | Đừng xóa đợt `that` đã chạy AI |
+
+## F. Việc sau ngày đóng băng 23/12
+| # | Vấn đề | Trạng thái | Người quyết | Ghi chú |
+|---|---|---|---|---|
+| 44 | Phân tích độ nhạy: huấn luyện lại không có 4 biến nền (`lop_so`, `cap_hoc`, `A2_nu`, `A2_khac`), so sánh macro-F1 và top SHAP với mô hình chính | chưa làm | Trang | Phân tích bổ sung, không dùng để chọn lại đặc trưng. Quyết định giữ 4 biến nền: `docs/decisions.md` mục 07/12/2026 |

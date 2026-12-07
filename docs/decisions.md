@@ -83,7 +83,7 @@ Chi tiết từng chữ đổi: `docs/form_changes_log.md`. Nguyên tắc: code 
 ## Kết quả bỏ nhóm biến và chẩn đoán dot1 (23/11/2026, notebook 03 mục G2, G3)
 - **G2 (T9, bản chính 297, CV 5×10, cùng các lần chia với T6):** nhóm B4 (7 câu) mang gần hết tín hiệu. "Chỉ có B4" cho macro-F1 xấp xỉ "đủ biến" (RF 0.658 so với 0.659). Bỏ B4 thì macro-F1 còn khoảng 0.43 và R2 hồi quy khoảng 0 (từ −0.12 đến 0.01). Bỏ B1/B3/B6/B7 hoặc bỏ B2/B5 gần như không đổi kết quả, tức các nhóm này không thêm gì. Chỉ có thông tin nền (lớp, giới, cấp học) cho macro-F1 khoảng 0.34, ngang đoán bừa.
 - **G3 (dot1, n=31, giữ lại dot1, huấn luyện trên dot2+dot3):** Random Forest macro-F1 0.56, dummy theo tỉ lệ trung bình 0.32 (độ lệch chuẩn 0.09 qua 200 hạt giống); RF đoán đúng 19/31 dòng; R2 hồi quy khoảng 0. F1 cao hơn đoán bừa nhưng R2 không, nên **bằng chứng lẫn lộn**, và cỡ mẫu quá nhỏ để kết luận.
-- **Quyết định:** giữ nguyên danh sách đặc trưng 35 cột (không bỏ nhóm nào dù không thêm gì, vì kết quả ablation là phân tích bổ sung, không dùng để chọn lại đặc trưng sau khi đã xem kết quả). Không dò tham số.
+- **Quyết định:** giữ nguyên danh sách 35 đặc trưng (31 hành vi + 4 biến nền) (không bỏ nhóm nào dù không thêm gì, vì kết quả ablation là phân tích bổ sung, không dùng để chọn lại đặc trưng sau khi đã xem kết quả). Không dò tham số.
 - **T8 (thử độc lập):** chờ dữ liệu dot4, dot5 trong MongoDB. Sau khi chốt và đóng băng dữ liệu (sáng 23/12), chạy lại notebook 03 với `NGUON = 'mongo'`.
 
 ## SHAP và lưu mô hình (23/11/2026, notebook 04, `src/sparkmind/explain.py`)
@@ -436,7 +436,7 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - 4/12: mẫu chấm tay loại 9 người đã chấm thử (bộ chỉnh prompt AI; `rating_sample.py` mặc định loại ai có mục nhãn pilot trong `rating_items`; thay câu "đủ điều kiện vào mẫu chấm thật" ở mục 01/12; không xóa đợt chấm thử vì sẽ mất dấu).
 
 ## Kiểm chứng ngoài mẫu: mô hình hướng 1 trên hướng 2 (04/12/2026)
-- **Chuyển đặc trưng:** `src/sparkmind/h2_features.py` đổi mã hướng 2 thành chữ hướng 1 rồi gọi `cleaning.clean` (đủ 35 cột `DAC_TRUNG`). Lệnh: `python scripts/export_h2_features.py` (chỉ đọc; nhãn `that`, đã hoàn thành, A4 = 1 hoặc 2), rồi `python scripts/validate_h2.py`. File trong `outputs/h2_*`, không commit.
+- **Chuyển đặc trưng:** `src/sparkmind/h2_features.py` đổi mã hướng 2 thành chữ hướng 1 rồi gọi `cleaning.clean` (đủ 35 đặc trưng `DAC_TRUNG`: 31 hành vi + 4 biến nền). Lệnh: `python scripts/export_h2_features.py` (chỉ đọc; nhãn `that`, đã hoàn thành, A4 = 1 hoặc 2), rồi `python scripts/validate_h2.py`. File trong `outputs/h2_*`, không commit.
 - **Người chấm thử:** 9 người đã chấm thử VẪN NẰM trong kiểm chứng ngoài mẫu. Quyết định loại họ chỉ áp dụng cho mẫu chấm tay (họ dùng để chỉnh prompt AI); mô hình hướng 1 không học từ họ.
 - **Ba bản:** `outputs/h2_flags.csv` (`in_chinh`, `in_chat`, `in_rat_chat`) là **áp luật hướng 1 lên hướng 2**, chỉ để đối chiếu và báo cáo trên cả 3 bản, không trộn vào đặc trưng. Mô hình giữ nguyên bản đã lưu (học trên bản chặt), chỉ tập người được kiểm chứng thay đổi.
 - **Mã A1 = 12** ("Sinh viên năm 5 trở lên / Khác") đổi thành `lop_so` = 17: chấp nhận. `validate_h2.py` chạy thêm một lần bỏ nhóm này.
@@ -487,3 +487,6 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Mã không cấp lại:** collection mới `rating_counters` giữ mốc cao nhất của mã bài, mã mục (cả database) và thứ tự bài, thứ tự mục (theo đợt). Xóa người, xóa đợt, dọn dữ liệu thử đều ghi mốc trước khi xóa (`code_counters.py`). Không xóa collection này.
 - **Xóa người trên web** xóa cả `ai_scores` của các mục của họ. "Xóa dữ liệu thử" xóa `ai_scores` của người bị xóa (không theo nhãn của mục, nên người pilot đã đổi sang `that` giữ nguyên).
 - **Còn hở:** xóa cả một đợt chấm KHÔNG xóa `ai_scores` của đợt (`docs/open_issues.md` mục 43). Đợt `that` đã chạy AI thì đừng xóa.
+
+## Giữ 4 biến nền trong 35 đặc trưng (07/12/2026)
+- **Quyết định:** giữ 4 biến nền trong 35 đặc trưng của mô hình (`lop_so`, `cap_hoc`, `A2_nu`, `A2_khac`). Mô tả trong đề án: 31 đặc trưng hành vi + 4 biến nền. `B4_1..B4_7` vào mô hình bằng điểm gốc, không đảo chiều (đã ghi ở mục "Mô hình" 23/11, nhắc lại để thống nhất). Bảng chi tiết: `docs/features.md`.
