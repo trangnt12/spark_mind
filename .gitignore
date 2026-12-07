@@ -43,3 +43,6 @@ note_ba_overview.md
 outputs/data_report.md
 # Kết quả kiểm chứng hướng 2 (scripts/validate_h2.py), không commit
 outputs/h2_*
+
+# File mã của người dưới 18 cần xác nhận lại (có mã tham gia), không commit
+outputs/minor_codes_*.txt
