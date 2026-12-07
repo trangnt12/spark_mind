@@ -30,7 +30,7 @@ Ghi chú chung: `cap_hoc` là cột chữ (THCS / THPT / Đại học / Không r
 | `B1_gemini` | B1 | Nhị phân 0/1 (chứa "Gemini") | 0, 1 | |
 | `B1_copilot` | B1 | Nhị phân 0/1 (chứa "Copilot") | 0, 1 | |
 | `B1_claude` | B1 | Nhị phân 0/1 (chứa "Claude") | 0, 1 | |
-| `B1_so` | B1 | Đặc trưng tổng hợp: `B1_so = B1_chatgpt + B1_gemini + B1_copilot + B1_claude` | 0–4 | `cleaning.py:57` (`min_count=1`: B1 trống → NaN). Không đếm "Mục khác" |
+| `B1_so` | B1 | Đặc trưng tổng hợp: `B1_so = B1_chatgpt + B1_gemini + B1_copilot + B1_claude` | 0–4 | `cleaning.py:57` (`min_count=1`: B1 trống → NaN). Không có cột riêng cho "Mục khác", nhưng chữ gõ ở đó vẫn được quét từ khóa (khớp chuỗi con, phân biệt hoa thường): gõ "Claude" thì `B1_claude` = 1 và `B1_so` có đếm; gõ công cụ khác thì không đếm (test: `tests/test_features_muc_khac.py`) |
 | `B3_bai_tap` | B3. Bạn thường sử dụng AI vào những mục đích nào? | Nhị phân 0/1 (chứa "Giải bài tập") | 0, 1 | |
 | `B3_khai_niem` | B3 | Nhị phân 0/1 (chứa "Giải thích … khái niệm") | 0, 1 | |
 | `B3_viet_luan` | B3 | Nhị phân 0/1 (chứa "Viết luận" / "Viết bài luận") | 0, 1 | |
@@ -38,12 +38,12 @@ Ghi chú chung: `cap_hoc` là cột chữ (THCS / THPT / Đại học / Không r
 | `B3_brainstorm` | B3 | Nhị phân 0/1 (chứa "Brainstorm" / "Lên ý tưởng") | 0, 1 | |
 | `B3_dich` | B3 | Nhị phân 0/1 (chứa "Dịch thuật") | 0, 1 | |
 | `B3_giai_tri` | B3 | Nhị phân 0/1 (chứa "Trò chuyện") | 0, 1 | |
-| `B3_so` | B3 | Đặc trưng tổng hợp: tổng 7 cột `B3_*` ở trên | 0–7 | Không đếm "Mục khác" |
+| `B3_so` | B3 | Đặc trưng tổng hợp: tổng 7 cột `B3_*` ở trên | 0–7 | Không có cột riêng cho "Mục khác"; chữ gõ ở đó vẫn được quét từ khóa (khớp chuỗi con, phân biệt hoa thường) nên chỉ được đếm nếu trùng từ khóa |
 | `B6_ngan` | B6. Bạn thường đặt câu hỏi (prompt) cho AI theo những cách nào? | Nhị phân 0/1 (chứa "Gõ ngắn gọn" / "Nhập câu hỏi") | 0, 1 | |
 | `B6_ngu_canh` | B6 | Nhị phân 0/1 (chứa "ngữ cảnh/vai trò" / "ngữ cảnh hoặc vai trò") | 0, 1 | |
 | `B6_dinh_dang` | B6 | Nhị phân 0/1 (chứa "yêu cầu về định dạng") | 0, 1 | |
 | `B6_vi_du` | B6 | Nhị phân 0/1 (chứa "ví dụ mẫu") | 0, 1 | |
-| `B6_so` | B6 | Đặc trưng tổng hợp: tổng 4 cột `B6_*` ở trên | 0–4 | Không đếm "Mục khác" |
+| `B6_so` | B6 | Đặc trưng tổng hợp: tổng 4 cột `B6_*` ở trên | 0–4 | Không có cột riêng cho "Mục khác"; chữ gõ ở đó vẫn được quét từ khóa (khớp chuỗi con, phân biệt hoa thường) nên chỉ được đếm nếu trùng từ khóa |
 | `B7_viet_lai` | B7. Sau khi nhận được câu trả lời từ AI, bạn thường làm gì nhất? | Kiểu khác: nhị phân 0/1 cho từng phương án của câu CHỌN MỘT (chứa "Đọc lướt") | 0, 1 | Cùng hàm `_nhieu` với B1/B3/B6, nên thực chất là one-hot; mỗi người đúng một cột bằng 1 |
 | `B7_doi_chieu` | B7 | Như trên (chứa "So sánh" / "Đối chiếu") | 0, 1 | |
 | `B7_tiep_tuc` | B7 | Như trên (chứa "Tiếp tục gõ" / "Tiếp tục nhập") | 0, 1 | |
