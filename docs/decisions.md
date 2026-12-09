@@ -435,6 +435,11 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 
 - 4/12: mẫu chấm tay loại 9 người đã chấm thử (bộ chỉnh prompt AI; `rating_sample.py` mặc định loại ai có mục nhãn pilot trong `rating_items`; thay câu "đủ điều kiện vào mẫu chấm thật" ở mục 01/12; không xóa đợt chấm thử vì sẽ mất dấu).
 
+## Xóa toàn bộ dữ liệu nhãn thử hướng 2 (09/12/2026)
+- **Script:** `python scripts/delete_thu_data.py` (mặc định dry-run). Xóa mọi mã `data_label = thu` cùng `participants`, `behavior_answers`, `self_assessment`, `game_responses`, `scores` của chúng.
+- **Chốt an toàn:** giữ cả mã nếu có bản ghi con không mang nhãn `thu` hoặc đã có mục chấm, điểm chấm, điểm AI. Không đụng `that`, `pilot`, đợt chấm, `survey_clean`, `survey_form1`. `--apply` cần sao lưu mới hơn 24 giờ và gõ `XOA DU LIEU THU`.
+- **Đã chạy 09/12:** xóa 17 mã, 13 người, 13 form B, 13 bản C1–C5, 38 bài game.
+
 ## Kiểm chứng ngoài mẫu: mô hình hướng 1 trên hướng 2 (04/12/2026)
 - **Chuyển đặc trưng:** `src/sparkmind/h2_features.py` đổi mã hướng 2 thành chữ hướng 1 rồi gọi `cleaning.clean` (đủ 35 đặc trưng `DAC_TRUNG`: 31 hành vi + 4 biến nền). Lệnh: `python scripts/export_h2_features.py` (chỉ đọc; nhãn `that`, đã hoàn thành, A4 = 1 hoặc 2), rồi `python scripts/validate_h2.py`. File trong `outputs/h2_*`, không commit.
 - **Người chấm thử:** 9 người đã chấm thử VẪN NẰM trong kiểm chứng ngoài mẫu. Quyết định loại họ chỉ áp dụng cho mẫu chấm tay (họ dùng để chỉnh prompt AI); mô hình hướng 1 không học từ họ.
