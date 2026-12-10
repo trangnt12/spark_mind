@@ -495,3 +495,8 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 
 ## Giữ 4 biến nền trong 35 đặc trưng (07/12/2026)
 - **Quyết định:** giữ 4 biến nền trong 35 đặc trưng của mô hình (`lop_so`, `cap_hoc`, `A2_nu`, `A2_khac`). Mô tả trong đề án: 31 đặc trưng hành vi + 4 biến nền. `B4_1..B4_7` vào mô hình bằng điểm gốc, không đảo chiều (đã ghi ở mục "Mô hình" 23/11, nhắc lại để thống nhất). Bảng chi tiết: `docs/features.md`.
+
+## Game 1 bắt buộc ít nhất 1 ý (10/12/2026)
+- **Quy định mới:** game 1 phải có ít nhất 1 ý (`toi_thieu_y` trong `content/games/game1.json`) mới nộp được; giao diện và máy chủ cùng kiểm tra. Hết giờ mà chưa có ý nào thì không tự nộp, ô nhập vẫn mở.
+- **"Nộp trễ" (`over_time`) giữ nguyên:** nộp quá giới hạn hơn 15 giây mới tính trễ. Không thêm hay đổi cờ chống gian lận.
+- **Ghi vào báo cáo:** bài nộp trước khi bản này lên Render có thể không có ý nào (đếm ngày 10/12: 5 người, trong đó 2 người làm dở đã bị xóa cùng ngày); sau đó thì không. Người chưa có ý nào khi hết giờ có thêm thời gian để viết (nhận ra được qua `over_time` và `duration_sec`).

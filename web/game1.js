@@ -174,8 +174,13 @@ function veGame1(bd, nd) {
   const loi = h("div", { class: "loi an", role: "alert" });
   const o = h("input", { type: "text", maxlength: toiDa, autocomplete: "off", "aria-label": u.nhan_y_tuong });
   const ds = h("ul", { class: "ds-y" });
-  // Chữ đang gõ dở trong ô cũng được thêm vào trước khi nộp (kể cả khi hết giờ tự nộp)
-  const nut = nutGui(tt.ui.chung.nut_tiep_tuc, () => { themY(o, ds, toiDa); return nopGame1(loi); }, loi);
+  // Chữ đang gõ dở trong ô cũng được thêm vào trước khi nộp (kể cả khi hết giờ tự nộp).
+  // Chưa đủ số ý tối thiểu thì không nộp (kể cả khi hết giờ): ô nhập vẫn mở để viết tiếp.
+  const nut = nutGui(tt.ui.chung.nut_tiep_tuc, () => {
+    themY(o, ds, toiDa);
+    if (g1.cacY.length < nd.toi_thieu_y) return baoLoi(loi, u.thieu_y.replace("{min}", nd.toi_thieu_y));
+    return nopGame1(loi);
+  }, loi);
   chanOMuc(o);
   o.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); themY(o, ds, toiDa); } });
   document.addEventListener("visibilitychange", demRoiTab);

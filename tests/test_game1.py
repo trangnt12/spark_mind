@@ -84,6 +84,29 @@ def test_nop_khi_chua_bat_dau(client):
     assert c.post(f"{B}/submit", json=nop).status_code == 409
 
 
+def test_khong_nop_duoc_bai_trong(client):
+    """Không có ý nào (hoặc chỉ toàn khoảng trắng) thì từ chối, bài vẫn chưa nộp; viết thêm rồi nộp được."""
+    c, db = client
+    t = nguoi_moi(c, db)
+    c.post(f"{B}/start", json={"session_token": t})
+    nop = {"session_token": t, "paste_count": 0, "tab_leave_count": 0}
+    for y in ([], ["", "   "]):
+        assert c.post(f"{B}/submit", json={**nop, "ideas": y}).status_code == 422
+    assert db["game_responses"].find_one()["submitted_at"] is None
+    assert c.post(f"{B}/submit", json={**nop, "ideas": ["a"]}).status_code == 200
+    assert c.post(f"{B}/submit", json={**nop, "ideas": []}).status_code == 409
+
+
+def test_nop_trong_15_giay_sau_het_gio_khong_tinh_tre(client):
+    c, db = client
+    t = nguoi_moi(c, db)
+    c.post(f"{B}/start", json={"session_token": t})
+    db["game_responses"].update_one({}, {"$set": {"started_at": datetime.now() - timedelta(seconds=190)}})
+    nop = {"session_token": t, "ideas": ["a"], "paste_count": 0, "tab_leave_count": 0}
+    assert c.post(f"{B}/submit", json=nop).status_code == 200
+    assert db["game_responses"].find_one()["over_time"] is False
+
+
 def test_do_vat_chia_deu():
     do_vat = game1.noi_dung_game1()["do_vat"]
     dem = Counter(game_store.chon_do_vat(f"MA{i:05d}", do_vat)["id"] for i in range(3000))

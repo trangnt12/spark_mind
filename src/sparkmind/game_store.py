@@ -80,13 +80,15 @@ def bat_dau_game1(db, session_token: str, noi_dung: dict) -> dict:
     return kq
 
 
-def nop_game1(db, session_token: str, d: dict, gioi_han: int) -> dict:
+def nop_game1(db, session_token: str, d: dict, gioi_han: int, toi_thieu_y: int) -> dict:
     """Nộp game 1: làm sạch ý, server tự tính thời gian, mỗi người chỉ nộp một lần. Không chấm điểm."""
     nguoi = kho.tim_nguoi(db, session_token)
     bai = _tim_bai(db, nguoi)
     if not bai:
         raise kho.LoiNghiepVu(409, "Bạn chưa bắt đầu game 1.")
     y = lam_sach_y(d["ideas"])
+    if bai["submitted_at"] is None and len(y) < toi_thieu_y:   # bài trống không được nộp (đã nộp rồi thì báo 409 ở dưới)
+        raise kho.LoiNghiepVu(422, f"Bạn viết ít nhất {toi_thieu_y} ý nhé.")
     luc_nop = bay_gio()
     giay = (luc_nop - bai["started_at"]).total_seconds()
     gia_tri = {"answer": {"ideas": y, "n_ideas": len(y)}, "answer_length": sum(len(i) for i in y),

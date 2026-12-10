@@ -4,7 +4,7 @@
   "thoi_gian_giay": 180,
   "gioi_thieu": {
     "nhiem_vu": ["Bạn sẽ thấy một đồ vật quen thuộc. Hãy nghĩ ra càng nhiều cách dùng KHÁC với cách dùng thông thường của nó càng tốt."],
-    "cach_choi": ["Mỗi ý một dòng, viết ngắn gọn.", "Gõ ý vào ô rồi bấm \"Thêm\"; hết giờ thì bài được nộp tự động."],
+    "cach_choi": ["Mỗi ý một dòng, viết ngắn gọn.", "Gõ ý vào ô rồi bấm \"Thêm\"; hết giờ thì bài được nộp tự động (cần có ít nhất 1 ý)."],
     "luu_y": ["Không cần ý nào cũng nghiêm túc, miễn là có thể thực hiện được."],
     "thoi_gian": ["3 phút (có đồng hồ đếm ngược)."]
   },
