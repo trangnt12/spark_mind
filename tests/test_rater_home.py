@@ -142,11 +142,11 @@ def test_slide_dung_chu_da_chot():
                                                     "Phần 1: chọn nhóm thế nào", "Phần 2: chấm điểm ý tưởng", "Bảng mốc điểm", "Ví dụ minh họa (không phải bài thật)",
                                                     "Cách dùng trang chấm", "Bảo mật và đạo đức"]
     van_ban = "\n".join(chuoi_cua(hd))
-    for cau in ["Nghỉ ngắn sau vài bài để điểm không bị lệch do mệt.", "Chấm từng ý độc lập: đừng để một ý hay làm bạn cho điểm cao các ý còn lại của cùng bài.", "Cấm bán mọi đồ nhựa trên cả nước.", "Mức 2 và 4 là mức trung gian giữa các mốc bên cạnh.",
+    for cau in ["Nghỉ ngắn sau vài bài để điểm không bị lệch do mệt.", "Chấm từng ý độc lập: đừng để một ý hay làm bạn cho điểm cao các ý còn lại của cùng bài.", "Cấm bán mọi đồ nhựa trên cả nước.", "Khả thi có mô tả riêng cho từng mức.",
                 "Không cần biết trước về AI hay thống kê, chỉ cần đọc kỹ và chấm theo mô tả.", "Đây chỉ là ví dụ để hiểu cách dùng ba tiêu chí độc lập"]:
         assert cau in van_ban
     vd = next(k for s in hd["slides"] for k in s["khoi"] if k["loai"] == "vi_du")
-    assert [y["goi_y"] for y in vd["y_tuong"]] == [[1, 1, 5], [4, 4, 4], [3, 4, 1]]
+    assert [y["goi_y"] for y in vd["y_tuong"]] == [[1, 1, 5], [4, 4, 3], [3, 4, 1]]
     assert not any(re.search(r"\d+\s*giờ|\d+\s*phút", c) for c in chuoi_cua(hd["thoi_gian"]))   # không viết cứng số giờ
 
 

@@ -8,12 +8,13 @@ import re
 
 from . import config, rating_content as nd
 
-PROMPT_VERSION = "v0"   # đổi khi sửa prompt hoặc file quy ước; v0 là bản chỉnh trên pilot, dự kiến khóa 13/12/2026
+PROMPT_VERSION = "v1"   # đã khóa 13/12/2026 (docs/decisions.md); sửa prompt, hướng dẫn chấm hay file quy ước thì phải tăng phiên bản
 CHE = "[đã ẩn]"
 TRUONG_GUI = {"g1": ("do_vat", "cong_dung"), "g3": ("tinh_huong", "ai_goc", "y_tuong")}   # danh sách trắng
 NHAN_TRUONG = {"do_vat": "Đồ vật", "cong_dung": "Ý của người chơi", "tinh_huong": "Tình huống",
                "ai_goc": "Câu trả lời gốc của AI", "y_tuong": "Ý tưởng của người chơi"}
-SLIDE_THEO_TASK = {"g1": ("p1_nhom", "p1_chon"), "g3": ("p2", "bang_moc", "vi_du")}   # các slide của rater_guide.json dùng cho từng game
+SLIDE_CHUNG = ("quy_tac", "bao_mat")   # slide "Quy tắc chung" và "Bảo mật": gửi cho cả hai game
+SLIDE_THEO_TASK = {"g1": SLIDE_CHUNG + ("p1_nhom", "p1_chon"), "g3": SLIDE_CHUNG + ("p2", "bang_moc", "vi_du")}   # các slide của rater_guide.json dùng cho từng game
 RE_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 RE_SDT = re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.\-]?\d){8,10}(?!\d)")
 
@@ -71,7 +72,7 @@ def huong_dan_nguyen_van(task: str) -> str:
 
 
 def quy_uoc(task: str) -> str:
-    """Đoạn quy ước bổ sung của đúng game (đọc từ content/ai_scoring_conventions_v0.md, tách theo tiêu đề '## Phần')."""
+    """Đoạn quy ước bổ sung của đúng game (đọc từ content/ai_scoring_conventions_<phiên bản>.md, tách theo tiêu đề '## Phần')."""
     chu = (config.ROOT / "content" / f"ai_scoring_conventions_{PROMPT_VERSION}.md").read_text(encoding="utf-8")
     phan = re.split(r"(?m)^## ", chu)
     return next(p for p in phan if p.startswith("Phần 1" if task == "g1" else "Phần 2")).strip()
@@ -86,7 +87,8 @@ def _quy_tac_dau_ra(task: str) -> str:
 
 def dung_system(task: str) -> str:
     vai = ("Bạn là một người chấm độc lập cho nghiên cứu SparkMind về tư duy sáng tạo của sinh viên Việt Nam. "
-           "Bạn chấm từng mục riêng, theo đúng hướng dẫn chấm dưới đây (chính là hướng dẫn mà các người chấm là người thật đang dùng).")
+           "Bạn chấm từng mục riêng, theo đúng hướng dẫn chấm dưới đây (chính là hướng dẫn mà các người chấm là người thật đang dùng). "
+           "Những dòng nói về thao tác của người chấm (chấm một mình, không dùng AI, ô Ghi chú, báo người phụ trách, liên hệ) không áp dụng cho bạn.")
     return "\n\n".join([vai, "# HƯỚNG DẪN CHẤM\n" + huong_dan_nguyen_van(task),
                         "# QUY ƯỚC BỔ SUNG\n" + quy_uoc(task), "# QUY TẮC ĐẦU RA\n" + _quy_tac_dau_ra(task)])
 

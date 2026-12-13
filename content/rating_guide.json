@@ -1,25 +1,25 @@
 {
-  "_ghi_chu": "Hướng dẫn cho người chấm (trang /rate). Nhóm công dụng A–H lấy từ docs/rubric_game1.md (mục c), đúng thứ tự bảng. Bảng mốc game 3 do Trang chốt 26/11/2026 (mốc 1, 3, 5 có mô tả; 2 và 4 là mức trung gian). Mã nhóm/tiêu chí ở đây là nguồn duy nhất: server kiểm tra điểm theo file này.",
+  "_ghi_chu": "Hướng dẫn cho người chấm (trang /rate), theo Hướng dẫn chấm v1 (13/12/2026), dùng chung cho người chấm và AI. Mã nhóm/tiêu chí ở đây là nguồn duy nhất: server kiểm tra điểm theo file này.",
   "game1": {
     "tieu_de": "Game 1: xếp ý vào nhóm công dụng",
-    "mo_ta": "Mỗi mục là MỘT ý của người chơi cho đồ vật được nêu. Hãy chọn đúng MỘT nhóm công dụng phù hợp nhất. Chọn X khi ý không chấm được (vô nghĩa, chỉ lặp lại tên đồ vật, không phải một cách dùng).",
+    "mo_ta": "Mỗi mục là MỘT ý của người chơi cho đồ vật được nêu. Hãy chọn đúng MỘT nhóm theo mục đích chính mà người viết muốn dùng vật được tạo ra. Chọn X khi ý không chấm được. Chọn H (Khác) hoặc X thì phải ghi lý do.",
     "nhom": [
       {
         "ma": "A",
         "ten": "Xây dựng",
-        "vi_du": "Xây bếp, lót đường",
+        "vi_du": "Xây bếp, làm đường, xây tường",
         "ten_ngan": "Xây dựng"
       },
       {
         "ma": "B",
         "ten": "Trang trí",
-        "vi_du": "Làm chặn sách để trang trí, xếp thành bồn hoa",
+        "vi_du": "Làm đồ trang trí, xếp thành bồn hoa",
         "ten_ngan": "Trang trí"
       },
       {
         "ma": "C",
         "ten": "Đồ dùng gia đình",
-        "vi_du": "Kê nồi, chặn cửa",
+        "vi_du": "Kê nồi, chặn cửa; đồ nội thất như ghế, kệ, chân bàn, chỗ để chân",
         "ten_ngan": "Gia dụng"
       },
       {
@@ -43,20 +43,20 @@
       {
         "ma": "G",
         "ten": "Đựng và chứa",
-        "vi_du": "Khoét làm chậu cây nhỏ",
+        "vi_du": "Làm chậu, hộp đựng đồ",
         "ten_ngan": "Đựng – chứa"
       },
       {
         "ma": "H",
         "ten": "Khác",
-        "vi_du": "Ý có nghĩa nhưng không xếp được vào nhóm nào ở trên",
+        "vi_du": "Cách dùng hợp lý, có nghĩa nhưng không thuộc nhóm nào từ A đến G",
         "ten_ngan": "Khác"
       }
     ],
     "khong_cham_duoc": {
       "ma": "X",
       "ten": "Không chấm được",
-      "mo_ta": "Ý vô nghĩa, chỉ là tên đồ vật, hoặc không phải một cách dùng.",
+      "mo_ta": "Để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không thể hiện cách dùng cụ thể; chỉ nhắc lại công dụng thông thường đã nêu trong đề bài; có thông tin cá nhân hoặc nội dung không phù hợp. Phải ghi lý do.",
       "ten_ngan": "Không chấm được"
     },
     "ly_do_h": {
@@ -68,46 +68,46 @@
   },
   "game3": {
     "tieu_de": "Game 3: chấm ý tưởng so với bản gốc của AI",
-    "mo_ta": "Mỗi mục có một tình huống, câu trả lời gốc của AI (nền xám) và ý tưởng của người chơi. Chấm ba tiêu chí ĐỘC LẬP nhau, mỗi tiêu chí từ 1 đến 5 (mốc 2 và 4 là mức trung gian giữa các mốc nêu rõ). Không tính độ dài hay chính tả. Chọn X khi không chấm được (ví dụ bài trống hoặc không hiểu).",
+    "mo_ta": "Mỗi mục có một tình huống, câu trả lời gốc của AI (nền xám) và ý tưởng của người chơi. Chấm ba tiêu chí, mỗi tiêu chí từ 1 đến 5. Không dựa vào độ dài, cách diễn đạt hay lỗi chính tả. Chọn X khi không chấm được và phải ghi lý do.",
     "tieu_chi": [
       {
         "ma": "them_y_moi",
         "ten": "Thêm ý mới",
-        "hoi": "Ý của người chơi có thêm điều gì mà bản gốc của AI chưa có?",
+        "hoi": "Ý của người chơi có bổ sung hoạt động, chi tiết hoặc cách thực hiện nào mới so với bản gốc không?",
         "moc": {
-          "1": "Không có ý mới, chỉ nhắc lại bản gốc",
-          "2": "Mức trung gian",
-          "3": "Có một ý mới rõ nhưng đơn giản, phổ biến",
-          "4": "Mức trung gian",
-          "5": "Nhiều ý mới đáng chú ý, mở ra hướng mới"
+          "1": "Không bổ sung nội dung mới hoặc chỉ nhắc lại ý tưởng ban đầu",
+          "2": "Không bổ sung nội dung mới hoặc chỉ nhắc lại ý tưởng ban đầu",
+          "3": "Có bổ sung một ý mới rõ ràng nhưng còn đơn giản, chưa nhiều chi tiết",
+          "4": "Có thêm hoạt động, chi tiết hoặc cách thực hiện mới, rõ ràng và có ý nghĩa",
+          "5": "Có thêm hoạt động, chi tiết hoặc cách thực hiện mới, rõ ràng và có ý nghĩa"
         },
         "hoi_ngan": "Bản gốc chưa có điều gì?"
       },
       {
         "ma": "khac_goc",
         "ten": "Khác bản gốc AI",
-        "hoi": "Cách tiếp cận của người chơi khác bản gốc của AI đến mức nào?",
+        "hoi": "Câu trả lời thay đổi đến mức nào so với ý tưởng ban đầu?",
         "moc": {
-          "1": "Gần như giống bản gốc",
-          "2": "Mức trung gian",
-          "3": "Giữ khung cũ nhưng đổi một phần đáng kể",
-          "4": "Mức trung gian",
-          "5": "Cách tiếp cận hoàn toàn khác"
+          "1": "Gần như giữ nguyên ý tưởng ban đầu, chỉ đổi vài từ ngữ hoặc chi tiết nhỏ",
+          "2": "Gần như giữ nguyên ý tưởng ban đầu, chỉ đổi vài từ ngữ hoặc chi tiết nhỏ",
+          "3": "Thay đổi một phần đáng kể nhưng vẫn giữ phần lớn nội dung gốc",
+          "4": "Thay đổi rõ rệt về cách thực hiện, người tham gia hoặc cách tổ chức",
+          "5": "Thay đổi rõ rệt về cách thực hiện, người tham gia hoặc cách tổ chức"
         },
         "hoi_ngan": "Cách làm khác bản gốc đến đâu?"
       },
       {
         "ma": "kha_thi",
         "ten": "Khả thi",
-        "hoi": "Ý tưởng có làm được trong thực tế của một trường hoặc một nhóm học sinh, sinh viên không?",
+        "hoi": "Ý tưởng có thực hiện được trong thực tế không và cách làm có rõ ràng không?",
         "moc": {
-          "1": "Không làm được hoặc không rõ cách làm",
-          "2": "Mức trung gian",
-          "3": "Làm được nếu có thêm điều kiện",
-          "4": "Mức trung gian",
-          "5": "Làm được ngay, cách làm rõ ràng"
+          "1": "Không thể thực hiện được hoặc không hiểu rõ cách thực hiện",
+          "2": "Có thể thực hiện nhưng cần thay đổi rất nhiều mới làm được",
+          "3": "Làm được nếu đáp ứng thêm điều kiện như xin phép hoặc có kinh phí",
+          "4": "Làm được, chỉ cần chuẩn bị thêm hoặc có chi phí nhỏ",
+          "5": "Làm được ngay, cách làm rõ ràng và không cần chuẩn bị nhiều"
         },
-        "hoi_ngan": "Trường hoặc nhóm sinh viên làm được không?"
+        "hoi_ngan": "Làm được trong thực tế không?"
       }
     ],
     "khong_cham_duoc": {

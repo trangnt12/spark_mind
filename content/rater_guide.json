@@ -34,11 +34,11 @@
           "muc": [
             "Chấm một mình, không bàn điểm với người chấm khác cho đến khi cả hai đã nộp xong.",
             "Không dùng công cụ AI để chấm hộ hoặc gợi ý điểm.",
-            "Không đoán người viết là ai, tuổi hay giới tính.",
+            "Không tự suy đoán ý định người viết nếu câu trả lời không thể hiện rõ; cũng không đoán họ là ai, tuổi hay giới tính.",
             "Chấm từng ý độc lập: đừng để một ý hay làm bạn cho điểm cao các ý còn lại của cùng bài.",
-            "Chấm theo nội dung, không theo độ dài hay chính tả, trừ khi không hiểu được.",
+            "Chấm dựa trên nội dung và ý nghĩa, không dựa vào độ dài, cách diễn đạt hay lỗi chính tả. Đọc kỹ rồi chọn phương án phù hợp nhất.",
             "Dùng cả thang 1 đến 5, đừng chỉ cho điểm 3. Không chắc thì chọn điểm gần nhất và ghi một dòng ghi chú.",
-            "Không chấm được (để trống, không hiểu, không liên quan) thì chọn X.",
+            "Không chấm được (để trống, vô nghĩa, không liên quan, có thông tin cá nhân như họ tên, số điện thoại, địa chỉ, hoặc nội dung không phù hợp) thì chọn X. Chọn H (Khác) hoặc X bắt buộc ghi lý do ngắn gọn, dựa trên nội dung câu trả lời; với X, ghi ở ô Ghi chú.",
             "Nghỉ ngắn sau vài bài để điểm không bị lệch do mệt."
           ]
         }
@@ -51,7 +51,7 @@
       "khoi": [
         {
           "loai": "doan",
-          "chu": "Bạn thấy tên đồ vật và các ý của người chơi, ví dụ \"Viên gạch: Xếp thành bồn hoa trồng rau\". Với mỗi ý, chọn đúng một nhóm theo mục đích chính của công dụng. Không chấm hay dở."
+          "chu": "Bạn thấy tên đồ vật và các ý của người chơi, ví dụ \"Viên gạch: Xếp thành bồn hoa\". Với mỗi ý, chọn đúng một nhóm theo mục đích chính mà người viết muốn dùng vật được tạo ra. Không chấm hay dở."
         },
         {
           "loai": "bang_nhom"
@@ -66,10 +66,15 @@
         {
           "loai": "ds",
           "muc": [
-            "Ý thuộc hai nhóm thì chọn nhóm theo mục đích chính người viết nêu. Ví dụ \"làm chậu cây để trang trí ban công\" là B (trang trí), không phải G (đựng chứa).",
-            "Ý đa mục đích (\"làm kệ sách và trang trí\") thì chọn mục đích đứng trước.",
-            "Mỗi ý chấm riêng, kể cả khi nhiều ý gần giống nhau.",
-            "H là ý có nghĩa nhưng không thuộc nhóm nào từ A đến G (ví dụ: làm bùa may mắn). X là không phải một cách dùng hoặc không hiểu được (ví dụ: chỉ ghi lại tên đồ vật, \"tốt\", để trống). Không tự thêm nhóm mới; thấy nhiều ý cùng dạng mà không có nhóm thì chọn H và ghi chú."
+            "\"Làm chậu cây để trang trí ban công\": chọn B vì mục đích chính là trang trí.",
+            "\"Khoét làm chậu cây nhỏ\": chọn G vì người viết không nêu mục đích cụ thể, nên chọn theo công dụng của vật được tạo ra.",
+            "\"Kê nồi, cũng có thể làm đồ trang trí\": chọn C vì mục đích được nêu trước là kê nồi.",
+            "Làm bồn hoa hoặc xếp vật liệu thành bồn hoa: chọn B vì mục đích chính là tạo không gian trang trí.",
+            "Nhóm A chỉ dùng khi mục đích chính là xây dựng công trình như bếp, đường, tường...",
+            "Đồ nội thất như ghế, kệ, chân bàn, chỗ để chân...: chọn C.",
+            "Câu trả lời có nghĩa, là cách sử dụng hợp lý nhưng không thuộc nhóm nào từ A đến G: chọn H (Khác) và ghi lý do.",
+            "Chọn X khi: để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không thể hiện cách dùng cụ thể; chỉ nhắc lại công dụng thông thường đã nêu sẵn trong đề; có thông tin cá nhân hoặc nội dung không phù hợp.",
+            "Ghi lý do khi chọn X, ví dụ: \"Câu trả lời chỉ nêu tên đồ vật, không mô tả cách sử dụng\"."
           ]
         }
       ]
@@ -81,7 +86,22 @@
       "khoi": [
         {
           "loai": "doan",
-          "chu": "Bạn thấy một tình huống, câu trả lời gốc của AI, và ý tưởng người chơi viết để làm tốt hơn bản gốc. Bạn cho ba điểm riêng, mỗi điểm từ 1 đến 5: Thêm ý mới (có thêm điều gì bản gốc chưa có), Khác bản gốc (cách tiếp cận khác xa đến đâu), Khả thi (làm được trong thực tế của trường hoặc nhóm sinh viên không). Ba điểm độc lập nhau: một ý rất mới vẫn có thể không khả thi."
+          "chu": "Bạn thấy một tình huống, câu trả lời gốc của AI, và ý tưởng người chơi viết để làm tốt hơn bản gốc. Bạn cho ba điểm riêng, mỗi điểm từ 1 đến 5: Thêm ý mới (bổ sung hoạt động, chi tiết hoặc cách làm mới), Khác bản gốc (thay đổi đến đâu so với ý ban đầu), Khả thi (làm được trong thực tế không, cách làm có rõ không)."
+        },
+        {
+          "loai": "doan",
+          "dam": "Phân biệt hai tiêu chí đầu:",
+          "chu": "ý tưởng ban đầu là \"Nhà trường tổ chức ngày hội\". \"Học sinh tự tổ chức ngày hội theo từng nhóm\" đổi người thực hiện, nên Khác bản gốc được đánh giá cao. \"Thêm gian hàng đổi sách cũ vào ngày hội\" có thêm hoạt động mới, nên Thêm ý mới được đánh giá cao."
+        },
+        {
+          "loai": "ds",
+          "muc": [
+            "Ý chỉ nhắc lại hoặc đổi rất ít so với bản gốc: Thêm ý mới và Khác bản gốc không được quá 2 điểm.",
+            "Chỉ cho 4 đến 5 khi câu trả lời thật sự có nội dung mới hoặc thay đổi rõ ràng.",
+            "Ý có nhiều hoạt động: đánh giá toàn bộ ý tưởng, không chỉ chọn phần dễ làm nhất.",
+            "Khả thi: nếu một hoạt động khó hơn đáng kể so với các hoạt động còn lại thì giảm 1 điểm so với mức đánh giá ban đầu của cả ý. Điểm sau khi giảm không thấp hơn 1.",
+            "Chọn X khi: chỉ nhận xét mà không đề xuất cụ thể (ví dụ \"Ý tưởng này hay\"); để trống, vô nghĩa hoặc không liên quan; có thông tin cá nhân hoặc nội dung không phù hợp. Phải ghi lý do ở ô Ghi chú."
+          ]
         }
       ]
     },
@@ -95,7 +115,7 @@
         },
         {
           "loai": "ghi_chu",
-          "chu": "Mức 2 và 4 là mức trung gian giữa các mốc bên cạnh."
+          "chu": "Thêm ý mới và Khác bản gốc được mô tả theo ba dải: 1–2, 3 và 4–5. Khả thi có mô tả riêng cho từng mức."
         },
         {
           "loai": "doan",
@@ -127,11 +147,11 @@
             {
               "ten": "Ý tưởng B",
               "noi_dung": "Sinh viên mang cốc riêng được giảm giá mỗi ly, căng tin cộng điểm rèn luyện cho người dùng cốc riêng.",
-              "nhan_xet": "Có ý mới có chiều sâu, cách tiếp cận khác, làm được với điều kiện thông thường.",
+              "nhan_xet": "Có ý mới rõ và nhiều chi tiết, cách làm khác bản gốc, làm được nếu được trường đồng ý.",
               "goi_y": [
                 4,
                 4,
-                4
+                3
               ]
             },
             {
@@ -176,7 +196,7 @@
           "muc": [
             "Không sao chép, chụp màn hình, gửi hoặc đăng câu trả lời ở bất kỳ đâu.",
             "Không cố tìm hiểu người trả lời là ai. Nếu một ý vô tình chứa tên, số điện thoại hay thông tin cá nhân, chọn X và báo người phụ trách, không nhắc lại nội dung.",
-            "Nội dung gây khó chịu (bạo lực, xúc phạm): bạn có thể chọn X cho mục đó và bỏ qua.",
+            "Nội dung không phù hợp (bạo lực, xúc phạm...): chọn X cho mục đó và ghi lý do ngắn.",
             "Cảm ơn bạn! Nếu có thắc mắc, liên hệ người phụ trách nghiên cứu."
           ]
         }

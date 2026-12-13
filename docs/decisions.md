@@ -510,3 +510,6 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Quyết định:** tắt log truy cập từ nay; log cũ trên Render có thể còn chứa IP trong thời gian lưu của Render.
 - **Cách làm:** thêm `--no-access-log` vào Start Command (README; sửa tay trong Render > Settings). Code ứng dụng không ghi IP gốc ra log (kiểm ngày 13/12).
 - **Giờ deploy:** **[CHỜ]**
+
+## Khóa prompt AI v1 (13/12/2026)
+- **13/12/2026: khóa prompt AI `v1`** (Hướng dẫn chấm v1 trong `content/rating_guide.json`, `content/rater_guide.json`, `content/ai_scoring_conventions_v1.md`). Lý do: người chấm và AI phải dùng cùng một bộ quy tắc, bỏ các quy ước v0 trái hướng dẫn (nhóm theo vật tạo ra, "bồn" là A, ý nhận xét cho 1 điểm), và khóa trước khi chạy toàn bộ. Thay câu "X không cần lý do" (02/12): hướng dẫn yêu cầu ghi lý do khi chọn X (ở ô Ghi chú; web chưa bắt buộc).
