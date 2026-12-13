@@ -176,7 +176,9 @@ Dùng gói miễn phí (512MB RAM), nên chỉ cài thư viện server cần (`r
 | Mục | Giá trị |
 |---|---|
 | Build Command | `pip install -r requirements-server.txt` |
-| Start Command | `uvicorn server.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"` |
+| Start Command | `uvicorn server.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*" --no-access-log` |
+
+`--no-access-log` tắt nhật ký truy cập của uvicorn (mỗi dòng có địa chỉ IP người dùng), khớp chữ đồng ý "không lưu địa chỉ gốc". Không có `render.yaml` hay `Procfile`, nên Start Command phải sửa tay trong Render (Settings > Start Command). Log cũ trên Render có thể còn chứa IP trong thời gian Render lưu log. Deploy bản tắt log: **[CHỜ]** giờ.
 
 Biến môi trường (đặt ở tab Environment của Render, **không** commit):
 

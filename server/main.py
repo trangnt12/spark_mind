@@ -2,7 +2,7 @@
 3 trò chơi, trang kết quả), quản trị và chấm điểm, /health.
 
 Chạy thử trên máy:  uvicorn server.main:app --reload
-Chạy trên Render:   uvicorn server.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+Chạy trên Render:   uvicorn server.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*" --no-access-log
 """
 import hmac
 import logging
