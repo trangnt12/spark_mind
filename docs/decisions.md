@@ -500,3 +500,8 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Quy định mới:** game 1 phải có ít nhất 1 ý (`toi_thieu_y` trong `content/games/game1.json`) mới nộp được; giao diện và máy chủ cùng kiểm tra. Hết giờ mà chưa có ý nào thì không tự nộp, ô nhập vẫn mở.
 - **"Nộp trễ" (`over_time`) giữ nguyên:** nộp quá giới hạn hơn 15 giây mới tính trễ. Không thêm hay đổi cờ chống gian lận.
 - **Ghi vào báo cáo:** bài nộp trước khi bản này lên Render có thể không có ý nào (đếm ngày 10/12: 5 người, trong đó 2 người làm dở đã bị xóa cùng ngày); sau đó thì không. Người chưa có ý nào khi hết giờ có thêm thời gian để viết (nhận ra được qua `over_time` và `duration_sec`).
+
+## Game 1: ý tối thiểu 3 ký tự, hai cờ tham khảo (13/12/2026)
+- **Ý hợp lệ:** dài ít nhất `toi_thieu_ky_tu_moi_y` = 3 ký tự, không tính khoảng trắng (`content/games/game1.json`). Cần đủ `toi_thieu_y` ý hợp lệ mới nộp được. Ý ngắn hơn vẫn được lưu và vẫn tính trong `n_ideas`; không chặn ý trùng.
+- **Hai cờ CHỈ THAM KHẢO, không tính vào `flag_count`** (bổ sung câu "không thêm hay đổi cờ" ngày 10/12): `nop_tre:game1` (bài có dấu `nop_tre`, ghi khi nộp quá giờ hơn 15 giây) và `game1_trong:game1` (bài cũ có 0 ý). Cờ cũ và ngưỡng giữ nguyên.
+- **Bài cũ không bị sửa.** Bài nộp trễ trước thay đổi này không có dấu `nop_tre` (xem `over_time`).

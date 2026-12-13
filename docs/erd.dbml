@@ -136,8 +136,8 @@ Table participants {
   completed_at datetime [note: 'gán MỘT LẦN (không ghi đè) khi đã nộp đủ mọi game trong config.GAME_BAT_BUOC (hiện 1, 2, 3); trống = chưa hoàn thành']
   sua_luc datetime [note: 'lần sửa phần A gần nhất (nút Quay lại); trống nếu chưa sửa']
   so_lan_sua int [note: 'số lần sửa phần A']
-  flags "varchar[]" [note: 'cờ chống gian lận, mỗi cờ dạng mã:bước. Mã: lam_qua_nhanh | mot_dap_an | bi_gian_doan | game2_chon_het_hoac_khong | copy_ai_goc; bước: form_b | khoi_c | game1 | game2 | game3. Chỉ hướng 2. Tính lại toàn bộ mỗi lần nộp một bước (flags_store.py) hoặc bằng scripts/compute_flags.py. KHÔNG được làm biến mô hình']
-  flag_count int [note: 'số cờ KHÔNG tính cờ tham khảo (bi_gian_doan, game2_chon_het_hoac_khong). KHÔNG được làm biến mô hình']
+  flags "varchar[]" [note: 'cờ chống gian lận, mỗi cờ dạng mã:bước. Mã: lam_qua_nhanh | mot_dap_an | bi_gian_doan | game2_chon_het_hoac_khong | copy_ai_goc | nop_tre | game1_trong; bước: form_b | khoi_c | game1 | game2 | game3. Chỉ hướng 2. Tính lại toàn bộ mỗi lần nộp một bước (flags_store.py) hoặc bằng scripts/compute_flags.py. KHÔNG được làm biến mô hình']
+  flag_count int [note: 'số cờ KHÔNG tính cờ tham khảo (bi_gian_doan, game2_chon_het_hoac_khong, nop_tre, game1_trong). KHÔNG được làm biến mô hình']
   indexes {
     code_id [unique]
     email
@@ -202,6 +202,7 @@ Table game_responses {
   answer_length int [note: 'game 3: tổng số ký tự các tình huống']
   started_at datetime [note: 'do SERVER ghi khi bắt đầu game']
   over_time bool [note: 'nộp trễ quá 15 giây so với giới hạn']
+  nop_tre bool [note: 'chỉ game 1: true khi nộp quá giờ hơn 15 giây (từ 13/12/2026); bài khác không có trường này']
   submitted_at datetime [note: 'null = chưa nộp. Game 3: gán khi nộp bài (một lần, cả 2 tình huống)']
   indexes { (participant_id, game) [unique] }
 }

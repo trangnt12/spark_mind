@@ -97,8 +97,8 @@ def test_bi_gian_doan_khong_tinh_vao_flag_count():
 
 def test_moi_co_co_the_deu_hop_le():
     tat_ca = flags.tat_ca_co_co_the()
-    assert len(tat_ca) == 11 and len(set(tat_ca)) == 11
-    assert {flags.ma_co(c) for c in tat_ca} == {"lam_qua_nhanh", "mot_dap_an", "bi_gian_doan", "copy_ai_goc", "game2_chon_het_hoac_khong"}
+    assert len(tat_ca) == 13 and len(set(tat_ca)) == 13
+    assert {flags.ma_co(c) for c in tat_ca} == {"lam_qua_nhanh", "mot_dap_an", "bi_gian_doan", "copy_ai_goc", "game2_chon_het_hoac_khong", "nop_tre", "game1_trong"}
 
 
 # ---------- Qua API: lưu số đo, gắn cờ, không lộ cho người chơi ----------
@@ -189,7 +189,7 @@ def test_game_nop_qua_nhanh_gan_co(client):
     c, db = client
     t = vao(c, db)
     c.post("/api/research/game1/start", json={"session_token": t})
-    r1 = c.post("/api/research/game1/submit", json={"session_token": t, "ideas": ["a"], "paste_count": 0, "tab_leave_count": 0})
+    r1 = c.post("/api/research/game1/submit", json={"session_token": t, "ideas": ["kê bàn"], "paste_count": 0, "tab_leave_count": 0})
     assert r1.status_code == 200
     c.post("/api/research/game2/start", json={"session_token": t})
     assert c.post("/api/research/game2/submit", json={"session_token": t, "chon": []}).status_code == 200

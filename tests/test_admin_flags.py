@@ -31,7 +31,7 @@ def test_registry_hop_le_va_co_cot_loc_co():
     p = reg.BANG["participants"]
     assert {"flag_count", "flags"} <= {k for k, *_ in p["cot"]}
     loc = {k: lc for k, _, _, lc in p["loc"]}
-    assert "flag_count" in loc and set(loc["flags"]) == set(reg.LUA_CHON_CO) and len(loc["flags"]) == 11 and "game2_chon_het_hoac_khong:game2" in loc["flags"]
+    assert "flag_count" in loc and set(loc["flags"]) == set(reg.LUA_CHON_CO) and len(loc["flags"]) == 13 and "game2_chon_het_hoac_khong:game2" in loc["flags"]
 
 
 def test_thong_ke_so_nguoi_bi_tung_co_va_gian_doan_khong_vao_so_sanh(db, ba_nguoi):
@@ -40,7 +40,7 @@ def test_thong_ke_so_nguoi_bi_tung_co_va_gian_doan_khong_vao_so_sanh(db, ba_nguo
     assert c["theo_co"] == {"lam_qua_nhanh:form_b": 1, "bi_gian_doan:khoi_c": 1, "bi_gian_doan:form_b": 1}
     assert c["theo_ma"] == {"lam_qua_nhanh": 1, "bi_gian_doan": 2}
     assert c["co_it_nhat_mot"] == 1 and c["khong_co"] == 2     # người chỉ bị bi_gian_doan vẫn tính là "không có cờ"
-    assert c["tham_khao"] == ["bi_gian_doan", "game2_chon_het_hoac_khong"]
+    assert c["tham_khao"] == ["bi_gian_doan", "game2_chon_het_hoac_khong", "nop_tre", "game1_trong"]
 
 
 def test_thong_ke_dem_nguoi_khong_dem_co(db):

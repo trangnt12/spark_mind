@@ -35,7 +35,6 @@ def bat_dau(body: BatDauGameBody, db=Depends(lay_db_nghien_cuu)):
 
 @router.post("/submit")
 def nop(body: NopGame1Body, db=Depends(lay_db_nghien_cuu)):
-    nd = noi_dung_game1()
-    kq = chay(game_store.nop_game1, db, body.session_token, body.model_dump(), nd["thoi_gian_giay"], nd["toi_thieu_y"])
+    kq = chay(game_store.nop_game1, db, body.session_token, body.model_dump(), noi_dung_game1())
     flags_store.cap_nhat_co_theo_token(db, body.session_token)   # gắn cờ (nếu có); không báo gì cho người chơi
     return kq

@@ -1,4 +1,7 @@
 """Kiểm tra game 1: bắt đầu hai lần, nộp một lần, nộp trễ, thiếu token, chia đồ vật, A4/B1/B3, content."""
+import json
+import shutil
+import subprocess
 import sys
 from collections import Counter
 from datetime import datetime, timedelta
@@ -11,7 +14,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from server import game1, main, research  # noqa: E402
-from sparkmind import config, game_store, research_store as kho  # noqa: E402
+from sparkmind import config, flags, flags_store, game_store, research_store as kho  # noqa: E402
 from tests.test_research import BAT_DAU, HANH_VI  # noqa: E402
 
 B = "/api/research/game1"
@@ -48,7 +51,7 @@ def test_thieu_hoac_sai_token(client):
     c, _ = client
     assert c.post(f"{B}/start", json={}).status_code == 422
     assert c.post(f"{B}/start", json={"session_token": "sai"}).status_code == 401
-    nop = {"session_token": "sai", "ideas": ["a"], "paste_count": 0, "tab_leave_count": 0}
+    nop = {"session_token": "sai", "ideas": ["làm ghế"], "paste_count": 0, "tab_leave_count": 0}
     assert c.post(f"{B}/submit", json=nop).status_code == 401
 
 
@@ -72,7 +75,7 @@ def test_nop_tre_van_nhan_va_ghi_co(client):
     t = nguoi_moi(c, db)
     c.post(f"{B}/start", json={"session_token": t})
     db["game_responses"].update_one({}, {"$set": {"started_at": datetime.now() - timedelta(seconds=300)}})
-    nop = {"session_token": t, "ideas": ["a"], "paste_count": 0, "tab_leave_count": 0}
+    nop = {"session_token": t, "ideas": ["làm ghế"], "paste_count": 0, "tab_leave_count": 0}
     assert c.post(f"{B}/submit", json=nop).status_code == 200
     d = db["game_responses"].find_one()
     assert d["over_time"] is True and d["duration_sec"] >= 300
@@ -80,7 +83,7 @@ def test_nop_tre_van_nhan_va_ghi_co(client):
 
 def test_nop_khi_chua_bat_dau(client):
     c, db = client
-    nop = {"session_token": nguoi_moi(c, db), "ideas": ["a"], "paste_count": 0, "tab_leave_count": 0}
+    nop = {"session_token": nguoi_moi(c, db), "ideas": ["làm ghế"], "paste_count": 0, "tab_leave_count": 0}
     assert c.post(f"{B}/submit", json=nop).status_code == 409
 
 
@@ -93,7 +96,7 @@ def test_khong_nop_duoc_bai_trong(client):
     for y in ([], ["", "   "]):
         assert c.post(f"{B}/submit", json={**nop, "ideas": y}).status_code == 422
     assert db["game_responses"].find_one()["submitted_at"] is None
-    assert c.post(f"{B}/submit", json={**nop, "ideas": ["a"]}).status_code == 200
+    assert c.post(f"{B}/submit", json={**nop, "ideas": ["làm ghế"]}).status_code == 200
     assert c.post(f"{B}/submit", json={**nop, "ideas": []}).status_code == 409
 
 
@@ -102,9 +105,68 @@ def test_nop_trong_15_giay_sau_het_gio_khong_tinh_tre(client):
     t = nguoi_moi(c, db)
     c.post(f"{B}/start", json={"session_token": t})
     db["game_responses"].update_one({}, {"$set": {"started_at": datetime.now() - timedelta(seconds=190)}})
-    nop = {"session_token": t, "ideas": ["a"], "paste_count": 0, "tab_leave_count": 0}
+    nop = {"session_token": t, "ideas": ["làm ghế"], "paste_count": 0, "tab_leave_count": 0}
     assert c.post(f"{B}/submit", json=nop).status_code == 200
     assert db["game_responses"].find_one()["over_time"] is False
+
+
+def nop_voi(c, t, y):
+    return c.post(f"{B}/submit", json={"session_token": t, "ideas": y, "paste_count": 0, "tab_leave_count": 0})
+
+
+def bat_dau_cach_day(c, db, giay):
+    t = nguoi_moi(c, db)
+    c.post(f"{B}/start", json={"session_token": t})
+    db["game_responses"].update_many({"submitted_at": None}, {"$set": {"started_at": datetime.now() - timedelta(seconds=giay)}})
+    return t
+
+
+def test_y_qua_ngan_khong_duoc_tinh(client):
+    """Ý dưới 3 ký tự (không tính khoảng trắng) không được tính; đủ ý hợp lệ thì nhận và vẫn lưu cả ý ngắn, ý trùng."""
+    c, db = client
+    t = bat_dau_cach_day(c, db, 10)
+    r = nop_voi(c, t, ["a", "a b", "  x  y  "])
+    assert r.status_code == 422 and r.json()["detail"] == "Bạn viết ít nhất 1 ý nhé."
+    assert db["game_responses"].find_one()["submitted_at"] is None
+    assert nop_voi(c, t, ["a", "kê", "kê tủ", "kê tủ"]).status_code == 200
+    d = db["game_responses"].find_one()
+    assert d["answer"]["ideas"] == ["a", "kê", "kê tủ", "kê tủ"] and "nop_tre" not in d
+
+
+def test_nop_tre_co_dau_va_khong_doi_flag_count(client):
+    """Hai người cùng làm một bài, một người nộp trễ: thêm dấu và cờ nop_tre nhưng flag_count bằng nhau."""
+    c, db = client
+    assert nop_voi(c, bat_dau_cach_day(c, db, 100), ["kê tủ"]).status_code == 200
+    assert nop_voi(c, bat_dau_cach_day(c, db, 300), ["kê tủ"]).status_code == 200
+    bai = list(db["game_responses"].find().sort("duration_sec", 1))
+    assert "nop_tre" not in bai[0] and bai[1]["nop_tre"] is True
+    dung_gio, tre = (db[kho.COL_NGUOI].find_one({"_id": b["participant_id"]}) for b in bai)
+    assert "nop_tre:game1" not in dung_gio["flags"] and "nop_tre:game1" in tre["flags"]
+    assert tre["flag_count"] == dung_gio["flag_count"]
+
+
+def test_bai_cu_khong_co_y_chi_them_co_tham_khao(client):
+    """Bài cũ 0 ý, nộp trễ nhưng chưa có dấu nop_tre: chỉ thêm game1_trong, flag_count không đổi, bài không bị sửa."""
+    c, db = client
+    bat_dau_cach_day(c, db, 10)
+    cu = {"answer": {"ideas": [], "n_ideas": 0}, "duration_sec": 400, "over_time": True, "submitted_at": datetime(2026, 12, 1)}
+    db["game_responses"].update_one({}, {"$set": cu})
+    truoc = db["game_responses"].find_one()
+    kq = flags_store.cap_nhat_co(db, truoc["participant_id"])
+    assert kq == {"flags": ["game1_trong:game1"], "flag_count": 0}
+    assert db["game_responses"].find_one() == truoc
+    assert flags.dem_co(["nop_tre:game1", "game1_trong:game1"]) == 0
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="cần node")
+def test_giao_dien_dem_y_giong_may_chu():
+    """soYHopLe (web/game1.js) đếm giống dem_y_hop_le (máy chủ), kể cả chữ có dấu gõ kiểu tổ hợp."""
+    y = ["a", "a b", " x  y ", "kê", "kê tủ", "ke\u0302", "abc", "😀😀"]
+    js = (Path(__file__).resolve().parents[1] / "web/game1.js").read_text(encoding="utf-8")
+    ham = js[js.index("function soYHopLe"):js.index("// ---------- Nộp bài")]
+    ma = ham + f"console.log(soYHopLe({json.dumps(y)}, 3));"
+    ra = subprocess.run(["node", "-e", ma], capture_output=True, text=True, check=True)
+    assert int(ra.stdout) == game_store.dem_y_hop_le(y, 3) == 2
 
 
 def test_do_vat_chia_deu():

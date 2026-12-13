@@ -164,7 +164,7 @@ def test_token_nguoi_khac_khong_xem_bai_nhau(client):
 
 def nop_game1(c, t):
     c.post("/api/research/game1/start", json={"session_token": t})
-    return c.post("/api/research/game1/submit", json={"session_token": t, "ideas": ["a b"], "paste_count": 0, "tab_leave_count": 0})
+    return c.post("/api/research/game1/submit", json={"session_token": t, "ideas": ["kê bàn"], "paste_count": 0, "tab_leave_count": 0})
 
 
 def completed(db):

@@ -74,7 +74,7 @@ def test_review_sau_hoan_thanh_co_dap_an_va_bai_cua_chinh_minh(client):
     assert r.status_code == 200
     d = r.json()
     assert set(d) == {"hanh_vi", "tu_danh_gia", "game1", "game2", "game3"}
-    assert d["game1"]["ideas"] == ["a b"] and d["game1"]["do_vat"]["id"] and "diem" not in json.dumps(d["game1"])   # game 1: các ý đã viết, không điểm
+    assert d["game1"]["ideas"] == ["kê bàn"] and d["game1"]["do_vat"]["id"] and "diem" not in json.dumps(d["game1"])   # game 1: các ý đã viết, không điểm
     g2 = d["game2"]
     assert g2["diem"] == 1 and g2["diem_toi_da"] == 5                                 # 2 đúng - 1 nhầm
     assert [y["id"] for y in g2["y"]] == [i["id"] for i in Y]                         # 12 ý theo thứ tự cố định

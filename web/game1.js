@@ -114,6 +114,11 @@ function themY(o, ds, toiDa) {
   o.focus();
 }
 
+/** Số ý đủ dài (không tính khoảng trắng): đếm giống hệt máy chủ (dem_y_hop_le). */
+function soYHopLe(cacY, toiThieuKyTu) {
+  return cacY.filter((y) => [...y.normalize("NFC").replace(/\s/g, "")].length >= toiThieuKyTu).length;
+}
+
 // ---------- Nộp bài ----------
 
 /** Gửi bài. Lỗi mạng: giữ nguyên danh sách, trả 0 để nút đổi thành "Thử lại". */
@@ -175,10 +180,10 @@ function veGame1(bd, nd) {
   const o = h("input", { type: "text", maxlength: toiDa, autocomplete: "off", "aria-label": u.nhan_y_tuong });
   const ds = h("ul", { class: "ds-y" });
   // Chữ đang gõ dở trong ô cũng được thêm vào trước khi nộp (kể cả khi hết giờ tự nộp).
-  // Chưa đủ số ý tối thiểu thì không nộp (kể cả khi hết giờ): ô nhập vẫn mở để viết tiếp.
+  // Chưa đủ số ý hợp lệ thì không nộp (kể cả khi hết giờ): ô nhập vẫn mở để viết tiếp.
   const nut = nutGui(tt.ui.chung.nut_tiep_tuc, () => {
     themY(o, ds, toiDa);
-    if (g1.cacY.length < nd.toi_thieu_y) return baoLoi(loi, u.thieu_y.replace("{min}", nd.toi_thieu_y));
+    if (soYHopLe(g1.cacY, nd.toi_thieu_ky_tu_moi_y) < nd.toi_thieu_y) return baoLoi(loi, u.thieu_y.replace("{min}", nd.toi_thieu_y));
     return nopGame1(loi);
   }, loi);
   chanOMuc(o);

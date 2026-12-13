@@ -6,6 +6,8 @@ Mỗi cờ là một chuỗi "mã:bước", ví dụ "lam_qua_nhanh:form_b". Cá
   mot_dap_an    : chọn cùng một mức cho mọi câu Likert của khối
   bi_gian_doan  : có khoảng nghỉ dài hoặc ẩn tab lâu (CHỈ THAM KHẢO, không tính vào flag_count)
   game2_chon_het_hoac_khong : (chỉ game 2) chọn tất cả các ý hoặc không chọn ý nào; KHÔNG dùng điểm đúng/sai (CHỈ THAM KHẢO, không tính vào flag_count)
+  nop_tre       : (chỉ game 1) bài có dấu nop_tre, tức nộp quá giờ hơn 15 giây (CHỈ THAM KHẢO, không tính vào flag_count)
+  game1_trong   : (chỉ game 1) bài đã nộp có 0 ý; chỉ xảy ra với bài nộp trước khi bắt buộc ít nhất 1 ý (CHỈ THAM KHẢO)
   copy_ai_goc   : (chỉ game 3) bài giữ >= 80% từ của câu gốc AI và có < 40% từ mới (config.CO_COPY_*)
 Dữ liệu thời gian do trình duyệt gửi nên có thể bị giả: chỉ dùng để gắn cờ, không để loại người chơi.
 """
@@ -22,14 +24,14 @@ def ma_co(co: str) -> str:
 
 
 def dem_co(cac_co: list) -> int:
-    """flag_count: số cờ, KHÔNG tính cờ chỉ để tham khảo (bi_gian_doan)."""
+    """flag_count: số cờ, KHÔNG tính cờ chỉ để tham khảo (config.CO_THAM_KHAO)."""
     return sum(1 for c in cac_co if ma_co(c) not in config.CO_THAM_KHAO)
 
 
 def tat_ca_co_co_the() -> list:
     """Mọi chuỗi cờ có thể có (dùng cho bộ lọc và thống kê ở trang quản trị)."""
     return ([f"lam_qua_nhanh:{b}" for b in BUOC] + [f"mot_dap_an:{b}" for b in ("form_b", "khoi_c")]
-            + [f"bi_gian_doan:{b}" for b in ("form_b", "khoi_c")] + ["game2_chon_het_hoac_khong:game2", "copy_ai_goc:game3"])
+            + [f"bi_gian_doan:{b}" for b in ("form_b", "khoi_c")] + ["game2_chon_het_hoac_khong:game2", "copy_ai_goc:game3", "nop_tre:game1", "game1_trong:game1"])
 
 
 def _khoang(tg: dict | None) -> list:
@@ -129,6 +131,14 @@ def co_cua_game3(cac_muc: list, ai_goc: dict | None, tong_giay: float | None = N
     return co
 
 
+def co_tham_khao_game1(bai: dict) -> list:
+    """Hai cờ tham khảo của game 1. Bài không có dấu nop_tre (kể cả bài cũ nộp trễ) thì không có cờ nop_tre."""
+    co = ["nop_tre:game1"] if bai.get("nop_tre") else []
+    if (bai.get("answer") or {}).get("n_ideas") == 0:
+        co.append("game1_trong:game1")
+    return co
+
+
 def tinh_co(hanh_vi: dict | None, tu_danh_gia: dict | None, game: dict, ai_goc: dict | None = None, so_y_game2: int | None = None) -> list:
     """Toàn bộ cờ của một người từ dữ liệu đã lưu. `game` = {1: bản ghi game 1 đã nộp, 2: ..., 3: ...} (chỉ game đã nộp).
     `ai_goc` = {id tình huống game 3: câu gốc của AI}; không truyền thì bỏ qua cờ copy_ai_goc.
@@ -146,6 +156,8 @@ def tinh_co(hanh_vi: dict | None, tu_danh_gia: dict | None, game: dict, ai_goc: 
     for so in (1, 2):
         if so in game:
             co += co_cua_game(f"game{so}", game[so].get("duration_sec"))
+    if 1 in game:
+        co += co_tham_khao_game1(game[1])
     if 2 in game and game2_chon_het_hoac_khong((game[2].get("answer") or {}).get("selected_ids"), so_y_game2):
         co.append("game2_chon_het_hoac_khong:game2")
     if 3 in game:

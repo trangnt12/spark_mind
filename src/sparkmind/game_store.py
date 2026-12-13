@@ -3,6 +3,7 @@
 Ở bước này chỉ LƯU bài làm, chưa chấm điểm.
 """
 import hashlib
+import unicodedata
 from datetime import datetime
 
 from pymongo.errors import DuplicateKeyError
@@ -36,6 +37,25 @@ def lam_sach_y(ideas: list) -> list:
     """Cắt khoảng trắng, bỏ ý rỗng, mỗi ý tối đa 120 ký tự, tối đa 50 ý."""
     sach = [" ".join(y.split())[:KY_TU_MOI_Y_TOI_DA].strip() for y in ideas]
     return [y for y in sach if y][:SO_Y_TOI_DA]
+
+
+def dem_y_hop_le(y: list, toi_thieu_ky_tu: int) -> int:
+    """Số ý đủ dài (không tính khoảng trắng). Ý ngắn hơn vẫn được lưu, chỉ không được tính vào số ý tối thiểu."""
+    return sum(1 for i in y if len("".join(unicodedata.normalize("NFC", i).split())) >= toi_thieu_ky_tu)
+
+
+def _gia_tri_nop(bai: dict, y: list, d: dict, gioi_han: int) -> dict:
+    """Các trường ghi vào bài khi nộp. Quá giờ hơn GIAY_CHO_PHEP_TRE giây thì thêm over_time và dấu nop_tre."""
+    luc_nop = bay_gio()
+    giay = (luc_nop - bai["started_at"]).total_seconds()
+    tre = giay > gioi_han + GIAY_CHO_PHEP_TRE
+    gia_tri = {"answer": {"ideas": y, "n_ideas": len(y)}, "answer_length": sum(len(i) for i in y),
+               "duration_sec": round(giay), "over_time": tre,
+               "paste_count": d["paste_count"], "tab_leave_count": d["tab_leave_count"],
+               "submitted_at": luc_nop}
+    if tre:
+        gia_tri["nop_tre"] = True   # cờ tham khảo (flags.py), không tính vào flag_count
+    return gia_tri
 
 
 def _ma_cua_nguoi(db, nguoi: dict) -> str:
@@ -80,21 +100,18 @@ def bat_dau_game1(db, session_token: str, noi_dung: dict) -> dict:
     return kq
 
 
-def nop_game1(db, session_token: str, d: dict, gioi_han: int, toi_thieu_y: int) -> dict:
+def nop_game1(db, session_token: str, d: dict, noi_dung: dict) -> dict:
     """Nộp game 1: làm sạch ý, server tự tính thời gian, mỗi người chỉ nộp một lần. Không chấm điểm."""
     nguoi = kho.tim_nguoi(db, session_token)
     bai = _tim_bai(db, nguoi)
     if not bai:
         raise kho.LoiNghiepVu(409, "Bạn chưa bắt đầu game 1.")
     y = lam_sach_y(d["ideas"])
-    if bai["submitted_at"] is None and len(y) < toi_thieu_y:   # bài trống không được nộp (đã nộp rồi thì báo 409 ở dưới)
-        raise kho.LoiNghiepVu(422, f"Bạn viết ít nhất {toi_thieu_y} ý nhé.")
-    luc_nop = bay_gio()
-    giay = (luc_nop - bai["started_at"]).total_seconds()
-    gia_tri = {"answer": {"ideas": y, "n_ideas": len(y)}, "answer_length": sum(len(i) for i in y),
-               "duration_sec": round(giay), "over_time": giay > gioi_han + GIAY_CHO_PHEP_TRE,
-               "paste_count": d["paste_count"], "tab_leave_count": d["tab_leave_count"],
-               "submitted_at": luc_nop}
+    toi_thieu = noi_dung["toi_thieu_y"]
+    # bài chưa đủ ý hợp lệ không được nộp (đã nộp rồi thì báo 409 ở dưới)
+    if bai["submitted_at"] is None and dem_y_hop_le(y, noi_dung["toi_thieu_ky_tu_moi_y"]) < toi_thieu:
+        raise kho.LoiNghiepVu(422, f"Bạn viết ít nhất {toi_thieu} ý nhé.")
+    gia_tri = _gia_tri_nop(bai, y, d, noi_dung["thoi_gian_giay"])
     # Điều kiện submitted_at=None làm việc "chỉ một lần" an toàn kể cả khi bấm nộp hai lần cùng lúc
     kq = db[COL_GAME].update_one({"_id": bai["_id"], "submitted_at": None}, {"$set": gia_tri})
     if kq.modified_count != 1:
