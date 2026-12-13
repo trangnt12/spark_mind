@@ -43,9 +43,9 @@
     return {o: o, vung: h("div", {class: "vung-ghi-chu"}, nut, o)};
   }
 
-  /* Ô lý do khi chọn nhóm H (chỉ Phần 1): chỉ hiện khi nhóm đang là H. Đổi sang nhóm khác thì ẩn nhưng GIỮ chữ đã gõ trong trang
-     (phòng khi đổi lại); chữ chỉ được gửi lên server khi nhóm là H (xem lay()). Số ký tự tối thiểu/tối đa lấy từ rating_guide.json. */
-  function oLyDoH(muc, ctx) {
+  /* Ô lý do khi chọn H hoặc X (Phần 1), hoặc X ở một tiêu chí bất kỳ (Phần 2). Không còn thuộc trường hợp đó thì ẩn nhưng GIỮ chữ đã gõ
+     (phòng khi đổi lại); chữ chỉ được gửi lên server khi còn bắt buộc (xem lay()). Số ký tự tối thiểu/tối đa lấy từ rating_guide.json. */
+  function oLyDo(muc, ctx) {
     var t = ctx.t, cau = ctx.huongDan.game1.ly_do_h;
     var o = h("input", {type: "text", class: "o-ly-do-h", maxlength: cau.toi_da, placeholder: t.ly_do_h_goi_y, "aria-label": t.ly_do_h, disabled: ctx.khoa});
     o.value = (muc.rating && muc.rating.group_note) || "";
@@ -89,7 +89,7 @@
       h("div", {class: "hai-khung"},
         h("div", {class: "khung-ai"}, h("p", {class: "o-nhan"}, t.ai_goc), h("p", {class: "chu-khung"}, n.ai_goc)),
         h("div", {class: "khung-nguoi"}, h("p", {class: "o-nhan"}, t.y_tuong), h("p", {class: "y-tuong-nguoi-choi"}, n.y_tuong))),
-      ctx.huongDan.game3.tieu_chi.map(function (tc) { return veHangDiem(tc, c, muc, ctx); }), c.ghiChuVung);
+      ctx.huongDan.game3.tieu_chi.map(function (tc) { return veHangDiem(tc, c, muc, ctx); }), c.lyDoVung, c.ghiChuVung);
   }
 
   /* Các hàng nút của mục: {khóa điểm: nhóm nút}. Phần 1 chỉ có "nhom". */
@@ -120,8 +120,8 @@
 
   function dung(muc, ctx) {
     var gc = oGhiChu(muc, ctx), c = {ma: muc.item_code, game: muc.game, ghiChu: gc.o, ghiChuVung: gc.vung};
-    var ld = muc.game === 1 ? oLyDoH(muc, ctx) : null;
-    if (ld) { c.lyDo = ld.o; c.lyDoVung = ld.vung; }
+    var ld = oLyDo(muc, ctx);
+    c.lyDo = ld.o; c.lyDoVung = ld.vung;
     var khoa = SM.rateBai.khoaDiem(muc.game, ctx.huongDan), cx = Object.assign({}, ctx, {khiDoiO: function () { c.capNhat(); ctx.khiDoi(c); }});
     c.o = cacO(muc, cx);
     c.dsO = Object.keys(c.o).map(function (k) { return c.o[k]; });
@@ -130,16 +130,27 @@
       var diem = {};
       Object.keys(c.o).forEach(function (k) { var v = c.o[k].lay(); if (v !== "") diem[k] = /^\d$/.test(v) ? Number(v) : v; });
       var kq = {item_code: c.ma, diem: diem, ghi_chu: c.ghiChu.value};
-      if (ld && c.laH(diem)) kq.group_note = c.lyDo.value;   // KHÔNG gửi lý do nếu nhóm không còn là H
+      if (c.canLyDo(diem)) kq.group_note = c.lyDo.value;   // KHÔNG gửi lý do nếu không còn H/X
       return kq;
     };
-    c.laH = function (diem) { return !!ld && (diem || c.lay().diem).nhom === ld.cau.ma_nhom; };
-    /* Nhóm H mà lý do còn ngắn hơn mức tối thiểu (sau khi bỏ khoảng trắng thừa). */
-    c.thieuLyDo = function () { return c.laH() && Array.from(c.lyDo.value.replace(/\s+/g, " ").trim()).length < ld.cau.toi_thieu; };
+    c.canLyDo = function (diem) {
+      diem = diem || c.lay().diem;
+      if (muc.game === 1) return diem.nhom === ld.cau.ma_nhom || diem.nhom === "X";
+      return Object.keys(diem).some(function (k) { return diem[k] === "X"; });
+    };
+    /* Đổi chữ gợi ý theo lựa chọn: H (không thuộc A–G) khác với X (không chấm được). */
+    function veLyDo() {
+      var laH = muc.game === 1 && c.lay().diem.nhom !== "X";   // chưa chọn thì để sẵn chữ của nhóm H (ô đang ẩn)
+      c.lyDoVung.hidden = !c.canLyDo();
+      c.lyDo.setAttribute("placeholder", laH ? ctx.t.ly_do_h_goi_y : ctx.t.ly_do_x_goi_y);
+      c.lyDo.setAttribute("aria-label", laH ? ctx.t.ly_do_h : ctx.t.ly_do_x);
+    }
+    /* Bắt buộc lý do mà còn ngắn hơn mức tối thiểu (sau khi bỏ khoảng trắng thừa). */
+    c.thieuLyDo = function () { return c.canLyDo() && Array.from(c.lyDo.value.replace(/\s+/g, " ").trim()).length < ld.cau.toi_thieu; };
     c.du = function () { return SM.rateBai.duDiem(khoa, c.lay().diem) && !c.thieuLyDo(); };
     c.capNhat = function () {
       c.el.classList.toggle("da-du", c.du());
-      if (ld) c.lyDoVung.hidden = !c.laH();
+      veLyDo();
     };
     c.danhDau = function (chua) {
       c.el.classList.toggle("chua-du", chua);
@@ -149,7 +160,7 @@
       });
     };
     c.ghiChu.addEventListener("input", function () { ctx.khiDoi(c); });
-    if (ld) c.lyDo.addEventListener("input", function () { c.capNhat(); ctx.khiDoi(c); });
+    c.lyDo.addEventListener("input", function () { c.capNhat(); ctx.khiDoi(c); });
     c.capNhat();
     return c;
   }

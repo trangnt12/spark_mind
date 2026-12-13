@@ -298,8 +298,8 @@ def test_cham_game1_luu_sua_va_f5_van_con(he):
     bai = bai_cua_muc(he, ma)
     r = gui_bai(he["r1"], bai, [{"item_code": ma, "diem": {"nhom": "C"}, "ghi_chu": " hợp lý ", "thoi_gian_cham_giay": 12}])
     assert r.json()["trang_thai"] == "dang_do" and r.json()["so_cham"] == 1       # mới chấm 1/5 mục: bài còn đang dở
-    assert rating_cua(he, "r1", ma) == {"diem": {"nhom": "C"}, "ghi_chu": "hợp lý", "group_note": "", "hoan_tat": True}   # group_note = lý do chọn H, rỗng khi không phải H
-    gui_bai(he["r1"], bai, [{"item_code": ma, "diem": {"nhom": "X"}, "thoi_gian_cham_giay": 5}])
+    assert rating_cua(he, "r1", ma) == {"diem": {"nhom": "C"}, "ghi_chu": "hợp lý", "group_note": "", "hoan_tat": True}   # group_note = lý do chọn H/X, rỗng khi không thuộc trường hợp đó
+    gui_bai(he["r1"], bai, [{"item_code": ma, "diem": {"nhom": "X"}, "group_note": "chỉ ghi tên đồ vật", "thoi_gian_cham_giay": 5}])
     doc = he["db"]["ratings"].find_one({"item_code": ma, "rater": "cham1"})
     assert doc["diem"] == {"nhom": "X"} and doc["thoi_gian_cham_giay"] == 12 and doc["thoi_gian_sua_giay"] == 5   # lần đầu giữ nguyên, lần sửa cộng riêng
     assert he["db"]["ratings"].count_documents({"item_code": ma}) == 1 and so_muc_xong(he["r1"]) == 1
@@ -307,10 +307,10 @@ def test_cham_game1_luu_sua_va_f5_van_con(he):
 
 def test_cham_game3_ba_tieu_chi_va_ban_nhap(he):
     ma = ma_muc(he, 3)
-    r = gui_bai(he["r1"], bai_cua_muc(he, ma), [{"item_code": ma, "diem": {"them_y_moi": 4, "khac_goc": "X"}}])
+    r = gui_bai(he["r1"], bai_cua_muc(he, ma), [{"item_code": ma, "diem": {"them_y_moi": 4, "khac_goc": "X"}, "group_note": "lý do thử"}])
     assert r.json()["so_cham"] == 0 and r.json()["trang_thai"] == "dang_do"        # thiếu một tiêu chí: lưu nháp, chưa tính là xong
     assert rating_cua(he, "r1", ma)["hoan_tat"] is False and so_muc_xong(he["r1"]) == 0
-    r = gui_bai(he["r1"], bai_cua_muc(he, ma), [{"item_code": ma, "diem": {"them_y_moi": 4, "khac_goc": "X", "kha_thi": 2}}])
+    r = gui_bai(he["r1"], bai_cua_muc(he, ma), [{"item_code": ma, "diem": {"them_y_moi": 4, "khac_goc": "X", "kha_thi": 2}, "group_note": "lý do thử"}])
     assert r.json()["so_cham"] == 1 and rating_cua(he, "r1", ma)["hoan_tat"] is True
 
 
@@ -457,7 +457,8 @@ def test_admin_rut_mau_qua_web_co_dry_run_va_audit(he):
 
 def cham_het(he, nguoi, nhom="A", diem3=None, giay=10):
     for bai, ds in theo_bai(he["db"]).items():
-        muc = [{"item_code": m["item_code"], "diem": {"nhom": nhom} if m["game"] == 1 else (diem3 or DIEM3), "thoi_gian_cham_giay": giay} for m in ds]
+        muc = [{"item_code": m["item_code"], "diem": {"nhom": nhom} if m["game"] == 1 else (diem3 or DIEM3), "thoi_gian_cham_giay": giay,
+                "group_note": "lý do thử"} for m in ds]   # server chỉ giữ lý do khi có H/X
         gui_bai(he[nguoi], bai, muc)
 
 

@@ -38,7 +38,7 @@
             "Chấm từng ý độc lập: đừng để một ý hay làm bạn cho điểm cao các ý còn lại của cùng bài.",
             "Chấm dựa trên nội dung và ý nghĩa, không dựa vào độ dài, cách diễn đạt hay lỗi chính tả. Đọc kỹ rồi chọn phương án phù hợp nhất.",
             "Dùng cả thang 1 đến 5, đừng chỉ cho điểm 3. Không chắc thì chọn điểm gần nhất và ghi một dòng ghi chú.",
-            "Không chấm được (để trống, vô nghĩa, không liên quan, có thông tin cá nhân như họ tên, số điện thoại, địa chỉ, hoặc nội dung không phù hợp) thì chọn X. Chọn H (Khác) hoặc X bắt buộc ghi lý do ngắn gọn, dựa trên nội dung câu trả lời; với X, ghi ở ô Ghi chú.",
+            "Không chấm được (để trống, vô nghĩa, không liên quan, có thông tin cá nhân như họ tên, số điện thoại, địa chỉ, hoặc nội dung không phù hợp) thì chọn X. Chọn H (Khác) hoặc X bắt buộc ghi lý do ngắn gọn, dựa trên nội dung câu trả lời, ở ô Lý do hiện ra khi bạn chọn.",
             "Nghỉ ngắn sau vài bài để điểm không bị lệch do mệt."
           ]
         }
@@ -73,7 +73,9 @@
             "Nhóm A chỉ dùng khi mục đích chính là xây dựng công trình như bếp, đường, tường...",
             "Đồ nội thất như ghế, kệ, chân bàn, chỗ để chân...: chọn C.",
             "Câu trả lời có nghĩa, là cách sử dụng hợp lý nhưng không thuộc nhóm nào từ A đến G: chọn H (Khác) và ghi lý do.",
-            "Chọn X khi: để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không thể hiện cách dùng cụ thể; chỉ nhắc lại công dụng thông thường đã nêu sẵn trong đề; có thông tin cá nhân hoặc nội dung không phù hợp.",
+            "\"Xây nhà\" với viên gạch: chọn A (Xây dựng).",
+            "\"Để đồ\" với chiếc ghế: chọn C vì là dùng ghế như kệ để đặt đồ. \"Trang trí thêm\": chọn B. Ý ngắn nhưng nêu được công dụng thì chọn nhóm theo công dụng đó, không suy đoán thêm.",
+            "Chọn X khi: để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không xác định được công dụng nào; ý gần như chỉ nhắc lại đúng công dụng thông thường hiển thị trên đề bài (viên gạch: \"Xây tường\"; chai nhựa rỗng: \"Đựng nước\"; ghế nhựa: \"Ngồi\"); có thông tin cá nhân hoặc nội dung không phù hợp.",
             "Ghi lý do khi chọn X, ví dụ: \"Câu trả lời chỉ nêu tên đồ vật, không mô tả cách sử dụng\"."
           ]
         }
@@ -91,7 +93,7 @@
         {
           "loai": "doan",
           "dam": "Phân biệt hai tiêu chí đầu:",
-          "chu": "ý tưởng ban đầu là \"Nhà trường tổ chức ngày hội\". \"Học sinh tự tổ chức ngày hội theo từng nhóm\" đổi người thực hiện, nên Khác bản gốc được đánh giá cao. \"Thêm gian hàng đổi sách cũ vào ngày hội\" có thêm hoạt động mới, nên Thêm ý mới được đánh giá cao."
+          "chu": "ý tưởng ban đầu là \"Thư viện mở cửa thêm buổi tối.\" \"Sinh viên thay nhau trực thư viện buổi tối.\" đổi người thực hiện, nên Khác bản gốc được đánh giá cao. \"Thêm góc cho mượn sạc laptop vào buổi tối.\" có thêm nội dung mới, nên Thêm ý mới được đánh giá cao."
         },
         {
           "loai": "ds",
@@ -100,7 +102,7 @@
             "Chỉ cho 4 đến 5 khi câu trả lời thật sự có nội dung mới hoặc thay đổi rõ ràng.",
             "Ý có nhiều hoạt động: đánh giá toàn bộ ý tưởng, không chỉ chọn phần dễ làm nhất.",
             "Khả thi: nếu một hoạt động khó hơn đáng kể so với các hoạt động còn lại thì giảm 1 điểm so với mức đánh giá ban đầu của cả ý. Điểm sau khi giảm không thấp hơn 1.",
-            "Chọn X khi: chỉ nhận xét mà không đề xuất cụ thể (ví dụ \"Ý tưởng này hay\"); để trống, vô nghĩa hoặc không liên quan; có thông tin cá nhân hoặc nội dung không phù hợp. Phải ghi lý do ở ô Ghi chú."
+            "Chọn X khi: chỉ nhận xét mà không đề xuất cụ thể (ví dụ \"Ý tưởng này hay\"); để trống, vô nghĩa hoặc không liên quan; có thông tin cá nhân hoặc nội dung không phù hợp. Phải ghi lý do ở ô Lý do."
           ]
         }
       ]
@@ -131,37 +133,37 @@
       "khoi": [
         {
           "loai": "vi_du",
-          "tinh_huong": "Giảm rác thải nhựa trong căng tin trường.",
-          "ban_goc": "Đặt thùng rác phân loại và dán áp phích nhắc nhở sinh viên.",
+          "tinh_huong": "Giúp sinh viên tự học thuận tiện hơn ngoài giờ lên lớp.",
+          "ban_goc": "Thư viện mở cửa thêm buổi tối.",
           "y_tuong": [
             {
               "ten": "Ý tưởng A",
-              "noi_dung": "Đặt thùng rác phân loại rõ hơn và treo thêm áp phích.",
-              "nhan_xet": "Gần như giống bản gốc, không có ý mới, làm được ngay.",
+              "noi_dung": "Thư viện mở cửa muộn hơn vào buổi tối.",
+              "nhan_xet": "Gần như giống bản gốc, không có ý mới, làm được nếu được trường đồng ý.",
               "goi_y": [
                 1,
                 1,
-                5
+                3
               ]
             },
             {
               "ten": "Ý tưởng B",
-              "noi_dung": "Sinh viên mang cốc riêng được giảm giá mỗi ly, căng tin cộng điểm rèn luyện cho người dùng cốc riêng.",
-              "nhan_xet": "Có ý mới rõ và nhiều chi tiết, cách làm khác bản gốc, làm được nếu được trường đồng ý.",
+              "noi_dung": "Sinh viên thay nhau trực thư viện buổi tối.",
+              "nhan_xet": "Đổi người thực hiện nên khác bản gốc rõ, nhưng không thêm hoạt động mới; làm được nếu thư viện đồng ý và xếp được lịch trực.",
               "goi_y": [
-                4,
+                2,
                 4,
                 3
               ]
             },
             {
               "ten": "Ý tưởng C",
-              "noi_dung": "Cấm bán mọi đồ nhựa trên cả nước.",
-              "nhan_xet": "Khác nhiều nhưng không làm được trong phạm vi một trường.",
+              "noi_dung": "Thêm góc cho mượn sạc laptop vào buổi tối.",
+              "nhan_xet": "Có thêm nội dung mới rõ ràng, phần chính vẫn như bản gốc, chỉ cần chi phí nhỏ.",
               "goi_y": [
-                3,
                 4,
-                1
+                2,
+                4
               ]
             }
           ],

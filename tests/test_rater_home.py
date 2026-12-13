@@ -142,12 +142,29 @@ def test_slide_dung_chu_da_chot():
                                                     "Phần 1: chọn nhóm thế nào", "Phần 2: chấm điểm ý tưởng", "Bảng mốc điểm", "Ví dụ minh họa (không phải bài thật)",
                                                     "Cách dùng trang chấm", "Bảo mật và đạo đức"]
     van_ban = "\n".join(chuoi_cua(hd))
-    for cau in ["Nghỉ ngắn sau vài bài để điểm không bị lệch do mệt.", "Chấm từng ý độc lập: đừng để một ý hay làm bạn cho điểm cao các ý còn lại của cùng bài.", "Cấm bán mọi đồ nhựa trên cả nước.", "Khả thi có mô tả riêng cho từng mức.",
+    for cau in ["Nghỉ ngắn sau vài bài để điểm không bị lệch do mệt.", "Chấm từng ý độc lập: đừng để một ý hay làm bạn cho điểm cao các ý còn lại của cùng bài.", "Thêm góc cho mượn sạc laptop vào buổi tối.", "Khả thi có mô tả riêng cho từng mức.",
                 "Không cần biết trước về AI hay thống kê, chỉ cần đọc kỹ và chấm theo mô tả.", "Đây chỉ là ví dụ để hiểu cách dùng ba tiêu chí độc lập"]:
         assert cau in van_ban
     vd = next(k for s in hd["slides"] for k in s["khoi"] if k["loai"] == "vi_du")
-    assert [y["goi_y"] for y in vd["y_tuong"]] == [[1, 1, 5], [4, 4, 3], [3, 4, 1]]
+    assert [y["goi_y"] for y in vd["y_tuong"]] == [[1, 1, 3], [2, 4, 3], [4, 2, 4]]
     assert not any(re.search(r"\d+\s*giờ|\d+\s*phút", c) for c in chuoi_cua(hd["thoi_gian"]))   # không viết cứng số giờ
+
+
+def test_mo_ta_x_trich_dung_chu_tren_de_bai():
+    """Chữ công dụng trong mô tả X (người chấm và AI đọc) phải đúng chữ màn hình game 1 đang hiển thị."""
+    g1 = json.loads((GOC_REPO / "content/games/game1.json").read_text(encoding="utf-8"))
+    mo_ta = rating_content.huong_dan()["game1"]["khong_cham_duoc"]["mo_ta"]
+    slide = "\n".join(chuoi_cua(rating_content.huong_dan_nguoi_cham()))
+    for dv in g1["do_vat"]:
+        assert f'"{dv["cach_dung_thuong"]}"' in mo_ta and f'"{dv["cach_dung_thuong"]}"' in slide
+
+
+def test_vi_du_khong_trung_tinh_huong_game3():
+    """Ví dụ trong hướng dẫn chấm và quy ước AI không được dùng lại hai tình huống thật của game 3."""
+    from sparkmind import ai_prompt
+    chu = ai_prompt.dung_system("g1") + ai_prompt.dung_system("g3") + "\n".join(chuoi_cua(rating_content.huong_dan_nguoi_cham()))
+    for tu in ("rác thải", "căng tin", "nhựa trên cả nước", "làm quen", "năm nhất", "ngày hội", "giao lưu"):
+        assert tu not in chu.lower(), tu
 
 
 # ---------- Giao diện ----------

@@ -1,4 +1,4 @@
-"""Kiểm tra quy ước "chọn nhóm H (Khác) ở game 1 thì BẮT BUỘC ghi lý do một dòng" (group_note trong collection ratings).
+"""Kiểm tra quy ước "chọn H (Khác) hoặc X thì BẮT BUỘC ghi lý do một dòng" (group_note trong collection ratings).
 Dùng DB giả (mongomock); không chạm MongoDB thật. Dùng lại fixture và hàm hỗ trợ của test_rating.py."""
 import csv
 import io
@@ -57,9 +57,25 @@ def test_luu_ca_bai_co_ly_do_h(he):
     assert doc_ratings(he, b1[0]["item_code"])["group_note"] == LY_DO
 
 
-def test_x_khong_bat_buoc_ly_do(he):
+@pytest.mark.parametrize("them", [{}, {"group_note": "   "}, {"group_note": "abcd"}, {"ghi_chu": "chỉ ghi ở ô Ghi chú"}])
+def test_game1_chon_x_thieu_ly_do_bi_tu_choi(he, them):
+    r = luu(he, ma_muc(he, 1), {"nhom": "X"}, **them)
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "thieu_ly_do_h"
+    assert he["db"]["ratings"].count_documents({}) == 0
+
+
+def test_game1_chon_x_du_ly_do_thi_luu(he):
     ma = ma_muc(he, 1)
-    assert luu(he, ma, {"nhom": "X"}).status_code == 200 and doc_ratings(he, ma)["group_note"] == ""
+    assert luu(he, ma, {"nhom": "X"}, group_note=LY_DO).status_code == 200 and doc_ratings(he, ma)["group_note"] == LY_DO
+
+
+@pytest.mark.parametrize("tieu_chi", ["them_y_moi", "khac_goc", "kha_thi"])
+def test_game3_x_o_tung_tieu_chi_bat_buoc_ly_do(he, tieu_chi):
+    ma, diem = ma_muc(he, 3), {"them_y_moi": 3, "khac_goc": 3, "kha_thi": 3, tieu_chi: "X"}
+    r = luu(he, ma, diem)
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "thieu_ly_do_h" and he["db"]["ratings"].count_documents({}) == 0
+    assert luu(he, ma, {tieu_chi: "X"}).status_code == 422   # chấm dở (mới một ô X) cũng phải có lý do
+    assert luu(he, ma, diem, group_note=LY_DO).status_code == 200 and doc_ratings(he, ma)["group_note"] == LY_DO
 
 
 # ---------- Đổi H sang nhóm khác thì không lưu lý do ----------
@@ -80,10 +96,10 @@ def test_ghi_chu_thuong_van_giu_khi_doi_nhom(he):
     assert doc_ratings(he, ma)["ghi_chu"] == "ghi chú chung"                    # ghi_chu cũ vẫn là trường riêng, không bị lý do H thay thế
 
 
-def test_game3_khong_co_group_note(he):
+def test_game3_khong_co_x_thi_khong_luu_ly_do(he):
     ma = ma_muc(he, 3)
     r = luu(he, ma, {"them_y_moi": 3, "khac_goc": 3, "kha_thi": 3}, group_note=LY_DO)
-    assert r.status_code == 200 and "group_note" not in doc_ratings(he, ma)
+    assert r.status_code == 200 and doc_ratings(he, ma)["group_note"] == ""
 
 
 # ---------- Quá dài bị chặn ----------

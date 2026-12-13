@@ -46,12 +46,19 @@ def kiem_tra_diem(game: int, diem) -> dict:
     return _diem_game3(diem)
 
 
-def ly_do_h(game: int, diem_sach: dict, group_note) -> str:
-    """Lý do khi chọn nhóm H (game 1). Nhóm khác H (hoặc game 3): trả "" và BỎ QUA lý do gửi lên (không lưu).
-    Nhóm H: lý do một dòng, độ dài trong khoảng ở rating_guide.json (game1.ly_do_h); thiếu thì ném ValueError("thieu_ly_do_h"), dài quá thì "ly_do_h_qua_dai".
+def can_ly_do(game: int, diem_sach: dict) -> bool:
+    """True nếu điểm này bắt buộc ghi lý do: game 1 chọn H hoặc X; game 3 có ít nhất một tiêu chí X."""
+    if game == 1:
+        return diem_sach.get("nhom") in (huong_dan()["game1"]["ly_do_h"]["ma_nhom"], X)
+    return X in diem_sach.values()
+
+
+def ly_do(game: int, diem_sach: dict, group_note) -> str:
+    """Lý do khi chọn H hoặc X. Không thuộc trường hợp bắt buộc: trả "" và BỎ QUA lý do gửi lên (không lưu).
+    Bắt buộc: lý do một dòng, độ dài trong khoảng ở rating_guide.json (game1.ly_do_h); thiếu thì ném ValueError("thieu_ly_do_h"), dài quá thì "ly_do_h_qua_dai".
     Chỉ làm sạch khoảng trắng; không đổi ký tự HTML (giao diện chỉ hiện bằng textContent nên không chèn mã được)."""
     cau_hinh = huong_dan()["game1"]["ly_do_h"]
-    if game != 1 or diem_sach.get("nhom") != cau_hinh["ma_nhom"]:
+    if not can_ly_do(game, diem_sach):
         return ""
     chu = RE_KHOANG_TRANG.sub(" ", group_note if isinstance(group_note, str) else "").strip()
     if len(chu) < cau_hinh["toi_thieu"]:
@@ -62,9 +69,9 @@ def ly_do_h(game: int, diem_sach: dict, group_note) -> str:
 
 
 def kiem_tra_muc(game: int, diem, group_note="") -> tuple:
-    """Kiểm tra một mục người chấm gửi lên. Trả (điểm sạch, hoàn_tất, lý do H đã làm sạch hoặc ""). Sai thì ném ValueError(mã lỗi)."""
+    """Kiểm tra một mục người chấm gửi lên. Trả (điểm sạch, hoàn_tất, lý do H/X đã làm sạch hoặc ""). Sai thì ném ValueError(mã lỗi)."""
     sach, hoan_tat = kiem_tra_diem(game, diem)
-    return sach, hoan_tat, ly_do_h(game, sach, group_note)
+    return sach, hoan_tat, ly_do(game, sach, group_note)
 
 
 def _diem_game1(diem: dict) -> tuple:

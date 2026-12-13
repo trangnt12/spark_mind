@@ -83,8 +83,8 @@ def test_prompt_che_email_sdt_va_khong_chua_ma_nguoi():
 
 def test_system_co_huong_dan_va_quy_uoc_dung_game():
     s1, s3 = ap.dung_system("g1"), ap.dung_system("g3")
-    assert "Đựng và chứa" in s1 and "Công dụng thông thường đã nêu sẵn trong đề" in s1 and "không thấp hơn 1" not in s1
-    assert "không thấp hơn 1" in s3 and "them_y_moi" in s3 and "Công dụng thông thường đã nêu sẵn trong đề" not in s3
+    assert "Đựng và chứa" in s1 and "hiển thị trên đề bài" in s1 and "không thấp hơn 1" not in s1
+    assert "không thấp hơn 1" in s3 and "them_y_moi" in s3 and "hiển thị trên đề bài" not in s3
     assert ap.PROMPT_VERSION == "v1" and all("Quy tắc chung" in s and "Bảo mật và đạo đức" in s for s in (s1, s3))
 
 

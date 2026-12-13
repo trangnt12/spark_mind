@@ -207,7 +207,7 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   const oLy = (m) => tim(the2(m), (n) => n.tag === "input" && n.attrs.class === "o-ly-do-h")[0];
   const goLy = (m, chu) => { oLy(m).value = chu; oLy(m).dispatch("input"); };
   const dotPut = () => goi.filter((g) => g.pt === "PUT");
-  kiem(vungLy("G1-0001").hidden && tim(the2("G3-0001"), (n) => n.attrs.class === "o-ly-do-h").length === 0, "chưa chọn H: ô lý do ẩn; mục game 3 không có ô lý do");
+  kiem(vungLy("G1-0001").hidden && vungLy("G3-0001").hidden, "chưa chọn H/X: ô lý do ẩn ở cả hai phần");
   kiem(oLy("G1-0001").attrs.placeholder === UI.cham_bai.ly_do_h_goi_y && Number(oLy("G1-0001").attrs.maxlength) === BANG.game1.ly_do_h.toi_da, "ô lý do có gợi ý và giới hạn ký tự lấy từ rating_guide.json");
   chonO(goc, "o-G1-0001", "H");
   kiem(!vungLy("G1-0001").hidden, "chọn H: ô lý do tự mở ngay dưới ý");
@@ -242,6 +242,23 @@ const dien = (goc) => { chonO(goc, "o-G1-0001", "B"); ["them_y_moi", "khac_goc",
   kiem(put2 && put2.body.muc.length === 1 && put2.body.muc[0].item_code === "G1-0001", "rời trang: mục khác lưu nháp");
   goc = await moTrang(baiMau({ locked: true, muc: baiMau().muc.map((m) => m.item_code === "G1-0002" ? Object.assign({}, m, { rating: { diem: { nhom: "H" }, ghi_chu: "", hoan_tat: true, group_note: "khác hẳn" } }) : m) }));
   kiem(oLy("G1-0002").disabled && oLy("G1-0002").value === "khác hẳn" && !vungLy("G1-0002").hidden, "đợt khóa: lý do đã lưu hiện ra nhưng không sửa được");
+
+  // chọn X: game 1 và từng tiêu chí game 3 đều bắt buộc lý do
+  goc = await moTrang(); location.hash = "#/rate/B-0002"; goi = [];
+  chonO(goc, "o-G1-0001", "X");
+  kiem(!vungLy("G1-0001").hidden && oLy("G1-0001").attrs.placeholder === UI.cham_bai.ly_do_x_goi_y, "game 1 chọn X: ô lý do mở, gợi ý dành cho X");
+  nut(goc, "Lưu").click(); await cho();
+  kiem(dotPut().length === 0 && goc.textContent.includes("chưa có lý do"), "game 1 X thiếu lý do: Lưu bị chặn");
+  chonO(goc, "o-G1-0001", "A");
+  for (const tc of BANG.game3.tieu_chi.map((c) => c.ma)) {
+    chonO(goc, "o-G3-0001-" + tc, "X"); nut(goc, "Lưu").click(); await cho();
+    kiem(!vungLy("G3-0001").hidden && dotPut().length === 0, "game 3 tiêu chí " + tc + " chọn X: ô lý do mở và chặn Lưu");
+    chonO(goc, "o-G3-0001-" + tc, "3");
+    kiem(vungLy("G3-0001").hidden, "game 3 bỏ X ở " + tc + ": ô lý do ẩn");
+  }
+  chonO(goc, "o-G3-0001-kha_thi", "X"); goLy("G3-0001", "không đề xuất việc gì cụ thể"); nut(goc, "Lưu").click(); await cho();
+  const g3 = dotPut()[0].body.muc.find((m) => m.item_code === "G3-0001");
+  kiem(g3.diem.kha_thi === "X" && g3.group_note === "không đề xuất việc gì cụ thể", "game 3 X đủ lý do: lưu và gửi kèm group_note");
 
   // đợt đã khóa: không sửa được
   goc = await moTrang(baiMau({ locked: true }));
@@ -311,7 +328,7 @@ async function slideTest() {
   for (const t of ["Chào bạn, cảm ơn bạn đã giúp SparkMind", "Bạn chấm theo từng bài", "Quy tắc chung", "Phần 1: xếp công dụng vào nhóm", "Phần 1: chọn nhóm thế nào",
     "Phần 2: chấm điểm ý tưởng", "Bảng mốc điểm", "Ví dụ minh họa (không phải bài thật)", "Cách dùng trang chấm", "Bảo mật và đạo đức"]) kiem(toanBo.includes(t), "có tiêu đề slide: " + t);
   s.den(7);
-  kiem(el.textContent.includes("Giảm rác thải nhựa trong căng tin trường.") && el.textContent.includes("Gợi ý: Thêm ý mới 1, Khác bản gốc 1, Khả thi 5") && el.textContent.includes("Gợi ý: Thêm ý mới 3, Khác bản gốc 4, Khả thi 1"), "slide ví dụ có tình huống và gợi ý điểm");
+  kiem(el.textContent.includes("Thư viện mở cửa thêm buổi tối.") && el.textContent.includes("Gợi ý: Thêm ý mới 1, Khác bản gốc 1, Khả thi 3") && el.textContent.includes("Gợi ý: Thêm ý mới 4, Khác bản gốc 2, Khả thi 4"), "slide ví dụ có tình huống và gợi ý điểm");
   s.den(3); kiem(el.textContent.includes(BANG.game1.nhom[7].ten) && el.textContent.includes("Không chấm được"), "slide Phần 1 hiện bảng nhóm A–H và X từ rating_guide.json");
   // --- giao diện slide mới: thẻ lớn, hình minh họa, màu theo chủ đề, thanh tiến độ, quy tắc có biểu tượng, bảng màu, ví dụ ba thẻ ---
   const lop = (n, c) => (n.attrs.class || "").split(" ").includes(c);

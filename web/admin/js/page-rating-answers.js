@@ -5,10 +5,15 @@
   var h = SM.h;
   SM.trang = SM.trang || {};
 
+  /* Điểm phải kèm lý do: nhóm H, hoặc X ở bất kỳ ô nào. */
+  function coLyDo(diem) {
+    return !!diem && (diem.nhom === "H" || Object.keys(diem).some(function (k) { return diem[k] === "X"; }));
+  }
+
   function oDiem(r, t) {
     if (!r) return h("span", {class: "mo-ta"}, t.chua_cham);
     return h("div", {}, h("strong", {}, SM.diemChu(r)), r.hoan_tat ? null : h("span", {class: "nhan nhan-vang"}, t.dang_do),
-      r.diem && r.diem.nhom === "H" ? h("div", {class: "mo-ta"}, t.ly_do_h + ": " + (r.group_note || t.chua_co_ly_do)) : null,   // bản chấm cũ (pilot) chưa có lý do
+      coLyDo(r.diem) ? h("div", {class: "mo-ta"}, t.ly_do_h + ": " + (r.group_note || t.chua_co_ly_do)) : null,   // bản chấm cũ (pilot) chưa có lý do
       r.ghi_chu ? h("div", {class: "mo-ta"}, t.ghi_chu + ": " + r.ghi_chu) : null, h("div", {class: "mo-ta"}, SM.thayThe(t.giay, {n: r.thoi_gian_cham_giay || 0})));
   }
 

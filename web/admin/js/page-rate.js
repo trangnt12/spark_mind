@@ -18,11 +18,11 @@
   function luuDoi(nc) {
     var chup = Object.assign({}, nc.ban);
     var doi = nc.cac.filter(function (c) { return chup[c.ma]; });
-    var chan = doi.filter(function (c) { return c.thieuLyDo && c.thieuLyDo(); });   // ý H chưa có lý do: không gửi (server cũng từ chối)
+    var chan = doi.filter(function (c) { return c.thieuLyDo && c.thieuLyDo(); });   // mục H/X chưa có lý do: không gửi (server cũng từ chối)
     var gui = doi.filter(function (c) { return chan.indexOf(c) < 0; }).map(function (c) { return Object.assign(c.lay(), {thoi_gian_cham_giay: nc.tg.giay(c.ma)}); });
     return SM.api("PUT", "/api/rate/bai/" + encodeURIComponent(nc.d.bai_ma), {muc: gui}).then(function (kq) {
       if (kq.ok) gui.forEach(function (g) { if (nc.ban[g.item_code] === chup[g.item_code]) delete nc.ban[g.item_code]; nc.tg.tru(g.item_code, g.thoi_gian_cham_giay); });
-      return kq.ok && chan.length ? {ok: false, ma: "thieu_ly_do_h"} : kq;   // lưu được các mục khác nhưng báo còn ý H thiếu lý do
+      return kq.ok && chan.length ? {ok: false, ma: "thieu_ly_do_h"} : kq;   // lưu được các mục khác nhưng báo còn mục H/X thiếu lý do
     });
   }
 
@@ -70,7 +70,7 @@
     location.hash = ma ? "#/rate/" + ma : "#/rate";
   }
 
-  /* Chặn Lưu khi còn ý nhóm H chưa có lý do: báo rõ, đánh dấu ý đó, đưa tiêu điểm vào ô lý do đầu tiên. Trả true nếu bị chặn. */
+  /* Chặn Lưu khi còn mục chọn H/X chưa có lý do: báo rõ, đánh dấu mục đó, đưa tiêu điểm vào ô lý do đầu tiên. Trả true nếu bị chặn. */
   function chanThieuLyDo(nc) {
     var thieu = nc.cac.filter(function (c) { return c.thieuLyDo && c.thieuLyDo(); });
     if (!thieu.length) return false;

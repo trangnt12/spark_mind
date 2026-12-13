@@ -513,3 +513,9 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 
 ## Khóa prompt AI v1 (13/12/2026)
 - **13/12/2026: khóa prompt AI `v1`** (Hướng dẫn chấm v1 trong `content/rating_guide.json`, `content/rater_guide.json`, `content/ai_scoring_conventions_v1.md`). Lý do: người chấm và AI phải dùng cùng một bộ quy tắc, bỏ các quy ước v0 trái hướng dẫn (nhóm theo vật tạo ra, "bồn" là A, ý nhận xét cho 1 điểm), và khóa trước khi chạy toàn bộ. Thay câu "X không cần lý do" (02/12): hướng dẫn yêu cầu ghi lý do khi chọn X (ở ô Ghi chú; web chưa bắt buộc).
+
+## Sửa quy ước X và ví dụ của hướng dẫn v1 (13/12/2026)
+- **Quy ước X game 1:** X vì "nhắc lại công dụng thông thường" chỉ khi ý gần như nhắc lại đúng chữ hiển thị trên đề bài ("Xây tường", "Đựng nước", "Ngồi"; `web/game1.js` in từ `content/games/game1.json`). X vì "không thể hiện cách dùng cụ thể" chỉ khi không xác định được công dụng nào. Ví dụ mới: "Xây nhà" -> A, "Để đồ" (chiếc ghế, dùng như kệ) -> C, "Trang trí thêm" -> B. Bỏ dòng liệt kê công dụng riêng trong file quy ước AI; chữ của đề bài giờ nằm trong mô tả X để người chấm và AI cùng thấy.
+- **Ví dụ game 3:** bỏ ví dụ trùng tình huống 1 (rác nhựa căng tin) và ví dụ "ngày hội"; thay bằng ví dụ thư viện.
+- **Lý do khi chọn X:** web nay bắt buộc (game 1; game 3 khi có tiêu chí X), lưu ở `ratings.group_note`. Thay dòng "web chưa bắt buộc" ở mục khóa prompt.
+- **Prompt:** vẫn ghi `v1` và chạy lại pilot bằng `--force`. Điểm v1 trước khi sửa lưu ở `backups/ai_scores_v1_truoc_sua_quy_uoc_*.json` (không commit). Các ví dụ game 1 mới lấy từ việc xem lại pilot, nên số so AI-người trên pilot không dùng để báo cáo.

@@ -19,7 +19,7 @@
       {
         "ma": "C",
         "ten": "Đồ dùng gia đình",
-        "vi_du": "Kê nồi, chặn cửa; đồ nội thất như ghế, kệ, chân bàn, chỗ để chân",
+        "vi_du": "Kê nồi, chặn cửa; đồ nội thất như ghế, kệ, chân bàn, chỗ để chân; với chiếc ghế, \"Để đồ\" là dùng ghế như kệ để đặt đồ",
         "ten_ngan": "Gia dụng"
       },
       {
@@ -56,14 +56,14 @@
     "khong_cham_duoc": {
       "ma": "X",
       "ten": "Không chấm được",
-      "mo_ta": "Để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không thể hiện cách dùng cụ thể; chỉ nhắc lại công dụng thông thường đã nêu trong đề bài; có thông tin cá nhân hoặc nội dung không phù hợp. Phải ghi lý do.",
+      "mo_ta": "Để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không xác định được công dụng nào; ý gần như chỉ nhắc lại đúng công dụng thông thường hiển thị trên đề bài (viên gạch: \"Xây tường\"; chai nhựa rỗng: \"Đựng nước\"; ghế nhựa: \"Ngồi\"); có thông tin cá nhân hoặc nội dung không phù hợp. Ý ngắn nhưng nêu được công dụng thì chọn nhóm theo công dụng đó, không suy đoán thêm. Phải ghi lý do.",
       "ten_ngan": "Không chấm được"
     },
     "ly_do_h": {
       "ma_nhom": "H",
       "toi_thieu": 5,
       "toi_da": 200,
-      "_ghi_chu": "Chọn nhóm H thì BẮT BUỘC ghi lý do một dòng (độ dài sau khi bỏ khoảng trắng thừa nằm trong khoảng này). X không cần lý do. Server và giao diện cùng đọc số ở đây."
+      "_ghi_chu": "Chọn nhóm H hoặc X (game 1), hoặc X ở bất kỳ tiêu chí nào (game 3), thì BẮT BUỘC ghi lý do một dòng (độ dài sau khi bỏ khoảng trắng thừa nằm trong khoảng này). Server và giao diện cùng đọc số ở đây."
     }
   },
   "game3": {
