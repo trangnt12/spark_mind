@@ -42,6 +42,7 @@ def in_duong_dan(out: Path) -> None:
     for ten, duong in (("Số chính", out / "ket_qua.json"), ("Bảng", out / "tables"), ("Hình", out / "figures"),
                        ("Ma trận nhầm lẫn (3 bản)", out / "tables" / "T6d_confusion_*.csv"),
                        ("Mô hình", out / "models"), ("Dữ liệu đã làm sạch", out / "data"),
-                       ("Notebook đã chạy", out / "notebooks"), ("Kiểm chứng hướng 2", out / "h2" / "h2_validation.md")):
+                       ("Notebook đã chạy", out / "notebooks"), ("Kiểm chứng hướng 2", out / "h2" / "h2_validation.md"),
+                       ("Bảng Q1, kappa, độ nhạy, thời gian, điểm game", out / "tables_md")):
         if "*" in str(duong) or duong.exists():
             print(f"  {ten}: {duong}")

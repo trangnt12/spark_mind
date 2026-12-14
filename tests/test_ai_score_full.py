@@ -2,6 +2,7 @@
 import sys
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import mongomock
 import pytest
@@ -11,8 +12,8 @@ sys.path.insert(0, str(RE / "scripts"))
 sys.path.insert(0, str(RE / "src"))
 sys.path.insert(0, str(RE / "tests"))
 import ai_score_all  # noqa: E402
-from test_ai_scoring import ClientGia, LoiGia  # noqa: E402
-from sparkmind import admin_crud, admin_registry, ai_client as ac, ai_scores_store as store, ai_score_full as tb, config  # noqa: E402
+from test_ai_scoring import ClientGia, LoiGia, tra  # noqa: E402
+from sparkmind import admin_crud, admin_registry, ai_budget, ai_client as ac, ai_prompt as ap, ai_scores_store as store, ai_score_full as tb, config  # noqa: E402
 from sparkmind import delete_thu_data, du_lieu_thu, freeze, freeze_load  # noqa: E402
 
 MODEL = config.AI_MODEL_MAC_DINH[0]
@@ -28,6 +29,14 @@ def them_nguoi(db, pid, nhan="that", consent="v2", xong=XONG):
                                   "answer": {"ideas": ["xây tường nhà a@b.vn", "gạch", "làm ghế ngồi"]}})
     db.game_responses.insert_one({"_id": f"{pid}-3", "game": 3, **chung, "answer": {"tinh_huong": [
         {"tinh_huong_id": t, "noi_dung": "gọi 0912 345 678 nhé"} for t in ("g3_t1", "g3_t2")]}})
+
+
+@pytest.fixture(autouse=True)
+def so_chi_phi(tmp_path, monkeypatch):
+    """Test không được ghi vào sổ chi phí thật."""
+    duong = tmp_path / "chi_phi.jsonl"
+    monkeypatch.setattr(ai_score_all, "SO_CHI_PHI", duong)
+    return duong
 
 
 @pytest.fixture
@@ -109,3 +118,47 @@ def test_don_du_lieu_thu_xoa_diem_toan_bo_con_script_xoa_thu_thi_giu_ma(db, monk
     du_lieu_thu.xoa(db, {"username": "a", "role": "admin"}, "XOA")
     assert {d["response_id"] for d in db.ai_scores.find()} == {"p1-1", "p1-3"}
     assert store.dem_ai_scores_theo_consent(db) == {}                # điểm toàn bộ không lẫn vào đợt mẫu
+
+
+def phan_hoi(task="g1", vao=0, ra=100_000, doc=0, ghi=0, **diem):
+    """Phản hồi giả có usage lớn: 100 000 token ra = 1 USD."""
+    r = tra(task, **diem)
+    r.usage = SimpleNamespace(input_tokens=vao, output_tokens=ra, cache_read_input_tokens=doc,
+                              cache_creation_input_tokens=ghi)
+    return r
+
+
+def test_chan_ngan_sach_dung_truoc_khi_vuot_va_cong_don_giua_cac_lan(db, monkeypatch, capsys, so_chi_phi):
+    gia = [phan_hoi("g1"), phan_hoi("g1"), phan_hoi("g3"), phan_hoi("g3")]
+    cl = chay(db, monkeypatch, "--apply", "--budget-usd", "2.05", client=ClientGia(gia))
+    assert len(cl.goi) == 2 and db.ai_scores.count_documents({"status": "ok"}) == 2   # lượt 3 có thể vượt nên không gọi
+    ra = capsys.readouterr().out
+    assert "sắp vượt trần 2.05" in ra and "còn 2 mục thuộc 1 bài" in ra and "2.0000 USD" in ra
+    assert chay(db, monkeypatch, "--apply", "--budget-usd", "2.05", client=ClientGia(gia[2:])).goi == []
+    assert len(so_chi_phi.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_tien_tinh_ca_phan_hoi_hong_va_luot_het_gio_cho(db, monkeypatch, so_chi_phi):
+    class APITimeoutError(Exception):
+        pass
+
+    so = ai_budget.SoChiPhi(MODEL, 4.5, so_chi_phi, "k")
+    monkeypatch.setattr(ac.time, "sleep", lambda s: None)
+    cl = ClientGia([APITimeoutError(), phan_hoi("g1", vao=1000, ra=1000, doc=1000, ghi=1000, nhom="Z")])
+    gt = ac.GiaoTiep(cl, 10, ngu=lambda s: None, chi_phi=so)
+    with pytest.raises(ac.LoiAI):
+        ac.phan_tich("g1", gt.goi(MODEL, "s", ap.dung_tool("g1"), "u"))
+    assert so.thuc == pytest.approx((2.0 + 10.0 + 2.5 + 0.10) / 1000) and so.treo > 0.04
+    assert ai_budget.SoChiPhi(MODEL, 4.5, so_chi_phi, "k").tong == pytest.approx(so.tong)
+    assert ai_budget.SoChiPhi(MODEL, 4.5, so_chi_phi, "khac").tong == 0
+
+
+def test_nguoi_trong_mau_duoc_cham_truoc(db):
+    them_nguoi(db, "p9")
+    db.rating_items.insert_one({"participant_id": "p9", "data_label": "that", "item_code": "G1-9"})
+    assert [m["pid"] for m in tb.tat_ca_muc(db, "that")] == ["p9"] * 4 + ["p1"] * 4
+
+
+def test_khong_cho_dat_tran_qua_ngan_sach():
+    with pytest.raises(SystemExit):
+        ai_score_all.tham_so(["--budget-usd", "5.1"])

@@ -2,7 +2,7 @@
 
   python scripts/reproduce_all.py                                        # file Excel gốc (460 form)
   python scripts/reproduce_all.py --du-lieu outputs/freeze/<bản h1>      # bản đóng băng hướng 1
-  python scripts/reproduce_all.py --du-lieu <bản h1> --h2 <bản h2>       # thêm kiểm chứng ngoài mẫu hướng 2
+  python scripts/reproduce_all.py --du-lieu <bản h1> --h2 <bản h2>       # thêm hướng 2: kiểm chứng, Q1, kappa, độ nhạy...
 
 Mọi file ghi vào outputs/reproduce/<ngày_giờ>/ (hoặc --out). KHÔNG đụng models/ đang chạy trên web,
 không ghi MongoDB. Cần: pip install -r requirements.txt (có jupyter). Chạy mất vài phút đến hơn chục phút.
@@ -24,6 +24,7 @@ import train_b4
 import train_rf
 import validate_h2
 import export_h2_features
+import analyze_h2
 from sparkmind import config, freeze_load, h2_export, h2_predict, ket_qua, nguon
 
 NOTEBOOKS = ("01_data_cleaning", "02_descriptive_stats", "03_models", "04_shap")
@@ -71,7 +72,8 @@ def main(argv=None) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     a = tham_so(argv)
-    out = (a.out or config.ROOT / "outputs" / "reproduce" / f"{datetime.now():%Y%m%d_%H%M%S}").resolve()
+    dau = "" if analyze_h2.la_chinh_thuc(a.du_lieu, a.h2) else "TEST_"   # có bản chạy thử thì ghi rõ ở tên thư mục
+    out = (a.out or config.ROOT / "outputs" / "reproduce" / f"{dau}{datetime.now():%Y%m%d_%H%M%S}").resolve()
     out.mkdir(parents=True, exist_ok=True)
     os.environ[nguon.ENV_KET_QUA] = str(out)          # notebook (tiến trình con) đọc hai biến này
     os.environ[nguon.ENV_DU_LIEU] = str(a.du_lieu.resolve()) if a.du_lieu else ""
@@ -81,6 +83,7 @@ def main(argv=None) -> None:
     mo_hinh_phu(out)
     if a.h2:
         kiem_chung_h2(str(a.h2), out)
+        analyze_h2.chay(a.h2, a.du_lieu, out / "tables_md", out / "tables" / "T12_sensitivity_wording.csv")
     print(json.dumps(ket_qua.gom(out), ensure_ascii=False, indent=2))
     ket_qua.in_duong_dan(out)
 

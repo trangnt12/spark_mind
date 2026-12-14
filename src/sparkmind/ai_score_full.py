@@ -17,8 +17,8 @@ def nguoi_duoc_cham(db, nhan: str) -> set:
 
 
 def _muc(bai: dict, khoa: str, task: str, noi_dung: dict) -> dict:
-    """Một mục cần chấm. "them" là các trường ghi thêm vào ai_scores."""
-    return {"item_code": f"TB:{bai['_id']}:{khoa}", "task": task, "noi_dung": noi_dung,
+    """Một mục cần chấm. "them" là các trường ghi thêm vào ai_scores; "pid" chỉ dùng để xếp thứ tự, không lưu."""
+    return {"item_code": f"TB:{bai['_id']}:{khoa}", "task": task, "noi_dung": noi_dung, "pid": bai["participant_id"],
             "them": {"nguon": NGUON, "response_id": bai["_id"], "khoa": khoa}}
 
 
@@ -36,8 +36,14 @@ def _muc_game3(bai: dict, th: dict) -> list:
     return kq
 
 
+def nguoi_trong_mau(db, nhan: str) -> set:
+    """_id người thuộc mẫu chấm tay (có mục chấm của đợt cùng nhãn)."""
+    return set(db["rating_items"].distinct("participant_id", rs._bo_loc_nhan(nhan)))
+
+
 def tat_ca_muc(db, nhan: str, tasks: tuple = ("g1", "g3")) -> list:
-    """Mọi mục cần chấm, xếp cố định: hết game 1 rồi game 3 (để phần hướng dẫn được cache liên tục)."""
+    """Mọi mục cần chấm, xếp cố định: người trong mẫu chấm tay trước, rồi người còn lại;
+    trong mỗi nhóm: hết game 1 rồi game 3 (để phần hướng dẫn được cache liên tục)."""
     nguoi = nguoi_duoc_cham(db, nhan)
     ten = rs._ten_do_vat()
     th = {t["id"]: t for t in game3_store.noi_dung_game3()["tinh_huong"]}
@@ -46,7 +52,9 @@ def tat_ca_muc(db, nhan: str, tasks: tuple = ("g1", "g3")) -> list:
     for b in bai:
         if b["participant_id"] in nguoi:
             kq += _muc_game1(b, ten) if b["game"] == 1 else _muc_game3(b, th)
-    return sorted((m for m in kq if m["task"] in tasks), key=lambda m: (m["task"], m["item_code"]))
+    mau = nguoi_trong_mau(db, nhan)
+    khoa = lambda m: (m["pid"] not in mau, m["task"], m["item_code"])
+    return sorted((m for m in kq if m["task"] in tasks), key=khoa)
 
 
 def chua_cham(db, muc: list, model: str) -> list:
