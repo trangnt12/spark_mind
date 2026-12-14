@@ -72,7 +72,7 @@ function theXacSuat(kq) {
 function theLuuY() {
   const u = tt.kq.gioi_han;
   return h("div", { class: "the luu-y", role: "note" }, h("h2", {}, u.tieu_de),
-    h("ul", { class: "ds-luu-y" }, u.doan.map((d) => h("li", {}, thaySo(d)))));   // 5 ý dạng danh sách có đầu dòng
+    h("ul", { class: "ds-luu-y" }, u.doan.map((d) => h("li", {}, thaySo(d)))));   // mỗi ý trong gioi_han.doan (results_ui.json) là một đầu dòng
 }
 
 // ---------- e. Mô hình đã dựa vào đâu? (thu gọn mặc định) ----------

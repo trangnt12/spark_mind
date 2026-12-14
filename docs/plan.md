@@ -30,8 +30,8 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 | trước sáng 21/12 | Ghi xác nhận lại v2 (`reconfirm_consent.py`) cho người đã đủ xác nhận: chỉ người đó mới vào được mẫu chấm. |
 | 21/12 (08:00) | HẠN RÚT DỮ LIỆU. Người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12. |
 | 21/12 (sáng) | Rút mẫu chấm MỘT lần duy nhất theo người, nhãn `that`, đủ điều kiện bài làm VÀ AI chấm được (v2, hoặc v1 đã xác nhận lại); loại 9 người đã chấm thử; ghi tên đợt, seed và số người vào `docs/decisions.md`. Số người **[CHỜ]**. |
-| 23/12 (sáng) | Sao lưu, ĐÓNG BĂNG dữ liệu và mô hình HƯỚNG 1; chạy lại mô hình (notebook 03 và 04 với `NGUON='mongo'`, kiểm định ngoài, có và không có bài bị cờ, `make_contrib_thresholds.py`, `train_b4.py`, cập nhật demo: 6/10, ±10, `model_version`). |
-| 21–27/12 | Chấm tay hướng 2 (người chấm) và chạy điểm AI trên cùng mẫu. |
+| 23/12 (sáng) | Sao lưu, ĐÓNG BĂNG dữ liệu và mô hình HƯỚNG 1; chạy `freeze_data.py` rồi `reproduce_all.py` (xem "Danh sách đóng băng" cuối file; kiểm định ngoài, có và không có bài bị cờ, `make_contrib_thresholds.py`, `train_b4.py`, ~~cập nhật demo: 6/10, ±10, `model_version`~~ nay: KHÔNG thay mô hình trên web, quyết định 14/12). |
+| 21–27/12 | Chấm tay hướng 2 (người chấm). AI chấm thẳng từ bài nộp mọi bài có cho phép AI chấm (game 1 và 3; quyết định 14/12, code chưa làm). |
 | 22/12 (23:59) | Hết ân hạn NỘP BÀI (nộp tiếp 48 giờ của hướng 2; hạn đóng trong Cài đặt đã sửa thành 23:59 ngày 20/12, ngày 13/12). Ai rút dữ liệu sau khi rút mẫu: xóa trên web rồi chạy `scripts/replace_withdrawn.py` (README, mục "Khi có người rút dữ liệu"). |
 | 29–30/12 | Tính kappa, so điểm AI với điểm người. |
 | 31/12 | ĐÓNG BĂNG dữ liệu và kết quả chấm HƯỚNG 2; chạy lại kiểm chứng ngoài mẫu. |
@@ -87,7 +87,7 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 ## Ba game (đã chốt hướng)
 1. Đồ vật bí ẩn (kiểu AUT): số ý, số ý hợp lệ (AI lọc), độ độc đáo theo tần suất.
 2. Soi lỗi AI (đã xong 24/11): 12 ý, 5 ý sai, chọn ý cho là sai, +1/−1, tối thiểu 0, tối đa 5, chấm tự động; không nói số ý sai.
-3. Làm tốt hơn AI (đã xong 25/11): 2 tình huống cố định (`g3_t1`, `g3_t2`), mỗi tình huống viết từ 80 ký tự trở lên (đếm ký tự, đổi 25/11), tối đa 800 ký tự; không hiện điểm cho người chơi. Chấm AI (collection riêng): script viết trước ~10/12, chạy cho toàn bộ bài game 3 sau khi đóng thu; ~~2 người chấm kiểm tra trên mẫu 100–150 bài rút đều hai tình huống~~ (bản cũ, thay ngày 29/11) nay mẫu chấm người rút theo số người một lần sáng 21/12 [CHỜ: số người theo thời gian mỗi bài ở pilot]. Rubric sẽ viết cùng script chấm (bản nháp cũ `them_y_moi`/`khac_goc`/`kha_thi` đã bỏ khỏi file nội dung).
+3. Làm tốt hơn AI (đã xong 25/11): 2 tình huống cố định (`g3_t1`, `g3_t2`), mỗi tình huống viết từ 80 ký tự trở lên (đếm ký tự, đổi 25/11), tối đa 800 ký tự; không hiện điểm cho người chơi. Chấm AI (collection riêng): cả game 1 và game 3, chấm thẳng từ mọi bài nộp có cho phép AI chấm (quyết định 14/12, thay "chỉ toàn bộ bài game 3"); ~~2 người chấm kiểm tra trên mẫu 100–150 bài rút đều hai tình huống~~ (bản cũ, thay ngày 29/11) nay mẫu chấm người rút theo số người một lần sáng 21/12 [CHỜ: số người theo thời gian mỗi bài ở pilot]. Rubric sẽ viết cùng script chấm (bản nháp cũ `them_y_moi`/`khac_goc`/`kha_thi` đã bỏ khỏi file nội dung).
 Nội dung nháp: `content/games/`, `content/form_b.json`.
 
 ## Lịch cuối năm (cập nhật 23/11/2026) — BẢN CŨ, ĐÃ BỊ THAY bởi lịch 29/11, xem "Lịch mới (29/11/2026)" ở đầu file; giữ để tra lịch sử
@@ -106,10 +106,13 @@ Lý do đổi (23/11, nay đã bị thay): thu hướng 2 mở sớm hơn (1/12 
 | 2–3/1/2027 | Gửi thầy bản gần hoàn chỉnh |
 | 11/1/2027 | Nộp điện tử về trường |
 
-## Danh sách đóng băng mô hình hướng 1 (sáng 23/12, thay bản ~22/12)
+## Danh sách đóng băng mô hình hướng 1 (sáng 23/12; cập nhật 14/12)
 Làm theo thứ tự, mỗi bước chạy xong mới sang bước sau:
-1. Chạy lại notebook 03 và 04 trên dữ liệu đã đóng băng.
-2. Huấn luyện lại `models/`: mô hình đủ biến (notebook 04), mô hình B4 (`python scripts/train_b4.py`) và Random Forest (`python scripts/train_rf.py`).
-3. Chạy lại `python scripts/make_contrib_thresholds.py` (cập nhật `models/do_lon.json`).
-4. Cập nhật MỘT nơi duy nhất: `so_mo_hinh` trong `content/results_ui.json` (`dung_tren_10` = `dung_khoang_x_tren_10`, `sai_so_diem` = MAE, `sai_so_noi` = MAE bỏ phần lẻ, cả ba lấy từ `models/model_b4_meta.json`) và ghi số thật vào `docs/decisions.md`. `tests/test_result_page.py` báo lỗi nếu hai nơi lệch nhau. `model_version` tự đổi theo ngày và số dòng của meta.
-5. Chạy `python -m pytest tests -q`, rồi commit và deploy.
+1. `python scripts/backup_mongo.py`.
+2. `python scripts/freeze_data.py --source h1 --cutoff "2026-12-20 23:59"`. Xem `chinh_thuc: true`, ghi lại tên thư mục.
+3. `python scripts/reproduce_all.py --du-lieu outputs/freeze/<bản h1>`: ra toàn bộ bảng, hình, mô hình trong `outputs/reproduce/<ngày_giờ>/`. Đọc số, đọc lại phần chữ diễn giải.
+4. KHÔNG chép mô hình mới vào `models/`: web giữ mô hình n = 297 đến sau khi bảo vệ (quyết định 14/12). `content/results_ui.json` không đổi.
+5. Ghi số thật của đề án vào `docs/decisions.md` (lấy từ `ket_qua.json` và các bảng của lần chạy), gồm bảng độ nhạy câu chữ `T12_sensitivity_wording.csv`.
+6. Chạy `python -m pytest tests -q`, rồi commit. Không cần deploy.
+
+Ngày 31/12 (hướng 2): `freeze_data.py --source h2 --cutoff "2026-12-22 23:59"`, rồi `reproduce_all.py --du-lieu <bản h1 ngày 23/12> --h2 <bản h2>`.

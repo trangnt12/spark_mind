@@ -6,7 +6,7 @@ Dùng khi dữ liệu thử của nhóm nghiên cứu lỡ mang nhãn that. Quy 
 - Không đụng survey_form1, survey_clean, rating_batches, rating_items, ratings, ai_scores. Không xóa gì.
 """
 from . import config, consent, research_store as kho
-from .ai_scores_store import COL_AI
+from .ai_scores_store import COL_AI, loc_toan_bo_cua_nguoi
 from .audit import write_audit
 from .game_store import COL_GAME
 from .rating_store import COL_DIEM, COL_MUC
@@ -35,7 +35,8 @@ def _dem_cham(db, loc_muc: dict) -> dict:
     """Số mục chấm, điểm người chấm, điểm AI gắn với một mã, và nhãn của các mục chấm đó."""
     muc = list(db[COL_MUC].find(loc_muc, {"item_code": 1, "data_label": 1}))
     loc = {"item_code": {"$in": [m["item_code"] for m in muc]}}
-    return {COL_MUC: len(muc), COL_DIEM: db[COL_DIEM].count_documents(loc), COL_AI: db[COL_AI].count_documents(loc),
+    ai = db[COL_AI].count_documents(loc) + db[COL_AI].count_documents(loc_toan_bo_cua_nguoi(db, loc_muc["participant_id"]["$in"]))
+    return {COL_MUC: len(muc), COL_DIEM: db[COL_DIEM].count_documents(loc), COL_AI: ai,
             "nhan_muc": sorted({m.get("data_label") or NHAN_CU for m in muc})}
 
 

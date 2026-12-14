@@ -1,8 +1,9 @@
 """Huấn luyện Random Forest đủ biến (đúng cấu hình đã so sánh ở notebook 03) và lưu vào models/.
 
   python scripts/train_rf.py            # ghi models/rf_clf.json.gz và models/model_rf_meta.json
+  python scripts/train_rf.py --du-lieu outputs/freeze/<bản h1> --out <thư mục khác>   # học trên bản đóng băng
 
-KHÔNG đụng các file XGBoost đã lưu. Dữ liệu: form hướng 1 (Excel gốc), bản config.BAN_CHINH, giống notebook 04.
+KHÔNG đụng các file XGBoost đã lưu. Dữ liệu: form hướng 1 (Excel gốc, hoặc bản đóng băng), bản config.BAN_CHINH, giống notebook 04.
 """
 import json
 from datetime import date
@@ -11,9 +12,8 @@ import numpy as np
 import sklearn
 
 import _boot  # noqa: F401  (cho phép import sparkmind)
-from sparkmind import config, h2_predict, modeling as M, rf_export
-from sparkmind.cleaning import clean, lay_ban
-from sparkmind.loaders import doc_excel
+from sparkmind import config, h2_predict, modeling as M, nguon, rf_export
+from sparkmind.cleaning import lay_ban
 
 TEN = "Random Forest"
 
@@ -45,14 +45,15 @@ def tao_meta(pipe, cot: list, X, f1_cv: dict) -> dict:
             "ghi_chu": "Mô hình dự đoán năng lực sáng tạo TỰ NHẬN THỨC. Chỉ dùng cho phân tích cục bộ, server không dùng."}
 
 
-def main(thu_muc=None) -> None:
+def main(thu_muc=None, du_lieu=None) -> None:
     thu_muc = thu_muc or h2_predict.THU_MUC_MODELS
-    ban = lay_ban(clean(doc_excel()), config.BAN_CHINH).reset_index(drop=True)
+    thu_muc.mkdir(parents=True, exist_ok=True)
+    ban = lay_ban(nguon.sach_hop_le(du_lieu), config.BAN_CHINH).reset_index(drop=True)
     X, (y, _) = M.tao_dac_trung(ban), M.tao_nhan(ban)
     f1_cv = do_cv(X, y)
     pipe, cot = huan_luyen(X, y)
     rf_export.luu(rf_export.xuat(pipe.named_steps["mo_hinh"]), thu_muc / h2_predict.FILE_RF)
-    meta = tao_meta(pipe, cot, X, f1_cv)
+    meta = {**tao_meta(pipe, cot, X, f1_cv), **nguon.thong_tin_dong_bang(du_lieu)}
     (thu_muc / h2_predict.FILE_RF_META).write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     lech = np.abs(rf_export.xac_suat(rf_export.nap(thu_muc / h2_predict.FILE_RF), h2_predict.dung_ma_tran(X, meta))
                   - pipe.predict_proba(X)).max()
@@ -63,4 +64,5 @@ def main(thu_muc=None) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    a = nguon.tham_so_huan_luyen("Huấn luyện Random Forest đủ biến")
+    main(a.out, a.du_lieu)

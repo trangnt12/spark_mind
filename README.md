@@ -153,8 +153,11 @@ Trên Git Bash, nếu chữ tiếng Việt in ra bị lỗi `UnicodeEncodeError`
 | `delete_h2_emails.py --dry-run` (chạy thật ngày 23/12 bằng `--apply`) | Xóa email người tham gia hướng 2, tự sao lưu trước | Chỉ khi `--apply` |
 | `replace_withdrawn.py --batch TEN_DOT` (hoặc `--find-code MA`) | Thay người rút dữ liệu bằng người dự bị kế tiếp | Chỉ khi `--apply` |
 | `ai_score.py`, `ai_vs_human.py` | AI chấm; so AI với người (chỉ máy cá nhân) | `ai_score` ghi khi `--apply` |
+| `ai_score_all.py` | AI chấm toàn bộ bài nộp hướng 2 (mặc định `--dry-run`; chỉ máy cá nhân) | Ghi `ai_scores` khi `--apply` |
 | `export_h2_features.py`, `validate_h2.py` | Kiểm chứng ngoài mẫu hướng 2 | Chỉ đọc |
 | `train_b4.py`, `train_rf.py`, `make_contrib_thresholds.py` | Huấn luyện và lưu mô hình vào `models/` | Ghi file mô hình |
+| `freeze_data.py --source h1\|h2 --cutoff "..."` | Đóng băng dữ liệu theo mốc cắt (giờ VN) | Chỉ đọc, ghi file vào `outputs/freeze/` |
+| `reproduce_all.py --du-lieu <bản đóng băng>` | Tái lập làm sạch, mô hình, SHAP, bảng, hình | Ghi file vào `outputs/reproduce/` |
 | `measure_memory.py` | Đo RAM khi nạp mô hình | Không |
 | `create_user.py` | Tạo tài khoản quản trị | Có |
 | `backup_mongo.py`, `restore_mongo.py` | Sao lưu, khôi phục vào database thử | Khôi phục chỉ khi `--apply` |
@@ -166,6 +169,15 @@ Notebook: `jupyter notebook notebooks/` (01 làm sạch, 02 mô tả, 03 mô hì
 ```bash
 uvicorn server.main:app --reload            # chạy thử server trên máy
 python -m pytest tests -q                    # kiểm tra
+```
+
+### Tái lập kết quả cho đề án
+
+```bash
+export PYTHONUTF8=1
+python scripts/freeze_data.py --source h1 --cutoff "2026-12-20 23:59"      # ngày 23/12 (thêm --thu nếu chỉ chạy thử)
+python scripts/reproduce_all.py --du-lieu outputs/freeze/<thư mục vừa in> # không ghi vào models/
+python scripts/reproduce_all.py                                           # không có bản đóng băng: chạy trên file Excel gốc
 ```
 
 Luồng dữ liệu đầy đủ xem `docs/data_flow.md`.

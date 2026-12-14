@@ -81,7 +81,9 @@ def _dem_nhan(db, ten: str) -> list:
 def _dem_theo_muc(db, ten: str) -> list:
     """ratings và ai_scores không có data_label: suy ra từ rating_items qua item_code."""
     nhan = {m["item_code"]: m.get("data_label") for m in db[COL_MUC].find({}, {"item_code": 1, "data_label": 1})}
-    ds = [nhan.get(d.get("item_code"), "mo_coi") for d in db[ten].find({}, {"item_code": 1})]
+    bai = {b["_id"]: b.get("data_label") for b in db[COL_GAME].find({}, {"data_label": 1})}   # AI chấm toàn bộ
+    ds = [bai.get(d["response_id"], "mo_coi") if d.get("response_id") else nhan.get(d.get("item_code"), "mo_coi")
+          for d in db[ten].find({}, {"item_code": 1, "response_id": 1})]
     return [f"{ten} (nhãn suy từ rating_items)", len(ds), ds.count("thu"), ds.count("pilot"), ds.count(None) + ds.count("mo_coi")]
 
 

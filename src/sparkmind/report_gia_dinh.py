@@ -17,9 +17,9 @@ DONG = (("Nền: dùng AI (A4 = 1, 2) và đủ B4 + C1-C5", "nen"),
         ("Một mức cả khối B4", "co_mot_muc_B"),
         ("Một mức ở C hoặc B4", "mot_muc_CB"),
         ("Mâu thuẫn B4_3 >= 4 và B4_4 >= 4", "co_mau_thuan"),
-        ("Còn lại theo luật bản rộng (kiểu 361)", "in_chinh"),
-        ("Còn lại theo luật bản chặt (kiểu 297)", "in_chat"),
-        ("Còn lại theo luật bản rất chặt (kiểu 231)", "in_rat_chat"))
+        ("Còn lại theo luật bản rộng (như hướng 1)", "in_chinh"),
+        ("Còn lại theo luật bản chặt (như hướng 1)", "in_chat"),
+        ("Còn lại theo luật bản rất chặt (như hướng 1)", "in_rat_chat"))
 
 
 def _chu_a4() -> dict:
@@ -53,7 +53,7 @@ def muc_8(ds: list) -> str:
     co = co_theo_nguoi(xong)
     dong = [["Người hoàn thành", *theo_phien_ban(xong, lambda n: True)]]
     dong += [[ten, *theo_phien_ban(xong, lambda n, k=k: bool(co[n["id"]][k]))] for ten, k in DONG]
-    return ("## 8. GIẢ ĐỊNH: áp luật bản 361/297/231 lên hướng 2\n\n"
+    return ("## 8. GIẢ ĐỊNH: áp luật 3 bản dữ liệu của hướng 1 lên hướng 2\n\n"
             "> **Giả định, chưa dùng cho báo cáo.** Chỉ tính trên người hoàn thành, nhãn that. Các dòng cờ có thể trùng người.\n"
-            "> Không so trực tiếp với số 361/297/231 của hướng 1 (khác phiên bản dữ liệu).\n\n"
+            "> Không so trực tiếp với số của hướng 1 (khác phiên bản dữ liệu).\n\n"
             + bang(["Giả định", "v1", "v2", "Tổng"], dong))

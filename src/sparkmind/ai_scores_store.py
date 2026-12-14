@@ -11,6 +11,14 @@ COL_AI = "ai_scores"
 COL_MUC = "rating_items"   # chỉ đọc
 COL_NGUOI = "participants"   # chỉ đọc (chỉ lấy consent_version, consent_reconfirmed)
 GAME_THEO_TASK = {"g1": 1, "g3": 3}
+NGUON_TOAN_BO = "toan_bo"   # trường nguon của điểm AI chấm thẳng từ bài nộp (đợt mẫu không có trường này)
+LOC_DOT_MAU = {"nguon": {"$ne": NGUON_TOAN_BO}}
+
+
+def loc_toan_bo_cua_nguoi(db, ids_nguoi: list) -> dict:
+    """Bộ lọc điểm AI chấm toàn bộ của các người này (nối qua game_responses). Gọi TRƯỚC khi xóa bài của họ."""
+    bai = [b["_id"] for b in db["game_responses"].find({"participant_id": {"$in": ids_nguoi}}, {"_id": 1})]
+    return {"response_id": {"$in": bai}}
 
 
 def tao_chi_muc(db) -> None:
@@ -38,11 +46,11 @@ def loc_theo_consent(db, ten_dot: str, muc: list) -> tuple:
 
 def dem_ai_scores_theo_consent(db) -> dict:
     """Chỉ đọc: số mục trong ai_scores (status ok hoặc lỗi, mọi mô hình) theo phiên bản consent của người làm bài, vd {'v1': 12, 'v2': 0}.
-    Đi từ item_code sang rating_items rồi participants; mục không tìm được người làm bài tính vào 'khong_ro'."""
+    Chỉ tính điểm của các đợt mẫu. Đi từ item_code sang rating_items rồi participants; mục không tìm được người làm bài tính vào 'khong_ro'."""
     pid = {d["item_code"]: d.get("participant_id") for d in db[COL_MUC].find({}, {"item_code": 1, "participant_id": 1})}
     nguoi = {n["_id"]: n for n in db[COL_NGUOI].find({}, {"consent_version": 1})}
     kq: dict = {}
-    for d in db[COL_AI].find({}, {"item_code": 1}):
+    for d in db[COL_AI].find(LOC_DOT_MAU, {"item_code": 1}):
         p = pid.get(d["item_code"])
         khoa = consent.phien_ban(nguoi[p]) if p in nguoi else "khong_ro"
         kq[khoa] = kq.get(khoa, 0) + 1

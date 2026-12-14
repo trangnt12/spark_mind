@@ -70,7 +70,8 @@ def uoc_toan_bo(muc: list, dem: dict) -> dict:
 
 def _tai_lieu(m: dict, model: str, run_id: str, kq: dict | None, loi: str | None) -> dict:
     """Tài liệu ai_scores. Chỉ có các trường được phép (không participant_id, email, mã tham gia, IP)."""
-    goc = {"item_code": m["item_code"], "task": m["task"], "model": model, "prompt_version": ap.PROMPT_VERSION, "run_id": run_id}
+    goc = {"item_code": m["item_code"], "task": m["task"], "model": model, "prompt_version": ap.PROMPT_VERSION, "run_id": run_id,
+           **m.get("them", {})}   # AI chấm toàn bộ: nguon, response_id, khoa
     if loi:
         return {**goc, "model_version_returned": None, "scores": None, "note": None, "status": "error", "error_message": loi,
                 "input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
@@ -87,7 +88,7 @@ def _cham_mot(gt, he_thong: dict, tool: dict, m: dict, model: str, run_id: str) 
     return _tai_lieu(m, model, run_id, kq, None), che
 
 
-def chay(db, viec: list, gt) -> dict:
+def chay(db, viec: list, gt, bao=None) -> dict:
     """Chạy thật. Dừng êm khi hết --max-calls. Trả tóm tắt: ok/lỗi/token theo mô hình, số lần che, có dừng sớm không."""
     run_id = uuid.uuid4().hex[:12]
     he_thong = {t: ap.dung_system(t) for t in {m["task"] for m, _ in viec}}
@@ -107,6 +108,8 @@ def chay(db, viec: list, gt) -> dict:
         t["cache_doc"] += doc["cache_read_tokens"]   # mỗi lần gọi chỉ cộng token cache MỘT lần
         t["cache_ghi"] += doc["cache_write_tokens"]
         tk["che"] += che
+        if bao:
+            bao(i + 1)   # báo tiến độ (chạy lâu)
     tk["theo_model"] = dict(tk["theo_model"])
     return tk
 

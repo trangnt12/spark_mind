@@ -17,7 +17,7 @@ from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression, Ridge
-from sklearn.metrics import (accuracy_score, balanced_accuracy_score, f1_score,
+from sklearn.metrics import (accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score,
                              mean_absolute_error, r2_score)
 from sklearn.model_selection import RepeatedStratifiedKFold
 from sklearn.pipeline import Pipeline
@@ -151,16 +151,20 @@ def tao_cac_lan_chia(y_lop, n_lap: int = N_LAP, n_fold: int = N_FOLD, seed: int 
     return list(rskf.split(np.zeros(len(y_lop)), y_lop))
 
 
-def chay_cv(X, y, mo_hinh: dict, chia: list, kieu: str, cho_phep=(), n_fold: int = N_FOLD) -> pd.DataFrame:
-    """Chạy CV lặp, trả bảng từng fold: mo_hinh, lap, fold, và các chỉ số. kieu = 'lop' hoặc 'diem'."""
+def chay_cv(X, y, mo_hinh: dict, chia: list, kieu: str, cho_phep=(), n_fold: int = N_FOLD, ma_tran: dict | None = None) -> pd.DataFrame:
+    """Chạy CV lặp, trả bảng từng fold: mo_hinh, lap, fold, và các chỉ số. kieu = 'lop' hoặc 'diem'.
+
+    ma_tran: (chỉ cho 'lop') dict rỗng để nhận ma trận nhầm lẫn 3x3 của từng mô hình, cộng dồn mọi fold."""
     kiem_tra_cot_cam(X.columns, cho_phep)
     do = do_phan_loai if kieu == "lop" else do_hoi_quy
     dong = []
     for i, (tr, te) in enumerate(chia):
         for ten, mh in mo_hinh.items():
             m = clone(mh).fit(X.iloc[tr], y[tr])      # tiền xử lý học trên train của fold này
-            dong.append({"mo_hinh": ten, "lap": i // n_fold, "fold": i % n_fold,
-                         **do(y[te], m.predict(X.iloc[te]))})
+            du_doan = m.predict(X.iloc[te])
+            if ma_tran is not None:
+                ma_tran[ten] = ma_tran.get(ten, 0) + confusion_matrix(y[te], du_doan, labels=[0, 1, 2])
+            dong.append({"mo_hinh": ten, "lap": i // n_fold, "fold": i % n_fold, **do(y[te], du_doan)})
     return pd.DataFrame(dong)
 
 
@@ -298,7 +302,6 @@ def chay_ablation(ban: pd.DataFrame, chia: list, ten_mo_hinh=("Logistic", "Rando
 def chan_doan_dot(ban: pd.DataFrame, X: pd.DataFrame, dot_giu: str, n_hat: int = 200) -> dict:
     """Giữ lại một đợt làm tập thử (như LOBO). Trả: phân bố mức, ma trận nhầm lẫn RF, macro-F1 các mô hình,
     macro-F1 dummy theo tỉ lệ (lần chạy trong LOBO và trung bình n_hat hạt giống khác nhau)."""
-    from sklearn.metrics import confusion_matrix
     y, _ = tao_nhan(ban); te = (ban["dot"] == dot_giu).to_numpy()
     ct = tao_mo_hinh_phan_loai(_cot_so(X))
     rf = clone(ct["Random Forest"]).fit(X[~te], y[~te])
