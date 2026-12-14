@@ -218,10 +218,8 @@ def test_game2_man_choi_va_man_on_lai_hai_cot():
     assert "game1: veXlGame1, game2: veXlGame2, game3: veXlGame3 }" in rv and "THU_TU_XL" in rv                    # năm phần chuyển bằng nút mũi tên
 
 
-def test_trang_tong_ket_co_cam_on_va_email_mailto_o_cuoi():
-    ui = json.loads(doc("content/research_ui.json"))["hoan_thanh"]
-    assert ui["mo_ta"].endswith("vui lòng liên hệ:") and ui["email"] == "nguyenthitrang.ttd@gmail.com"
+def test_trang_tong_ket_co_cam_on_o_cuoi_khong_viet_cung_email():
     assert "nguyenthitrang" not in doc("web/result.js")                                # email không viết cứng trong code
     js = doc("web/result.js")
-    assert '"mailto:" + u.email' in js and "cuoiTrang" in js and "dauTrang" not in js
-    assert js.index("mucDongGop(), tuyChon.cuoiTrang") > 0                          # khối cảm ơn đứng sau mọi khối kết quả, trước nút
+    assert "cuoiTrang" in js and "dauTrang" not in js
+    assert js.index("hangNutCuoi(tuyChon.xemLai, lienKetSus()), tuyChon.cuoiTrang") > 0                          # khối cảm ơn đứng sau mọi khối kết quả và hàng nút

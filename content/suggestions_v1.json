@@ -1,0 +1,18 @@
+{
+  "_ghi_chu": "Thư viện gợi ý thói quen dùng AI, bản v1. Chữ giữ NGUYÊN VĂN như đã chốt. Quy tắc chọn ở src/sparkmind/suggestions.py: xét điểm gốc B4 (1–5, không đảo chiều), 'tu_diem' = điểm từ mức này trở lên, 'den_diem' = điểm từ mức này trở xuống.",
+  "tieu_de": "Gợi ý thói quen sử dụng AI chủ động",
+  "ghi_chu": " Lưu ý: Các gợi ý dưới đây là những thói quen sử dụng AI chủ động được khuyến nghị trong các nghiên cứu, mang tính tham khảo. Chúng không phải kết luận rút ra từ mô hình và không bảo đảm làm tăng năng lực sáng tạo.",
+  "bieu_tuong": "",
+  "nhan_nguon": "Tham khảo: {nguon}",
+  "toi_da": 3,
+  "goi_y": [
+    {"uu_tien": 1, "cau": "B4_3", "bieu_tuong": "🔍", "tu_diem": 4, "noi_dung": "Trước khi dùng câu trả lời của AI, thử kiểm tra lại một vài ý quan trọng bằng sách, tài liệu hoặc hỏi thầy cô, bạn bè.", "nguon": "Lee và cộng sự (2025)"},
+    {"uu_tien": 2, "cau": "B4_6", "bieu_tuong": "✍️", "tu_diem": 4, "noi_dung": "Thử dành vài phút tự nghĩ và ghi ra ý của mình trước, sau đó mới hỏi AI và so sánh hai cách.", "nguon": "Zhai và cộng sự (2024)"},
+    {"uu_tien": 3, "cau": "B4_5", "bieu_tuong": "💪", "den_diem": 2, "noi_dung": "Thỉnh thoảng thử tự làm một phần bài tập mà không dùng AI, để giữ thói quen tự giải quyết vấn đề.", "nguon": "Bastani và cộng sự (2025)"},
+    {"uu_tien": 4, "cau": "B4_4", "bieu_tuong": "🧩", "den_diem": 2, "noi_dung": "Hãy xem câu trả lời của AI như một bản nháp: thêm ý của bạn và sửa những chỗ bạn thấy chưa hợp lý.", "nguon": "Doshi và Hauser (2024)"},
+    {"uu_tien": 5, "cau": "B4_2", "bieu_tuong": "❓", "den_diem": 2, "noi_dung": "Khi nhận được đáp án, thử hỏi thêm \"Vì sao?\" hoặc \"Còn cách nào khác không?\" để hiểu sâu hơn.", "nguon": "Kumar và cộng sự (2025)"},
+    {"uu_tien": 6, "cau": "B4_7", "bieu_tuong": "🌈", "den_diem": 2, "noi_dung": "Thử nhờ AI gợi ý nhiều hướng khác nhau cho cùng một vấn đề, rồi chọn và phát triển ý bạn thấy hay nhất.", "nguon": "Lee và Chung (2024)"},
+    {"uu_tien": 7, "cau": "B4_1", "bieu_tuong": "🎯", "den_diem": 2, "noi_dung": "Nếu câu trả lời chưa đúng ý, thử viết lại câu hỏi rõ hơn: nêu bối cảnh, mục tiêu và yêu cầu cụ thể.", "nguon": "UNESCO (2023)"}
+  ],
+  "goi_y_chung": {"bieu_tuong": "🤝", "noi_dung": "Hãy tiếp tục kết hợp ý của mình với gợi ý của AI và kiểm tra lại các thông tin quan trọng.", "nguon": "UNESCO (2023)"}
+}

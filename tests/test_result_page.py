@@ -1,5 +1,5 @@
 """Kiểm tra trang tổng kết (web/result.js) và trang xem lại (web/review.js), phiên 25/11:
-1. Khối "Mô hình đã dựa vào đâu?": thu gọn mặc định, 4 gạch đầu dòng lấy từ content, số 6/10 và ±10 chỉ ghi ở MỘT nơi.
+1. Khối "Mô hình đã dựa vào đâu?": mở sẵn, 4 gạch đầu dòng lấy từ content, số 6/10 và ±10 chỉ ghi ở MỘT nơi.
 2. Nút "Xem lại kết quả bài làm": mở thẳng trang xem lại (không qua trang giới thiệu), địa chỉ #xem-lai, F5 và Back đúng chỗ,
    chỉ vào được khi đã hoàn thành (chưa xong thì về bước đang dở).
 3. Thẻ cảm ơn: chữ từ content, mailto đúng địa chỉ, chỉ ở trang tổng kết.
@@ -38,13 +38,14 @@ def chuoi_json(x):
 
 # ---------- 1. Khối "Mô hình đã dựa vào đâu?" và số của mô hình ----------
 
-def test_khoi_mo_hinh_bon_gach_dau_dong_lay_tu_content_va_thu_gon():
+def test_khoi_mo_hinh_bon_gach_dau_dong_lay_tu_content_va_mo_san():
     gach = nd("results_ui.json")["dong_gop"]["gach"]
     assert len(gach) == 4 and "{dung}/10" in gach[2] and "±{sai_so_noi}" in gach[2]
     assert "hàng trăm" in gach[0] and "7 câu" in gach[1] and "không phải đánh giá năng lực" in gach[3]
     js = doc("web/result.js")
     ham = js.split("function mucDongGop")[1].split("\n}\n")[0]
-    assert 'h("details", { class: "the dong-gop" }' in ham and "open" not in ham                      # thu gọn mặc định
+    assert 'h("details", { class: "the dong-gop", open: true }' in ham                                 # mở sẵn
+    assert js.count('h("details"') == js.count("open: true") == 3                                     # cả 3 khối đều mở sẵn
     assert "u.dong_gop.gach.map" in ham and "canh_bao" not in js and "theDongGop" not in js           # không còn danh sách từng câu
 
 
@@ -69,11 +70,11 @@ def test_so_mo_hinh_chi_ghi_o_mot_noi_va_khop_meta():
 
 # ---------- 2. Nút xem lại và địa chỉ #xem-lai ----------
 
-def test_nut_xem_lai_o_duoi_diem_va_trang_tong_ket_khong_con_nut_chan_trang():
+def test_nut_xem_lai_canh_nut_gop_y_va_trang_tong_ket_khong_con_nut_chan_trang():
     js, ui = doc("web/result.js"), nd("research_ui.json")["xem_lai"]
-    assert ui["nut_xem_lai"] == "Xem lại kết quả bài làm" and ui["quay_ket_qua"] == "Quay lại kết quả"
-    assert "theXacSuat(kq), tuyChon.duoiDiem" in js                                   # dưới thẻ khả năng của từng mức
-    assert "duoiDiem: [theNutXemLai()]" in js and "onclick: () => manXemLai()" in js
+    assert ui["nut_xem_lai"] == "Xem lại kết quả" and ui["quay_ket_qua"] == "Quay lại kết quả"
+    assert "hangNutCuoi(tuyChon.xemLai, lienKetSus())" in js                          # cùng một hàng với nút góp ý
+    assert "xemLai: true" in js and "onclick: () => manXemLai()" in js
     assert "tt.ui.xem_lai.nut_xem_lai" in js and "nutChinh" not in js.split("async function manHoanThanh")[1]
 
 
@@ -93,13 +94,15 @@ def test_dia_chi_xem_lai_o_app_js_f5_va_chua_hoan_thanh():
 
 # ---------- 3. Thẻ cảm ơn ----------
 
-def test_the_cam_on_chu_tu_content_va_mailto_dung():
+def test_the_cam_on_chu_tu_content_khong_con_lien_he():
     u = nd("research_ui.json")["hoan_thanh"]
-    assert u["tieu_de"] == "Cảm ơn bạn đã tham gia!" and u["email"] == "nguyenthitrang.ttd@gmail.com"
+    assert u["tieu_de"] == "Cảm ơn bạn đã tham gia!"
     assert u["mo_ta"] == ("Câu trả lời của bạn giúp tìm hiểu cách học sinh, sinh viên Việt Nam dùng AI và tư duy sáng tạo. "
-                          "Dữ liệu chỉ được dùng cho mục đích nghiên cứu. Nếu có thắc mắc, vui lòng liên hệ:")
+                          "Dữ liệu chỉ được dùng cho mục đích nghiên cứu. Chúc bạn luôn giữ được tinh thần ham học hỏi, "
+                          "tràn đầy năng lượng và đạt thật nhiều thành tích tốt trong học tập nhé! 🌱")
     js = doc("web/result.js")
-    assert '"mailto:" + u.email' in js and "nguyenthitrang" not in js and "u.tieu_de" in js and "u.chuc" in js
+    ham = js.split("function theCamOn")[1].split("\n}\n")[0]
+    assert "mailto" not in ham and "u.email" not in ham and "u.tieu_de" in ham and "u.chuc" in ham
     assert 'class: "the cam-on"' in js and "cuoiTrang: [theCamOn()]" in js
     css = doc("web/style.css")
     assert "var(--xanh-nhat)" in css.split(".cam-on {")[1].split("}")[0] and "min-height: 52px" in css   # nền xanh nhạt, nút mail đủ to

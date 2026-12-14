@@ -581,3 +581,11 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Đóng băng h2** thêm bảng `ai_scores_toan_bo` (điểm người chấm vẫn ở `ratings`).
 - **Điểm game:** `src/sparkmind/game_scores.py` và `game_score_table.py`. Còn mục chưa chấm thì điểm để trống (khác với X). Thứ hạng phần trăm = hạng trung bình / số người cùng đồ vật (0 đến 1), tính trong đúng những người có trong bảng.
 - **Chạy thử 14/12:** 5 lượt API thật trên một bài nhãn `thu` bịa ra, database giả trong bộ nhớ (Atlas không còn bài nhãn `thu`). Dry-run dữ liệu thật: 215 người, 861 lượt, ước tính 2,64 USD.
+
+## Thư viện gợi ý thói quen dùng AI, bản v1 (14/12/2026, nhánh `feature/suggestions`)
+- **Tính năng:** cuối trang kết quả (demo và trang tổng kết hướng 2) hiện khu vực "Gợi ý thói quen sử dụng AI chủ động". Chữ, ngưỡng và nguồn ở `content/suggestions_v1.json`; hàm chọn ở `src/sparkmind/suggestions.py`; máy chủ trả trong `goi_y`. Đổi câu chữ hay ngưỡng thì tạo bản v2.
+- **Quy tắc cố định:** dùng điểm gốc B4 (1–5), không đảo chiều. Ưu tiên: B4.3 ≥ 4, B4.6 ≥ 4, B4.5 ≤ 2, B4.4 ≤ 2, B4.2 ≤ 2, B4.7 ≤ 2, B4.1 ≤ 2. Hiện tối đa 3; không câu nào thỏa thì hiện gợi ý chung. Không có câu trả lời B4 thì không hiện. Người không đang dùng AI (A4 = 3, 4) không có trang dự đoán nên cũng không có gợi ý.
+- **Không nhân quả:** gợi ý lấy từ khuyến nghị trong các nghiên cứu, không rút ra từ mô hình hay SHAP, không bảo đảm làm tăng năng lực sáng tạo.
+- **Không lưu gì:** không ghi thêm database, không lưu gợi ý đã hiện.
+- **Deploy sau 23:59 ngày 22/12** (gộp và deploy tối 23/12): lúc còn thu dữ liệu hướng 2, gợi ý công khai (bản demo ai cũng mở được) có thể làm người làm sau đoán câu B4 nào "tốt" và trả lời khác đi.
+- **Giao diện trang kết quả (góp ý cùng ngày, deploy cùng nhánh):** thứ tự là kết quả, gợi ý, Cần lưu ý, Mô hình đã dựa vào đâu; gợi ý, Cần lưu ý và Mô hình đã dựa vào đâu đều mở sẵn, bấm tiêu đề để thu lại (thay quyết định thu gọn mặc định trước đó); nút "Xem lại kết quả" đặt cạnh nút góp ý, ngay trên thẻ cảm ơn; thẻ cảm ơn bỏ phần liên hệ.

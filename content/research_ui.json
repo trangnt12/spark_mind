@@ -93,9 +93,9 @@
   "hoan_thanh": {
     "bieu_tuong": "💚",
     "tieu_de": "Cảm ơn bạn đã tham gia!",
-    "mo_ta": "Câu trả lời của bạn giúp tìm hiểu cách học sinh, sinh viên Việt Nam dùng AI và tư duy sáng tạo. Dữ liệu chỉ được dùng cho mục đích nghiên cứu. Nếu có thắc mắc, vui lòng liên hệ:",
+    "mo_ta": "Câu trả lời của bạn giúp tìm hiểu cách học sinh, sinh viên Việt Nam dùng AI và tư duy sáng tạo. Dữ liệu chỉ được dùng cho mục đích nghiên cứu. Chúc bạn luôn giữ được tinh thần ham học hỏi, tràn đầy năng lượng và đạt thật nhiều thành tích tốt trong học tập nhé! 🌱",
     "email": "nguyenthitrang.ttd@gmail.com",
-    "chuc": "Chúc bạn luôn giữ được tinh thần ham học hỏi, tràn đầy năng lượng và đạt thật nhiều thành tích tốt trong học tập nhé! 🌱"
+    "chuc": ""
   },
   "chung": {
     "tien_do": "Bước {b} trên {t}",
@@ -190,7 +190,7 @@
     }
   },
   "xem_lai": {
-    "nut_xem_lai": "Xem lại kết quả bài làm",
+    "nut_xem_lai": "Xem lại kết quả",
     "quay_ket_qua": "Quay lại kết quả",
     "truoc": "Phần trước",
     "sau": "Phần sau",
