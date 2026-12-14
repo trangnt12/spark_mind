@@ -95,6 +95,11 @@ HUONG1_GIOI_HAN_GIAY = 600
 HUONG1_BODY_TOI_DA = 20_000          # byte: bài gửi lớn hơn mức này bị từ chối (HTTP 413)
 HUONG1_KHOA_NOP_LAI_GIO = 24         # trình duyệt đã nộp thì không cho nộp lại trong số giờ này (chỉ chặn ở trình duyệt, xem docs/decisions.md)
 
+# ---- Phiếu SUS (/sus, ĐÓNG mặc định; mở bằng settings.sus_mo) ----
+SUS_GIOI_HAN_LAN = 40                # một địa chỉ mạng (đã băm) gửi tối đa số phiếu này trong SUS_GIOI_HAN_GIAY giây (lớp học dùng chung wifi)
+SUS_GIOI_HAN_GIAY = 600
+SUS_GOP_Y_TOI_DA = 500               # độ dài tối đa ô góp ý
+
 # ---- Đồng ý tham gia (consent) ----
 # Văn bản đồng ý v2 (content/consent_details_v2.md) có điều khoản gửi bài làm cho dịch vụ AI chấm và công bố bộ dữ liệu ẩn danh.
 # Bản ghi KHÔNG có consent_version (hoặc giá trị lạ) được hiểu là v1; không sửa dữ liệu cũ trong database.

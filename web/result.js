@@ -91,6 +91,20 @@ function theNutXemLai() {
     h("button", { type: "button", class: "nut-xem-lai", onclick: () => manXemLai() }, tt.ui.xem_lai.nut_xem_lai));
 }
 
+// ---------- Liên kết tới phiếu SUS (chỉ hiện khi quản trị đang mở phiếu) ----------
+
+/** Trả một dòng rỗng (ẩn); máy chủ báo phiếu đang mở thì điền liên kết vào. Đường thử (?thu=1) được giữ sang /sus. */
+function lienKetSus() {
+  const dong = h("p", { class: "lien-ket-sus an" });
+  goiApi("/api/sus/status").then((r) => {
+    if (r.status !== 200 || !r.du_lieu.mo) return;
+    const thu = new URLSearchParams(location.search).get("thu") === "1";
+    dong.append(h("a", { href: "/sus?src=ket_qua" + (thu ? "&thu=1" : "") }, r.du_lieu.lien_ket));
+    dong.classList.remove("an");
+  });
+  return dong;
+}
+
 // ---------- Ghép trang ----------
 
 /** Cho các thanh chạy mượt: đặt trạng thái cuối sau 2 khung hình (CSS lo thời gian; giảm chuyển động thì hiện ngay). */
@@ -104,7 +118,7 @@ function chayThanh() {
 function manKetQua(kq, tuyChon) {
   const nut = tuyChon.nutChinh ? [khungNut(h("button", { type: "button", onclick: tuyChon.khiBam }, tuyChon.nutChinh))] : [];
   hienThi(tuyChon.buoc, tieuDe("ket_qua", tt.kq.tieu_de), theMuc(kq), theDiem(kq), theXacSuat(kq), tuyChon.duoiDiem || [],
-    theLuuY(), mucDongGop(), tuyChon.cuoiTrang || [], nut);
+    theLuuY(), mucDongGop(), tuyChon.cuoiTrang || [], lienKetSus(), nut);
   danhDauGioiThieu();
   document.body.classList.add("man-ket-qua");   // CSS: tiêu đề tối đa 18px trên điện thoại
   chayThanh();
@@ -133,7 +147,7 @@ function manChuaCoKetQua(r) {
 
 /** Trang tổng kết của người KHÔNG đang dùng AI (A4 = 3, 4): chỉ thẻ cảm ơn và nút xem lại, không dự đoán, không báo lỗi. */
 function manChiCamOn() {
-  hienThi(TONG_BUOC, theCamOn(), theNutXemLai());
+  hienThi(TONG_BUOC, theCamOn(), theNutXemLai(), lienKetSus());
   danhDauGioiThieu();
   document.body.classList.add("man-ket-qua");
 }

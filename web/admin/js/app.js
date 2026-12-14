@@ -20,6 +20,7 @@
     {duong: "/rating/answers", vaiTro: ["admin", "viewer"], icon: "table", ten: function (u) { return u.dieu_huong.xem_tra_loi; }, nhom: "cham_diem", ve: function (g) { SM.trang.xemTraLoi(g); }},
     {duong: "/users", vaiTro: ["admin"], icon: "users", ten: function (u) { return u.dieu_huong.nguoi_dung; }, nhom: "cau_hinh", ve: function (g) { SM.trang.nguoiDung(g); }},
     {duong: "/settings", vaiTro: ["admin", "viewer"], icon: "cog", ten: function (u) { return u.dieu_huong.cai_dat; }, nhom: "cau_hinh", ve: function (g) { SM.trang.caiDat(g); }},
+    {duong: "/sus", vaiTro: ["admin", "viewer"], icon: "star", ten: function (u) { return u.dieu_huong.sus; }, nhom: "he_thong", ve: function (g) { SM.trang.sus(g); }},
     {duong: "/health", vaiTro: ["admin", "viewer"], icon: "shield", ten: function (u) { return u.dieu_huong.suc_khoe; }, nhom: "he_thong", ve: function (g) { SM.trang.sucKhoe(g); }},
     {duong: "/cleanup", vaiTro: ["admin"], icon: "trash", ten: function (u) { return u.dieu_huong.don_dep; }, nhom: "he_thong", ve: function (g) { SM.trang.donDep(g); }},
     {duong: "/password", vaiTro: ["admin", "viewer", "rater"], an: true, icon: "key", ten: function (u) { return u.dieu_huong.doi_mat_khau; },

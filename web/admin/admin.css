@@ -304,6 +304,15 @@ button.dang-chon { background: var(--xanh-nhat); border-color: var(--xanh-dam); 
 .hd-noi p, .hd-noi li { max-width: 110ch; }
 .hd-che-do { display: flex; flex-wrap: wrap; gap: 8px; }
 .hd-muc { outline: none; scroll-margin-top: calc(var(--cao-tren) + 12px); }
+/* Trang SUS: cả dòng bài trả lời bấm được */
+.bang-chi-tiet.bang-sus th { width: 62%; white-space: normal; }   /* câu hỏi dài phải xuống dòng, không đè lên câu trả lời */
+/* Hàng công cụ: nhãn nằm ngang với ô lọc, ô lọc cao bằng hai nút bên cạnh */
+.cong-cu-sus label { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.cong-cu-sus select { width: auto; height: 40px; min-height: 40px; margin: 0; padding: 0 10px; }
+.cong-cu-sus button, .cong-cu-sus .nut-lien { display: inline-flex; align-items: center; height: 40px; margin: 0; }
+.hang-sus { cursor: pointer; }
+.hang-sus:hover td { background: var(--xanh-nhat); }
+
 /* Khung xem câu trả lời của một mã tham gia (modal giữa màn hình) */
 .lop-xem { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 14px; }
 .lop-xem-man { position: absolute; inset: 0; background: rgba(31, 45, 36, .5); }

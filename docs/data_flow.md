@@ -42,3 +42,7 @@ Lịch: cả hai hướng ngừng thu hết 20/12/2026 (hướng 2 có ân hạn
 ## Khóa chuẩn của một form
 `thoi_gian, A1, A2, A3, A4, B1, B2, B3, B4_1..B4_7, B5, B6, B7, C1..C5, C6, nguon`.
 Apps Script và web đều phải gửi đúng các khóa này (xem `src/sparkmind/columns.py`).
+
+## Phiếu SUS (đánh giá mức độ dễ sử dụng)
+- Trang `/sus` (mở bằng công tắc ở trang Cài đặt) → `POST /api/sus/submit` → collection `sus_responses`. Không nối với bất kỳ collection nào khác.
+- Xem và xuất CSV ở trang quản trị mục "SUS"; số cho báo cáo: `python scripts/sus_report.py`.

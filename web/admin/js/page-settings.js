@@ -1,4 +1,4 @@
-/* Trang Cài đặt: công tắc hướng 2 / hướng 1 web / demo, hạn đóng hướng 2, dòng thông báo.
+/* Trang Cài đặt: công tắc hướng 2 / hướng 1 web / demo / phiếu SUS, hạn đóng hướng 2, dòng thông báo.
    Admin sửa được (mỗi lần lưu hỏi xác nhận, ghi audit_log); viewer chỉ xem. Máy chủ mới là nơi quyết định quyền. */
 (function () {
   "use strict";
@@ -31,7 +31,7 @@
       phu2 = SM.thayThe(t.dong_tu, {gio: SM.gio(v.huong2_dong_luc)}) + " " + SM.thayThe(t.gia_han, {gio: d.gia_han_gio, het: SM.gio(v.huong2_het_gia_han_luc)});
     }
     return h("section", {class: "the"}, h("h2", {}, t.trang_thai),
-      dongTrangThai(t.huong2, v.huong2_dang_mo, phu2), dongTrangThai(t.huong1_web, v.huong1_web_mo), dongTrangThai(t.demo, v.demo_mo),
+      dongTrangThai(t.huong2, v.huong2_dang_mo, phu2), dongTrangThai(t.huong1_web, v.huong1_web_mo), dongTrangThai(t.demo, v.demo_mo), dongTrangThai(t.sus, v.sus_mo),
       d.cap_nhat_luc ? h("p", {class: "mo-ta"}, SM.thayThe(t.cap_nhat, {gio: SM.gio(d.cap_nhat_luc), ai: d.cap_nhat_boi || "?"})) : null);
   }
 
@@ -42,14 +42,14 @@
 
   /* Gom giá trị trên form thành body gửi máy chủ. */
   function doiBody(o) {
-    return {huong2_mo: o.h2.checked, huong1_web_mo: o.h1.checked, demo_mo: o.demo.checked,
+    return {huong2_mo: o.h2.checked, huong1_web_mo: o.h1.checked, demo_mo: o.demo.checked, sus_mo: o.sus.checked,
       han_dong_huong2: sangIso(o.han.value), thong_bao: o.tb.value};
   }
 
   /* Danh sách thay đổi (chữ) so với giá trị đang lưu, để hỏi xác nhận. Rỗng = không có gì đổi. */
   function lietKeThayDoi(cu, moi, t) {
     var bat = function (v) { return v ? t.bat : t.tat; }, ds = [];
-    [["huong2_mo", t.huong2], ["huong1_web_mo", t.huong1_web], ["demo_mo", t.demo]].forEach(function (c) {
+    [["huong2_mo", t.huong2], ["huong1_web_mo", t.huong1_web], ["demo_mo", t.demo], ["sus_mo", t.sus]].forEach(function (c) {
       if (cu[c[0]] !== moi[c[0]]) ds.push(c[1] + ": " + bat(cu[c[0]]) + " → " + bat(moi[c[0]]));
     });
     if (sangOGio(cu.han_dong_huong2) !== sangOGio(moi.han_dong_huong2)) ds.push(t.han_dong + ": " + (SM.gio(cu.han_dong_huong2) || t.khong) + " → " + (SM.gio(moi.han_dong_huong2) || t.khong));
@@ -63,9 +63,10 @@
     var cdm = congTac("cd-demo", t.demo, t.demo_ghi_chu, d.demo_mo, duocSua);
     var han = h("input", {type: "datetime-local", id: "cd-han", value: sangOGio(d.han_dong_huong2), disabled: !duocSua});
     var tb = h("textarea", {id: "cd-tb", rows: 2, maxlength: d.thong_bao_toi_da, disabled: !duocSua}, d.thong_bao || "");
-    var o = {h2: c2.o, h1: c1.o, demo: cdm.o, han: han, tb: tb};
+    var csus = congTac("cd-sus", t.sus, t.sus_ghi_chu, d.sus_mo, duocSua);
+    var o = {h2: c2.o, h1: c1.o, demo: cdm.o, sus: csus.o, han: han, tb: tb};
     var nut = h("button", {type: "submit"}, t.luu);
-    var f = h("form", {class: "form-cai-dat"}, c2.ve, c1.ve, cdm.ve,
+    var f = h("form", {class: "form-cai-dat"}, c2.ve, c1.ve, cdm.ve, csus.ve,
       h("label", {class: "truong-nhap", for: "cd-han"}, h("span", {}, t.han_dong), han, h("span", {class: "mo-ta"}, t.han_dong_ghi_chu)),
       h("label", {class: "truong-nhap", for: "cd-tb"}, h("span", {}, t.thong_bao), tb, h("span", {class: "mo-ta"}, SM.thayThe(t.thong_bao_ghi_chu, {n: d.thong_bao_toi_da}))),
       duocSua ? nut : h("p", {class: "mo-ta"}, t.chi_xem), loi, ok);

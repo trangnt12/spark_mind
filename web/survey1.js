@@ -89,6 +89,7 @@ function manLienHe(buoc, u, cuoi) {
 
 function manCamOn() {
   manLienHe(4, s1.ui.cam_on, s1.ui.cam_on.chuc);
+  goc.append(lienKetSus());   // cuối trang cảm ơn của hướng 1 (result.js)
   chucMung();
 }
 

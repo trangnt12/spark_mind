@@ -1,6 +1,6 @@
-"""Cài đặt đóng/mở (collection `settings`, MỘT tài liệu): công tắc hướng 2, hướng 1 web, demo, hạn đóng, thông báo.
+"""Cài đặt đóng/mở (collection `settings`, MỘT tài liệu): công tắc hướng 2, hướng 1 web, demo, phiếu SUS, hạn đóng, thông báo.
 
-- Không có tài liệu thì dùng giá trị mặc định (MAC_DINH): hướng 2 mở, hướng 1 web ĐÓNG, demo mở.
+- Không có tài liệu thì dùng giá trị mặc định (MAC_DINH): hướng 2 mở, hướng 1 web ĐÓNG, demo mở, phiếu SUS ĐÓNG.
 - Server đọc qua bộ nhớ đệm ngắn (config.CAI_DAT_NHO_DEM_GIAY) để công tắc có hiệu lực nhanh, kể cả khi chạy nhiều tiến trình.
 - Mọi giờ là UTC, không kèm múi giờ (giống audit_log).
 """
@@ -13,8 +13,8 @@ from .thoi_gian import utc_now
 
 COL_CAI_DAT = "settings"
 ID_CAI_DAT = "chung"
-MAC_DINH = {"huong2_mo": True, "huong1_web_mo": False, "demo_mo": True, "han_dong_huong2": None, "thong_bao": None}
-CONG_TAC = ("huong2_mo", "huong1_web_mo", "demo_mo")
+MAC_DINH = {"huong2_mo": True, "huong1_web_mo": False, "demo_mo": True, "sus_mo": False, "han_dong_huong2": None, "thong_bao": None}
+CONG_TAC = ("huong2_mo", "huong1_web_mo", "demo_mo", "sus_mo")
 # Thông báo ngắn trong API (người dùng thấy trang thân thiện do giao diện vẽ từ content/research_ui.json)
 MA_HUONG2_DONG = "Đợt khảo sát đã đóng."
 MA_HUONG2_HET_GIA_HAN = "Đợt khảo sát đã đóng và thời gian nộp tiếp đã hết."
@@ -65,7 +65,7 @@ def trang_thai(db, bay_gio: datetime | None = None) -> dict:
     het = dong + timedelta(hours=config.HUONG2_GIA_HAN_GIO) if dong else None
     return {"huong2_dang_mo": dong is None, "huong2_dong_luc": dong, "huong2_het_gia_han_luc": het,
             "huong2_het_gia_han": bool(het and bay_gio >= het),
-            "huong1_web_mo": cd["huong1_web_mo"], "demo_mo": cd["demo_mo"], "thong_bao": cd["thong_bao"],
+            "huong1_web_mo": cd["huong1_web_mo"], "demo_mo": cd["demo_mo"], "sus_mo": cd["sus_mo"], "thong_bao": cd["thong_bao"],
             "han_dong_huong2": cd["han_dong_huong2"]}
 
 
@@ -104,7 +104,7 @@ def _cac_thay_doi(cu: dict, moi: dict) -> dict:
 
 
 def luu_cai_dat(db, user: dict, moi: dict) -> dict:
-    """Lưu đủ 5 giá trị. Giá trị không đổi thì không ghi gì. Có đổi thì ghi một dòng audit_log (ai, khi nào, cũ/mới).
+    """Lưu đủ các giá trị trong MAC_DINH. Giá trị không đổi thì không ghi gì. Có đổi thì ghi một dòng audit_log (ai, khi nào, cũ/mới).
     Trả {thay_doi}. Tắt hướng 2 thì nhớ lúc tắt (huong2_dong_luc) để tính 48 giờ nộp tiếp; mở lại thì xóa mốc đó."""
     cu = doc_cai_dat(db)
     moi = {k: moi.get(k, cu[k]) for k in MAC_DINH}

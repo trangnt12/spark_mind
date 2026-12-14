@@ -519,3 +519,13 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Ví dụ game 3:** bỏ ví dụ trùng tình huống 1 (rác nhựa căng tin) và ví dụ "ngày hội"; thay bằng ví dụ thư viện.
 - **Lý do khi chọn X:** web nay bắt buộc (game 1; game 3 khi có tiêu chí X), lưu ở `ratings.group_note`. Thay dòng "web chưa bắt buộc" ở mục khóa prompt.
 - **Prompt:** vẫn ghi `v1` và chạy lại pilot bằng `--force`. Điểm v1 trước khi sửa lưu ở `backups/ai_scores_v1_truoc_sua_quy_uoc_*.json` (không commit). Các ví dụ game 1 mới lấy từ việc xem lại pilot, nên số so AI-người trên pilot không dùng để báo cáo.
+
+## Phiếu SUS thu trên web (14/12/2026)
+- **Quyết định:** đánh giá mức độ dễ sử dụng (đề án mục 3.5.2) bằng thang SUS 10 câu (Brooke, 1996), thu tại trang `/sus`, lưu ở collection `sus_responses`.
+- **Lý do thu trên web:** dữ liệu nằm cùng database, người dùng làm xong bài chuyển sang phiếu ngay từ trang kết quả.
+- **Không thu dữ liệu nhận dạng:** không họ tên, email, IP, mã tham gia; phiếu không gắn được với người nào. Email và số điện thoại gõ trong góp ý được che trước khi lưu. Giới hạn tốc độ đếm theo IP đã băm, chỉ trong bộ nhớ.
+- **Mặc định TẮT**, bật/tắt bằng công tắc "Mở phiếu SUS" (trang Cài đặt). **Đợt thu: 21/12 đến 27/12/2026**, bật và tắt bằng tay.
+- **Cách tính:** điểm = 2,5 × [tổng (điểm − 1) của câu lẻ + tổng (5 − điểm) của câu chẵn], thang 0–100. Độ lệch chuẩn là độ lệch chuẩn mẫu (n − 1).
+- **Nhãn:** phiếu thật `that`; làm thử ở `/sus?thu=1` mang nhãn `thu`. Nút "Dọn dữ liệu thử" không đụng `sus_responses`; web không có nút xóa phiếu.
+- **Số trích vào báo cáo:** `python scripts/sus_report.py`.
+- **Giới hạn:** chặn gửi lại chỉ trong phiên trình duyệt, máy chủ không phát hiện một người làm hai lần; người tham gia là tự nguyện nên không đại diện cho mọi người dùng.

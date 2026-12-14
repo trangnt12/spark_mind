@@ -1,0 +1,70 @@
+{
+  "_ghi_chu": "Phiếu SUS (Brooke, 1996) ở /sus. Chữ trong 'tieu_de', 'mo_ta', 'phan_1', 'phan_2', 'phan_3' là NGUYÊN VĂN đã chốt: không sửa, không đổi thứ tự 10 nhận định (câu lẻ/chẵn quyết định cách tính điểm). Đang thu (21–27/12) thì không sửa file này.",
+  "tieu_de": "ĐÁNH GIÁ MỨC ĐỘ DỄ SỬ DỤNG CỦA HỆ THỐNG SPARKMIND",
+  "bieu_tuong": "📝",
+  "bieu_tuong_mo_ta": ["👋", "⏱️", "💬", "🔒"],
+  "mo_ta": [
+    "Cảm ơn bạn đã dành thời gian trải nghiệm hệ thống SparkMind!",
+    "Phiếu khảo sát này gồm 3 câu hỏi, mất khoảng 2 phút để hoàn thành, nhằm đánh giá mức độ dễ sử dụng của hệ thống sau khi trải nghiệm.",
+    "Bạn vui lòng đọc từng nhận định và lựa chọn mức độ đồng ý phù hợp với trải nghiệm thực tế của mình.",
+    "Phiếu khảo sát không yêu cầu cung cấp họ tên hoặc email. Các câu trả lời chỉ được sử dụng cho mục đích nghiên cứu và trình bày dưới dạng tổng hợp trong đề án thạc sĩ."
+  ],
+  "phan_1": {
+    "tieu_de": "PHẦN 1. THÔNG TIN NGƯỜI THAM GIA",
+    "cau": "Câu 1. Bạn hiện thuộc nhóm đối tượng nào?",
+    "lua_chon": [
+      { "ma": "thcs", "chu": "Học sinh THCS" },
+      { "ma": "thpt", "chu": "Học sinh THPT" },
+      { "ma": "sinh_vien", "chu": "Sinh viên" },
+      { "ma": "khac", "chu": "Khác" }
+    ]
+  },
+  "phan_2": {
+    "tieu_de": "PHẦN 2. ĐÁNH GIÁ MỨC ĐỘ DỄ SỬ DỤNG",
+    "cau": "Câu 2. Với mỗi nhận định dưới đây, vui lòng chọn một mức độ phù hợp nhất với ý kiến của bạn:",
+    "thang": [
+      "1 – Hoàn toàn không đồng ý",
+      "2 – Không đồng ý",
+      "3 – Trung lập",
+      "4 – Đồng ý",
+      "5 – Hoàn toàn đồng ý"
+    ],
+    "nhan_dinh": [
+      { "id": "c2_1", "chu": "Câu 2.1. Tôi nghĩ mình muốn sử dụng hệ thống này thường xuyên." },
+      { "id": "c2_2", "chu": "Câu 2.2. Tôi thấy hệ thống phức tạp một cách không cần thiết." },
+      { "id": "c2_3", "chu": "Câu 2.3. Tôi thấy hệ thống dễ sử dụng." },
+      { "id": "c2_4", "chu": "Câu 2.4. Tôi nghĩ mình cần người có chuyên môn kỹ thuật hỗ trợ mới sử dụng được hệ thống này." },
+      { "id": "c2_5", "chu": "Câu 2.5. Tôi thấy các chức năng của hệ thống được kết hợp với nhau hợp lý." },
+      { "id": "c2_6", "chu": "Câu 2.6. Tôi thấy hệ thống có quá nhiều điểm không nhất quán." },
+      { "id": "c2_7", "chu": "Câu 2.7. Tôi nghĩ hầu hết mọi người có thể học cách sử dụng hệ thống này rất nhanh." },
+      { "id": "c2_8", "chu": "Câu 2.8. Tôi thấy hệ thống rất rườm rà, khó thao tác." },
+      { "id": "c2_9", "chu": "Câu 2.9. Tôi cảm thấy tự tin khi sử dụng hệ thống." },
+      { "id": "c2_10", "chu": "Câu 2.10. Tôi cần học nhiều thứ trước khi có thể sử dụng hệ thống này." }
+    ]
+  },
+  "phan_3": {
+    "tieu_de": "PHẦN 3. GÓP Ý VÀ ĐỀ XUẤT",
+    "cau": "Câu 3. Bạn có góp ý gì để hệ thống SparkMind dễ sử dụng hơn không?",
+    "goi_y_o_nhap": "Vui lòng không ghi họ tên, email hay số điện thoại."
+  },
+  "giao_dien": {
+    "nut_gui": "Gửi đánh giá",
+    "dang_gui": "Đang gửi…",
+    "cam_on": {
+      "bieu_tuong": "💚",
+      "tieu_de": "CẢM ƠN BẠN ĐÃ HOÀN THÀNH KHẢO SÁT!",
+      "doan": [
+        "Cảm ơn bạn đã dành thời gian trải nghiệm hệ thống SparkMind và hoàn thành phiếu đánh giá mức độ dễ sử dụng.",
+        "Những ý kiến đóng góp của bạn là nguồn thông tin quý giá, giúp nhóm nghiên cứu đánh giá trải nghiệm người dùng và cải thiện hệ thống trong thời gian tới.",
+        "Chúc bạn học tập và làm việc thật tốt!"
+      ],
+      "ket": "Trân trọng cảm ơn!"
+    },
+    "thieu_cau": "Bạn còn câu bắt buộc chưa chọn.",
+    "cau_chua_chon": "Bạn chưa chọn câu này.",
+    "loi_gui": "Chưa gửi được. Bạn thử lại sau ít phút.",
+    "che_do_thu": "Chế độ thử: phiếu này gắn nhãn thử và không tính vào kết quả thật."
+  },
+  "chua_mo": "Phiếu đánh giá hiện chưa mở.",
+  "lien_ket": "Góp ý trải nghiệm"
+}

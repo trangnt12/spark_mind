@@ -25,7 +25,7 @@ from sparkmind.ingest import nhan_form  # noqa: E402
 from sparkmind.memory import rss_mb  # noqa: E402
 from sparkmind.game_store import tao_chi_muc_game  # noqa: E402
 from sparkmind.research_store import tao_chi_muc  # noqa: E402
-from server import admin_codes_view_api, admin_data_api, admin_health_api, gioi_han_body, headers, admin_rating_api, admin_rating_batch_api, admin_settings_api, status_api, rate_api, admin_stats_api, admin_testdata_api, admin_users, auth, auth_api, content_api, game1, game2, game3, huong1_web, landing_page, predict_api, progress_api, research, review_api  # noqa: E402
+from server import admin_codes_view_api, admin_data_api, admin_health_api, gioi_han_body, headers, admin_rating_api, admin_rating_batch_api, admin_settings_api, status_api, rate_api, admin_stats_api, admin_testdata_api, admin_users, auth, auth_api, content_api, game1, game2, game3, huong1_web, landing_page, predict_api, progress_api, research, review_api, sus_api, admin_sus_api  # noqa: E402
 from sparkmind import audit, rating_store, session_store, user_store  # noqa: E402
 
 @lru_cache
@@ -75,6 +75,8 @@ app.include_router(admin_rating_batch_api.router)
 app.include_router(rate_api.router)
 app.include_router(admin_settings_api.router)
 app.include_router(status_api.router)
+app.include_router(sus_api.router)
+app.include_router(admin_sus_api.router)
 
 @app.middleware("http")
 async def header_bao_mat(request: Request, call_next):
