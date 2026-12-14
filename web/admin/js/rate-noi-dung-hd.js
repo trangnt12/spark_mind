@@ -32,6 +32,8 @@
   }
 
   function veKhoi(k, bang, tt) {
+    if (k.so_do) return SM.rateSoDo.soDo(k);
+    if (k.kieu) return SM.rateSoDo.ds(k);
     if (k.loai === "doan") return h("p", {class: "hd-doan"}, k.dam ? h("strong", {}, k.dam + " ") : null, k.chu);
     if (k.loai === "ds") return danhSachQuyTac(k.muc);
     if (k.loai === "bang_nhom") return SM.rateBang.nhom(bang.game1, tt);

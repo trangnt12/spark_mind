@@ -577,6 +577,6 @@ def test_xoa_participant_keo_theo_muc_cham_va_diem_cua_nguoi_do(he):
 
 def test_bang_moc_game3_va_nguong_do_dong_thuan(he):
     g3 = he["r1"].get("/api/rate/guide").json()["game3"]
-    assert g3["tieu_chi"][0]["moc"]["3"] == "Có bổ sung một ý mới rõ ràng nhưng còn đơn giản, chưa nhiều chi tiết" and g3["tieu_chi"][2]["moc"]["5"] == "Làm được ngay, cách làm rõ ràng và không cần chuẩn bị nhiều"
+    assert g3["tieu_chi"][0]["moc"]["3"] == "Có bổ sung một ý mới rõ ràng nhưng nội dung còn đơn giản, chưa có nhiều chi tiết" and g3["tieu_chi"][2]["moc"]["5"] == "Có thể thực hiện ngay, cách làm rõ ràng và không cần chuẩn bị nhiều"
     d = he["viewer"].get("/api/admin/rating/batches/dot1/agreement?toi_thieu=10").json()
     assert d["toi_thieu"] == 10 and d["toi_thieu_mac_dinh"] == 20

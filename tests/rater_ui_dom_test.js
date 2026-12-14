@@ -11,7 +11,7 @@ const { kiem, ketThuc } = boKiem();
 const ma = (f) => fs.readFileSync(path.join(thuMuc, "js", f), "utf-8");
 
 const mt = taoMoiTruong({ ids: [], api: {} });
-(0, eval)(["dom.js", "charts.js", "rating-chung.js", "rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "page-rate-home.js", "page-rate-guide.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-nut-chon.js", "rate-muc.js", "page-rate.js", "page-rate-list.js"].map(ma).join("\n"));
+(0, eval)(["dom.js", "charts.js", "rating-chung.js", "rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "page-rate-home.js", "page-rate-guide.js", "rate-so-do.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-nut-chon.js", "rate-muc.js", "page-rate.js", "page-rate-list.js"].map(ma).join("\n"));
 const SM = global.window.SM;
 SM.ui = UI;
 SM.chuLoi = (m) => "LOI:" + m;
@@ -338,13 +338,16 @@ async function slideTest() {
   const tt0 = the(el, "slide-thanh")[0];
   kiem(tt0.attrs.value === "1" && tt0.attrs.max === "10", "thanh tiến độ slide 1/10");
   s.den(2); kiem(/mau-do/.test(el.attrs.class) && el.attrs.class !== mauDau, "slide quy tắc đổi màu nhấn khác slide chào");
-  kiem(the(el, "hd-ds-dau").length === 8 && the(el, "hd-cam").length === 3 && the(el, "hd-nen").length === 5, "quy tắc: 8 dòng có biểu tượng, 3 dấu cấm (Không...) và 5 dấu tích: " + [the(el, "hd-ds-dau").length, the(el, "hd-cam").length, the(el, "hd-nen").length, dang(el)]);
+  kiem(the(el, "hd-ds-dau").length === 9 && the(el, "hd-cam").length === 2 && the(el, "hd-nen").length === 7, "quy tắc: 9 dòng có biểu tượng, 2 dấu cấm (Không...) và 7 dấu tích: " + [the(el, "hd-ds-dau").length, the(el, "hd-cam").length, the(el, "hd-nen").length, dang(el)]);
   kiem(the(el, "hd-ds-dau").every((n) => tim(n, (x) => x.tag === "svg").length === 1), "mỗi quy tắc có một biểu tượng SVG");
   kiem(tim(el, (n) => n.tag === "progress")[0].attrs.value === "3", "thanh tiến độ cập nhật 3/10");
   s.den(3); kiem(the(el, "huy-hieu-nhom").length === 9 && the(el, "bang-nhom").length === 1, "bảng nhóm: 9 huy hiệu nhóm (A–H, X)");
   s.den(6); kiem(tim(el, (n) => n.tag === "th" && n.attrs["data-diem"]).length === 5 && tim(el, (n) => n.tag === "td" && n.attrs["data-diem"] === "3").length === 3, "bảng mốc có cột 1–5 để tô nổi 1/3/5");
   s.den(7); kiem(the(el, "hd-y-tuong").length === 3 && the(el, "huy-hieu").length === 9 && the(el, "hd-luoi-y").length === 1, "ví dụ: ba thẻ A, B, C, mỗi thẻ ba huy hiệu điểm");
   kiem(the(the(el, "huy-hieu")[0], "huy-hieu").length === 1 && el.textContent.includes(tt.diem_them_y) && el.textContent.includes(tt.diem_khac) && el.textContent.includes(tt.diem_kha_thi), "huy hiệu có tên ba tiêu chí");
+
+  s.den(4); kiem(the(el, "sd-quyet-dinh").length === 1 && the(el, "sd-anh")[0].kids.length === 3 && the(el, "huy-hieu-nhom").length === 9, "chọn nhóm: sơ đồ, ba ảnh đồ vật, chín thẻ có huy hiệu");
+  s.den(5); kiem(the(el, "sd-cay").length === 1 && the(el, "sd-so").length === 4 && el.textContent.includes("Lưu ý cuối cùng"), "Phần 2: sơ đồ rẽ nhánh và bốn thẻ quy tắc điểm");
 
   // --- đọc toàn bộ: mục lục bên trái, khối có tiêu đề và biểu tượng ---
   traLoi = { "GET /api/rate/rater-guide": { ok: true, data: { huong_dan: HD, bang: BANG } }, "GET /api/rate/home": { ok: true, data: { tb_giay: 100, con_lai_giay: 200 } },

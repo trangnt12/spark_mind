@@ -120,9 +120,10 @@ def test_huong_dan_khong_chep_bang_nhom_va_bang_moc():
     cac_chuoi = list(chuoi_cua(hd))
     ngoai_vi_du = [c for sl in hd["slides"] for k in sl["khoi"] if k["loai"] != "vi_du" for c in chuoi_cua(k)]   # slide ví dụ do Trang soạn, được nhận xét bằng lời gần giống mốc
     van_ban_hd = "\n".join(ngoai_vi_du)
+    ten_nhom = {n["ten"] for n in rating_content.huong_dan()["game1"]["nhom"]}   # tên nhóm được nhắc trong câu ví dụ "Chọn C (Đồ dùng gia đình)"
     for chu in chu_cua_bang():
         assert chu not in cac_chuoi, f"rater_guide.json chép lại chữ của rating_guide.json: {chu}"   # không chuỗi nào trùng hệt một ô của bảng
-        assert len(chu) < 15 or chu not in van_ban_hd, f"rater_guide.json chép lại cụm dài của bảng: {chu}"
+        assert len(chu) < 15 or chu in ten_nhom or chu not in van_ban_hd, f"rater_guide.json chép lại cụm dài của bảng: {chu}"
     khoi = [k for s in hd["slides"] for k in s["khoi"]]
     assert [k["loai"] for k in khoi].count("bang_nhom") == 1 and [k["loai"] for k in khoi].count("bang_moc") == 1
     assert all(set(k) == {"loai"} for k in khoi if k["loai"].startswith("bang_"))              # chỉ là chỗ đặt bảng, không có nội dung bảng
@@ -195,7 +196,7 @@ def test_js_khong_viet_cung_chu_cua_bang_nhom_va_bang_moc():
 def test_trang_khung_nap_du_script_va_route_moi_nam_trong_quet_quyen(he):
     from test_admin_auth import duyet_route, route_thieu_kiem_quyen
     trang = he["admin"].get("/admin/").text
-    for f in ("rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-nut-chon.js", "rate-muc.js", "page-rate-guide.js", "page-rate-home.js", "page-rate-list.js", "page-rate.js"):
+    for f in ("rate-bai.js", "rate-do-gio.js", "rate-bang.js", "rate-slide.js", "rate-chu-de.js", "rate-home-bieu-do.js", "rate-so-do.js", "rate-noi-dung-hd.js", "rate-ngan-keo.js", "rate-nut-chon.js", "rate-muc.js", "page-rate-guide.js", "page-rate-home.js", "page-rate-list.js", "page-rate.js"):
         assert f"js/{f}" in trang
     cac = {d for d, r, _ in duyet_route(main.app.routes)}
     assert {"/api/rate/home", "/api/rate/rater-guide", "/api/rate/guide-seen", "/api/rate/bai", "/api/rate/bai/{bai_ma}"} <= cac

@@ -1,0 +1,63 @@
+/* Trang Hướng dẫn chấm: mục lục và sơ đồ/thẻ của rate-so-do.js. Nạp sau admin-nguoi-cham.css để ghi đè. */
+
+/* Mục lục: cột rộng theo chữ dài nhất, không xuống dòng. */
+.hd-doc-het { grid-template-columns: max-content minmax(0, 1fr); }
+.hd-muc-luc { padding: 18px 16px; }
+.hd-muc-luc h2 { padding: 0 6px; }
+.hd-muc-luc ul { gap: 8px; }
+.hd-nut-muc { min-height: 44px; padding: 8px 18px 8px 14px; gap: 10px; white-space: nowrap; }
+.hd-nut-muc span { overflow-wrap: normal; white-space: nowrap; }
+
+.sd { margin: 0 0 16px; text-align: left; }
+.sd p { margin: 0; }
+.sd ul, .sd ol { list-style: none; margin: 0; padding: 0; }
+.sd-dau-de { font-weight: 800; margin-bottom: 8px !important; }
+.sd-mui { color: var(--acc-dam); font-weight: 800; }
+
+.sd-hang { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+.sd-buoc { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 18px; border-radius: 14px; background: var(--acc-nhat); text-align: center; }
+.sd-buoc strong { color: var(--acc-dam); }
+
+/* Trình bày phẳng: mỗi ý một hàng, ngăn bằng đường kẻ mảnh, không đóng khung từng ý. */
+.sd-quyet-dinh { counter-reset: buoc; }
+.sd-quyet-dinh li, .sd-the { display: grid; align-items: baseline; gap: 4px 20px; padding: 8px 0; border-bottom: 1px solid var(--acc-nhat); }
+.sd-quyet-dinh li { grid-template-columns: 16em minmax(0, 1fr); counter-increment: buoc; }
+.sd-hoi { font-weight: 800; color: var(--acc-dam); }
+.sd-hoi::before { content: counter(buoc) ". "; }
+.sd-nhanh { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.sd-tra-loi { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.sd-vi_du_nhom .sd-the { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr); align-items: center; }
+.sd-the.sd-rong { display: block; }
+.sd-y { font-weight: 700; }
+.sd-chon { display: flex; align-items: center; gap: 8px; }
+.sd-ly-do { opacity: .8; }
+.sd-the_tieu_chi .sd-the { grid-template-columns: 10em minmax(0, 1fr) max-content; }
+.sd-quy_tac_diem .sd-the { grid-template-columns: 4em minmax(0, 1fr); }
+.sd-x { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 0; }
+.sd-dau-x { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; background: var(--acc-dam); font-size: .75em; font-weight: 800; }
+.sd-ten { color: var(--acc-dam); }
+.sd-nhan { color: var(--acc-dam); font-weight: 800; white-space: nowrap; }
+.sd-so { font-size: 1.2em; font-weight: 800; color: var(--acc-dam); }
+
+.sd-cay { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sd-cay .sd-luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-self: stretch; }
+.sd-cay .sd-the { display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 0; }
+.sd-goc { display: flex; flex-direction: column; align-items: center; font-weight: 700; }
+
+.sd-anh { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; margin-top: 8px; }
+.sd-anh figure { margin: 0; display: flex; align-items: center; gap: 10px; }
+.sd-anh img { object-fit: contain; width: 64px; height: 64px; }
+.sd-anh figcaption { display: flex; flex-direction: column; align-items: flex-start; }
+
+/* Chữ dùng hết bề ngang trang; danh sách quy tắc cũng bỏ khung. */
+.hd-noi p, .hd-noi li { max-width: none; }
+.slide-than { max-width: none; }
+.hd-noi:has(.sd-luoi) .hd-doan, .hd-noi:has(.sd-luoi) .mo-ta { text-align: left; }
+.hd-ds { gap: 0; }
+.hd-ds li { background: transparent; border-radius: 0; padding: 7px 0; border-bottom: 1px solid var(--acc-nhat); }
+
+@media (max-width: 900px) {
+  .hd-doc-het { grid-template-columns: minmax(0, 1fr); }
+  .sd-quyet-dinh li, .sd-vi_du_nhom .sd-the, .sd-the_tieu_chi .sd-the, .sd-cay .sd-luoi { grid-template-columns: minmax(0, 1fr); }
+}

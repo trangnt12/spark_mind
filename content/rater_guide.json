@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Chữ của trang Hướng dẫn chấm (bộ slide và bản đọc toàn bộ). KHÔNG chép bảng nhóm A–H, X và bảng mốc 1–5 vào đây: các khối loai bang_nhom và bang_moc lấy từ content/rating_guide.json để chỉ có một nguồn. Các loại khối: doan (đoạn văn, dam = chữ đậm đầu đoạn), ds (danh sách gạch đầu dòng), bang_nhom, bang_moc, ghi_chu (dòng chú thích nhỏ), vi_du (ví dụ minh họa).",
+  "_ghi_chu": "Chữ của trang Hướng dẫn chấm (bộ slide và bản đọc toàn bộ). KHÔNG chép bảng nhóm A–H, X và bảng mốc 1–5 vào đây: các khối loai bang_nhom và bang_moc lấy từ content/rating_guide.json để chỉ có một nguồn. Trường so_do (vẽ sơ đồ thay đoạn văn), kieu, nhan, anh (vẽ thẻ, ảnh) chỉ đổi cách hiện trên web, prompt AI không đọc: sửa chữ thì sửa cả hai chỗ. Các loại khối: doan (đoạn văn, dam = chữ đậm đầu đoạn), ds (danh sách gạch đầu dòng), bang_nhom, bang_moc, ghi_chu (dòng chú thích nhỏ), vi_du (ví dụ minh họa).",
   "tieu_de": "Hướng dẫn chấm",
   "slides": [
     {
@@ -20,7 +20,25 @@
       "khoi": [
         {
           "loai": "doan",
-          "chu": "Mỗi bài là phần làm của một người chơi, hoàn toàn ẩn danh. Mỗi bài gồm hai phần. Phần 1: xếp từng ý về cách dùng một đồ vật vào một nhóm. Phần 2: cho ba điểm (1 đến 5) cho ý tưởng làm tốt hơn câu trả lời gốc của AI. Chấm xong một bài thì bấm \"Lưu và bài tiếp theo\"."
+          "chu": "Mỗi bài là phần làm của một người chơi, hoàn toàn ẩn danh. Mỗi bài gồm hai phần. Phần 1: xếp từng ý về cách dùng một đồ vật vào một nhóm. Phần 2: cho ba điểm (1 đến 5) cho ý tưởng làm tốt hơn câu trả lời gốc của AI. Chấm xong một bài thì bấm \"Lưu và bài tiếp theo\".",
+          "so_do": {
+            "kieu": "buoc",
+            "chu_ngan": "Mỗi bài là phần làm của một người chơi, hoàn toàn ẩn danh.",
+            "buoc": [
+              {
+                "dau": "Phần 1",
+                "chu": "Xếp từng ý vào một nhóm"
+              },
+              {
+                "dau": "Phần 2",
+                "chu": "Cho ba điểm (1 đến 5)"
+              },
+              {
+                "dau": "Xong bài",
+                "chu": "Bấm \"Lưu và bài tiếp theo\""
+              }
+            ]
+          }
         }
       ]
     },
@@ -38,7 +56,8 @@
             "Chấm từng ý độc lập: đừng để một ý hay làm bạn cho điểm cao các ý còn lại của cùng bài.",
             "Chấm dựa trên nội dung và ý nghĩa, không dựa vào độ dài, cách diễn đạt hay lỗi chính tả. Đọc kỹ rồi chọn phương án phù hợp nhất.",
             "Dùng cả thang 1 đến 5, đừng chỉ cho điểm 3. Không chắc thì chọn điểm gần nhất và ghi một dòng ghi chú.",
-            "Không chấm được (để trống, vô nghĩa, không liên quan, có thông tin cá nhân như họ tên, số điện thoại, địa chỉ, hoặc nội dung không phù hợp) thì chọn X. Chọn H (Khác) hoặc X bắt buộc ghi lý do ngắn gọn, dựa trên nội dung câu trả lời, ở ô Lý do hiện ra khi bạn chọn.",
+            "Nếu câu trả lời có chứa thông tin cá nhân (như họ tên, số điện thoại, địa chỉ...) hoặc nội dung không phù hợp, chọn X.",
+            "Lưu ý quan trọng: Khi chọn Khác (H) hoặc X, người chấm bắt buộc phải nhập lý do ở ô Lý do hiện ra khi bạn chọn. Hệ thống sẽ không lưu nếu chưa nhập lý do. Lý do cần giải thích ngắn gọn vì sao chọn phương án đó, dựa trên nội dung cụ thể của câu trả lời.",
             "Nghỉ ngắn sau vài bài để điểm không bị lệch do mệt."
           ]
         }
@@ -64,20 +83,110 @@
       "tieu_de": "Phần 1: chọn nhóm thế nào",
       "khoi": [
         {
+          "loai": "doan",
+          "dam": "Cách chọn nhóm.",
+          "chu": "Chọn nhóm dựa trên mục đích chính mà người viết muốn sử dụng vật được tạo ra. Ví dụ:",
+          "so_do": {
+            "kieu": "quyet_dinh",
+            "chu_ngan": "Chọn nhóm dựa trên mục đích chính mà người viết muốn sử dụng vật được tạo ra.",
+            "hoi": [
+              {
+                "hoi": "Chấm được không?",
+                "nhanh": [
+                  {
+                    "khi": "Không",
+                    "chon": "X, ghi lý do"
+                  }
+                ]
+              },
+              {
+                "hoi": "Có nêu mục đích?",
+                "nhanh": [
+                  {
+                    "khi": "Có",
+                    "chon": "Theo mục đích nêu trước"
+                  },
+                  {
+                    "khi": "Không",
+                    "chon": "Theo công dụng của vật được tạo ra"
+                  }
+                ]
+              },
+              {
+                "hoi": "Thuộc nhóm A đến G?",
+                "nhanh": [
+                  {
+                    "khi": "Không",
+                    "chon": "H (Khác), ghi lý do"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
           "loai": "ds",
           "muc": [
-            "\"Làm chậu cây để trang trí ban công\": chọn B vì mục đích chính là trang trí.",
-            "\"Khoét làm chậu cây nhỏ\": chọn G vì người viết không nêu mục đích cụ thể, nên chọn theo công dụng của vật được tạo ra.",
-            "\"Kê nồi, cũng có thể làm đồ trang trí\": chọn C vì mục đích được nêu trước là kê nồi.",
-            "Làm bồn hoa hoặc xếp vật liệu thành bồn hoa: chọn B vì mục đích chính là tạo không gian trang trí.",
-            "Nhóm A chỉ dùng khi mục đích chính là xây dựng công trình như bếp, đường, tường...",
-            "Đồ nội thất như ghế, kệ, chân bàn, chỗ để chân...: chọn C.",
-            "Câu trả lời có nghĩa, là cách sử dụng hợp lý nhưng không thuộc nhóm nào từ A đến G: chọn H (Khác) và ghi lý do.",
-            "\"Xây nhà\" với viên gạch: chọn A (Xây dựng).",
-            "\"Để đồ\" với chiếc ghế: chọn C vì là dùng ghế như kệ để đặt đồ. \"Trang trí thêm\": chọn B. Ý ngắn nhưng nêu được công dụng thì chọn nhóm theo công dụng đó, không suy đoán thêm.",
-            "Chọn X khi: để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không xác định được công dụng nào; ý gần như chỉ nhắc lại đúng công dụng thông thường hiển thị trên đề bài (viên gạch: \"Xây tường\"; chai nhựa rỗng: \"Đựng nước\"; ghế nhựa: \"Ngồi\"); có thông tin cá nhân hoặc nội dung không phù hợp.",
-            "Ghi lý do khi chọn X, ví dụ: \"Câu trả lời chỉ nêu tên đồ vật, không mô tả cách sử dụng\"."
+            "\"Làm chậu cây để trang trí ban công\" → Chọn B (Trang trí) vì mục đích chính là trang trí.",
+            "\"Khoét làm chậu cây nhỏ\" → Chọn G (Đựng và chứa) vì người viết không nêu mục đích cụ thể, nên chọn theo công dụng của vật được tạo ra.",
+            "\"Kê nồi, cũng có thể làm đồ trang trí\" → Chọn C (Đồ dùng gia đình) vì mục đích được nêu trước là kê nồi.",
+            "\"Xây nhà\" (viên gạch) → Chọn A (Xây dựng) vì đây là xây một công trình, không phải nhắc lại đúng công dụng \"Xây tường\" trên đề bài.",
+            "\"Để đồ\" (chiếc ghế) → Chọn C (Đồ dùng gia đình) vì ghế được dùng như một cái kệ để đặt đồ.",
+            "\"Trang trí thêm\" → Chọn B (Trang trí). Ý ngắn nhưng vẫn nêu được công dụng thì chọn nhóm theo công dụng đó."
+          ],
+          "kieu": "vi_du_nhom"
+        },
+        {
+          "loai": "doan",
+          "dam": "Một số trường hợp cần lưu ý",
+          "chu": ""
+        },
+        {
+          "loai": "ds",
+          "muc": [
+            "Làm bồn hoa hoặc xếp vật liệu thành bồn hoa → Chọn B (Trang trí) vì mục đích chính là tạo không gian trang trí.",
+            "Nhóm A (Xây dựng) chỉ áp dụng khi mục đích chính của người viết là xây dựng công trình như bếp, đường, tường...",
+            "Các đồ nội thất như ghế, kệ, chân bàn, chỗ để chân... → Chọn C (Đồ dùng gia đình).",
+            "Nếu câu trả lời có ý nghĩa và là một cách sử dụng hợp lý nhưng không thuộc bất kỳ nhóm nào từ A đến G → Chọn H (Khác). Cần giải thích ngắn gọn lý do chọn nhóm này."
+          ],
+          "kieu": "vi_du_nhom"
+        },
+        {
+          "loai": "doan",
+          "dam": "Khi nào chọn X?",
+          "chu": "Chọn X (Không chấm được) trong các trường hợp sau:"
+        },
+        {
+          "loai": "ds",
+          "muc": [
+            "Câu trả lời để trống, vô nghĩa hoặc không liên quan đến yêu cầu.",
+            "Chỉ ghi tên đồ vật mà không nêu cách sử dụng.",
+            "Không xác định được bất kỳ công dụng nào từ nội dung câu trả lời.",
+            "Gần như chỉ nhắc lại đúng công dụng thông thường hiển thị trên đề bài: viên gạch – \"Xây tường\"; chai nhựa rỗng – \"Đựng nước\"; chiếc ghế nhựa – \"Ngồi\".",
+            "Câu trả lời có chứa thông tin cá nhân hoặc nội dung không phù hợp."
+          ],
+          "kieu": "the_x",
+          "anh": [
+            {
+              "src": "/play/assets/game1/gach.png",
+              "ten": "Viên gạch",
+              "cong_dung": "\"Xây tường\""
+            },
+            {
+              "src": "/play/assets/game1/chai.png",
+              "ten": "Chai nhựa rỗng",
+              "cong_dung": "\"Đựng nước\""
+            },
+            {
+              "src": "/play/assets/game1/ghe.png",
+              "ten": "Chiếc ghế nhựa",
+              "cong_dung": "\"Ngồi\""
+            }
           ]
+        },
+        {
+          "loai": "doan",
+          "chu": "Khi chọn X, người chấm phải ghi rõ lý do, ví dụ: \"Câu trả lời chỉ nêu tên đồ vật, không mô tả cách sử dụng\"."
         }
       ]
     },
@@ -88,22 +197,76 @@
       "khoi": [
         {
           "loai": "doan",
-          "chu": "Bạn thấy một tình huống, câu trả lời gốc của AI, và ý tưởng người chơi viết để làm tốt hơn bản gốc. Bạn cho ba điểm riêng, mỗi điểm từ 1 đến 5: Thêm ý mới (bổ sung hoạt động, chi tiết hoặc cách làm mới), Khác bản gốc (thay đổi đến đâu so với ý ban đầu), Khả thi (làm được trong thực tế không, cách làm có rõ không)."
-        },
-        {
-          "loai": "doan",
-          "dam": "Phân biệt hai tiêu chí đầu:",
-          "chu": "ý tưởng ban đầu là \"Thư viện mở cửa thêm buổi tối.\" \"Sinh viên thay nhau trực thư viện buổi tối.\" đổi người thực hiện, nên Khác bản gốc được đánh giá cao. \"Thêm góc cho mượn sạc laptop vào buổi tối.\" có thêm nội dung mới, nên Thêm ý mới được đánh giá cao."
+          "chu": "Bạn thấy một tình huống, câu trả lời gốc của AI, và ý tưởng người chơi viết để làm tốt hơn bản gốc. Mỗi câu trả lời được đánh giá theo 3 tiêu chí, mỗi tiêu chí từ 1 đến 5:"
         },
         {
           "loai": "ds",
           "muc": [
-            "Ý chỉ nhắc lại hoặc đổi rất ít so với bản gốc: Thêm ý mới và Khác bản gốc không được quá 2 điểm.",
-            "Chỉ cho 4 đến 5 khi câu trả lời thật sự có nội dung mới hoặc thay đổi rõ ràng.",
-            "Ý có nhiều hoạt động: đánh giá toàn bộ ý tưởng, không chỉ chọn phần dễ làm nhất.",
-            "Khả thi: nếu một hoạt động khó hơn đáng kể so với các hoạt động còn lại thì giảm 1 điểm so với mức đánh giá ban đầu của cả ý. Điểm sau khi giảm không thấp hơn 1.",
-            "Chọn X khi: chỉ nhận xét mà không đề xuất cụ thể (ví dụ \"Ý tưởng này hay\"); để trống, vô nghĩa hoặc không liên quan; có thông tin cá nhân hoặc nội dung không phù hợp. Phải ghi lý do ở ô Lý do."
+            "Thêm ý mới: câu trả lời có bổ sung thêm hoạt động, chi tiết hoặc cách thực hiện nào mới so với nội dung ban đầu hay không.",
+            "Khác bản gốc: mức độ thay đổi của câu trả lời so với ý tưởng ban đầu.",
+            "Khả thi: ý tưởng có thể thực hiện được trong thực tế hay không và cách thực hiện có rõ ràng không."
+          ],
+          "kieu": "the_tieu_chi"
+        },
+        {
+          "loai": "doan",
+          "dam": "Phân biệt hai tiêu chí:",
+          "chu": "ví dụ, ý tưởng ban đầu là \"Thư viện mở cửa thêm buổi tối\". Câu trả lời \"Sinh viên thay nhau trực thư viện buổi tối\" có sự thay đổi về người thực hiện so với bản gốc, nên tiêu chí Khác bản gốc được đánh giá cao. Câu trả lời \"Thêm góc cho mượn sạc laptop vào buổi tối\" có thêm một hoạt động mới, nên tiêu chí Thêm ý mới được đánh giá cao.",
+          "so_do": {
+            "kieu": "cay",
+            "nhan_goc": "Ý tưởng ban đầu",
+            "goc": "Thư viện mở cửa thêm buổi tối",
+            "nhanh": [
+              {
+                "y": "Sinh viên thay nhau trực thư viện buổi tối",
+                "vi_sao": "Thay đổi về người thực hiện",
+                "tieu_chi": "Khác bản gốc"
+              },
+              {
+                "y": "Thêm góc cho mượn sạc laptop vào buổi tối",
+                "vi_sao": "Có thêm một hoạt động mới",
+                "tieu_chi": "Thêm ý mới"
+              }
+            ]
+          }
+        },
+        {
+          "loai": "ds",
+          "muc": [
+            "Nếu câu trả lời chỉ nhắc lại hoặc thay đổi rất ít so với ý tưởng ban đầu thì điểm Thêm ý mới và Khác bản gốc không được vượt quá 2 điểm.",
+            "Chỉ cho điểm 4–5 khi câu trả lời thực sự có nội dung mới hoặc có sự thay đổi rõ ràng so với bản gốc.",
+            "Nếu một câu trả lời đề xuất nhiều hoạt động, hãy đánh giá toàn bộ ý tưởng, không chỉ chọn phần dễ thực hiện nhất.",
+            "Khả thi: nếu trong các hoạt động có một hoạt động khó thực hiện hơn đáng kể so với những hoạt động còn lại, giảm 1 điểm so với mức đánh giá ban đầu của cả ý tưởng. Điểm sau khi giảm không thấp hơn 1."
+          ],
+          "kieu": "quy_tac_diem",
+          "nhan": [
+            "≤ 2",
+            "4–5",
+            "Cả ý",
+            "−1"
           ]
+        },
+        {
+          "loai": "doan",
+          "dam": "Khi nào chọn X?",
+          "chu": "Chọn X (Không chấm được) trong các trường hợp:"
+        },
+        {
+          "loai": "ds",
+          "muc": [
+            "Câu trả lời chỉ đưa ra nhận xét mà không có đề xuất cụ thể, ví dụ: \"Ý tưởng này hay\".",
+            "Câu trả lời để trống, vô nghĩa hoặc không liên quan đến yêu cầu.",
+            "Câu trả lời có chứa thông tin cá nhân hoặc nội dung không phù hợp."
+          ],
+          "kieu": "the_x"
+        },
+        {
+          "loai": "doan",
+          "chu": "Khi chọn X, người chấm phải nhập lý do cụ thể để giải thích vì sao câu trả lời không thể chấm được."
+        },
+        {
+          "loai": "ghi_chu",
+          "chu": "Lưu ý cuối cùng: Khi chọn nhóm H (Khác) hoặc X, người chấm bắt buộc phải nhập lý do. Lý do không cần viết dài nhưng phải nêu rõ căn cứ lựa chọn, giúp người khác có thể hiểu và kiểm tra lại kết quả chấm."
         }
       ]
     },
@@ -182,7 +345,7 @@
             "Danh sách bài ở mục \"Chấm bài\"; bấm một bài để chấm.",
             "Trong một bài, chấm hết Phần 1 và Phần 2 rồi bấm \"Lưu và bài tiếp theo\". \"Bài trước\" để xem hoặc sửa khi đợt chưa khóa.",
             "Mục chưa chấm đủ chỉ lưu nháp và bài chưa tính là xong. Nút \"Bảng mốc\" mở bảng ngay cạnh khi bạn chấm.",
-            "Ghi chú không bắt buộc, ngắn một dòng khi không chắc.",
+            "Ghi chú không bắt buộc, trừ khi chọn H (Khác) hoặc X: khi đó bắt buộc ghi lý do ngắn gọn.",
             "Khi đợt được khóa thì không sửa điểm nữa; nhầm lẫn rõ ràng (bấm nhầm ô) thì báo người phụ trách."
           ]
         }

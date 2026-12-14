@@ -56,7 +56,7 @@
     "khong_cham_duoc": {
       "ma": "X",
       "ten": "Không chấm được",
-      "mo_ta": "Để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không xác định được công dụng nào; ý gần như chỉ nhắc lại đúng công dụng thông thường hiển thị trên đề bài (viên gạch: \"Xây tường\"; chai nhựa rỗng: \"Đựng nước\"; ghế nhựa: \"Ngồi\"); có thông tin cá nhân hoặc nội dung không phù hợp. Ý ngắn nhưng nêu được công dụng thì chọn nhóm theo công dụng đó, không suy đoán thêm. Phải ghi lý do.",
+      "mo_ta": "Để trống, vô nghĩa hoặc không liên quan; chỉ ghi tên đồ vật mà không nêu cách dùng; không xác định được bất kỳ công dụng nào từ nội dung câu trả lời; ý gần như chỉ nhắc lại đúng công dụng thông thường hiển thị trên đề bài (viên gạch: \"Xây tường\"; chai nhựa rỗng: \"Đựng nước\"; ghế nhựa: \"Ngồi\"); có thông tin cá nhân hoặc nội dung không phù hợp. Ý ngắn nhưng nêu được công dụng thì chọn nhóm theo công dụng đó, không suy đoán thêm. Phải ghi lý do.",
       "ten_ngan": "Không chấm được"
     },
     "ly_do_h": {
@@ -77,7 +77,7 @@
         "moc": {
           "1": "Không bổ sung nội dung mới hoặc chỉ nhắc lại ý tưởng ban đầu",
           "2": "Không bổ sung nội dung mới hoặc chỉ nhắc lại ý tưởng ban đầu",
-          "3": "Có bổ sung một ý mới rõ ràng nhưng còn đơn giản, chưa nhiều chi tiết",
+          "3": "Có bổ sung một ý mới rõ ràng nhưng nội dung còn đơn giản, chưa có nhiều chi tiết",
           "4": "Có thêm hoạt động, chi tiết hoặc cách thực hiện mới, rõ ràng và có ý nghĩa",
           "5": "Có thêm hoạt động, chi tiết hoặc cách thực hiện mới, rõ ràng và có ý nghĩa"
         },
@@ -88,11 +88,11 @@
         "ten": "Khác bản gốc AI",
         "hoi": "Câu trả lời thay đổi đến mức nào so với ý tưởng ban đầu?",
         "moc": {
-          "1": "Gần như giữ nguyên ý tưởng ban đầu, chỉ đổi vài từ ngữ hoặc chi tiết nhỏ",
-          "2": "Gần như giữ nguyên ý tưởng ban đầu, chỉ đổi vài từ ngữ hoặc chi tiết nhỏ",
-          "3": "Thay đổi một phần đáng kể nhưng vẫn giữ phần lớn nội dung gốc",
-          "4": "Thay đổi rõ rệt về cách thực hiện, người tham gia hoặc cách tổ chức",
-          "5": "Thay đổi rõ rệt về cách thực hiện, người tham gia hoặc cách tổ chức"
+          "1": "Nội dung gần như giữ nguyên ý tưởng ban đầu, chỉ thay đổi một vài từ ngữ hoặc chi tiết nhỏ",
+          "2": "Nội dung gần như giữ nguyên ý tưởng ban đầu, chỉ thay đổi một vài từ ngữ hoặc chi tiết nhỏ",
+          "3": "Có thay đổi một phần đáng kể so với ý tưởng ban đầu nhưng vẫn giữ lại phần lớn nội dung gốc",
+          "4": "Có sự thay đổi rõ rệt về cách thực hiện, người tham gia hoặc cách tổ chức",
+          "5": "Có sự thay đổi rõ rệt về cách thực hiện, người tham gia hoặc cách tổ chức"
         },
         "hoi_ngan": "Cách làm khác bản gốc đến đâu?"
       },
@@ -103,9 +103,9 @@
         "moc": {
           "1": "Không thể thực hiện được hoặc không hiểu rõ cách thực hiện",
           "2": "Có thể thực hiện nhưng cần thay đổi rất nhiều mới làm được",
-          "3": "Làm được nếu đáp ứng thêm điều kiện như xin phép hoặc có kinh phí",
-          "4": "Làm được, chỉ cần chuẩn bị thêm hoặc có chi phí nhỏ",
-          "5": "Làm được ngay, cách làm rõ ràng và không cần chuẩn bị nhiều"
+          "3": "Có thể thực hiện nếu đáp ứng thêm một số điều kiện như xin phép hoặc có kinh phí",
+          "4": "Có thể thực hiện, chỉ cần chuẩn bị thêm hoặc có chi phí nhỏ",
+          "5": "Có thể thực hiện ngay, cách làm rõ ràng và không cần chuẩn bị nhiều"
         },
         "hoi_ngan": "Làm được trong thực tế không?"
       }
