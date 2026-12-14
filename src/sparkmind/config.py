@@ -54,9 +54,13 @@ PROCESSED = ROOT / "data" / "processed"
 COL_RAW = "survey_form1"     # dữ liệu gốc, không sửa
 COL_CLEAN = "survey_clean"   # dữ liệu đã làm sạch kèm cờ chất lượng
 
-# Bản dữ liệu CHÍNH của báo cáo (chốt 20/11/2026): bản chặt, 297 form. Khóa cũ không đổi tên.
+# Bản dữ liệu CHÍNH của báo cáo (chốt 20/11/2026): bản chặt. Khóa cũ không đổi tên.
 # Notebook và script lấy bản mặc định từ đây: lay_ban(sach, config.BAN_CHINH)
 BAN_CHINH = "chat"
+
+# Độ nhạy theo phiên bản câu chữ form (quyết định 14/12): nhóm cũ nộp đến hết 5/11, nhóm mới nộp từ 20/11
+CAU_CHU_CU_TRUOC = "2026-11-06"
+CAU_CHU_MOI_TU = "2026-11-20"
 
 # Tên file xuất ra cho từng bản dữ liệu (khóa nội bộ -> tên tiếng Anh)
 FILE_NAME = {"chinh": "main", "chat": "strict", "rat_chat": "very_strict"}

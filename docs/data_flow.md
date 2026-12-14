@@ -28,7 +28,7 @@ File Excel cũ ──(import)─────┘          │
 Số trong báo cáo phải cố định. Quy ước:
 - Làm sạch: tự động, mỗi form mới.
 - Huấn luyện lại và xuất bảng, hình: chạy tay (notebook 03, 04, `scripts/train_b4.py`, `scripts/train_rf.py`) khi cần xem số mới.
-- Khi chốt số cho báo cáo: **đóng băng** một phiên bản dữ liệu (xuất CSV, ghi ngày và số form), mọi bảng trong báo cáo lấy từ phiên bản đó.
+- Khi chốt số cho báo cáo: **đóng băng** một phiên bản dữ liệu (`scripts/freeze_data.py`: mốc cắt, số dòng, SHA-256), rồi `scripts/reproduce_all.py --du-lieu <bản đó>`; mọi bảng trong báo cáo lấy từ lần chạy này.
 
 ## Hướng 2 (web có mã tham gia)
 ```

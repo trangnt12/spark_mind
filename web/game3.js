@@ -2,7 +2,7 @@
 // và tenGame(), manGameGioiThieu() của game_chung.js (hướng dẫn ở trang giới thiệu riêng, trang này chỉ có phần làm bài).
 // MỘT màn cho cả hai tình huống: cột trái là menu "Tình huống 1/2" (đủ ký tự thì xanh nước biển + ✓), cột phải là tình huống đang chọn.
 // Dưới 700px menu thành hai tab ngang. Chân trang chỉ có nút "Nộp bài" (không chữ nào khác), tắt cho tới khi CẢ HAI tình huống đủ ký tự; nộp một lần.
-// Giao diện chỉ đếm KÝ TỰ (n/800). Server vẫn tính và lưu so_tu.
+// Giao diện chỉ đếm KÝ TỰ (n/tối đa, mức tối đa lấy từ content/games/game3.json). Server vẫn tính và lưu so_tu.
 // Bản nháp (chữ, số lần dán/rời tab, thời gian dùng ô) lưu bằng nhap.js ở khóa "g3" nên F5 không mất. Không có điểm hay nhận xét nào hiện ra.
 // Thời gian từng ô: trình duyệt cộng dồn lúc ô đang được focus (trừ lúc tab bị ẩn), gửi kèm khi nộp; máy chủ vẫn tự tính thời gian cả game.
 "use strict";
@@ -81,7 +81,7 @@ function khungTinhHuong(th, nd, khiDoi) {
   return { khung, st };
 }
 
-/** Cập nhật dòng đếm "n/800 ký tự" của một ô (đổi màu khi đã đủ mức tối thiểu). */
+/** Cập nhật dòng đếm "n/tối đa ký tự" của một ô (đổi màu khi đã đủ mức tối thiểu). */
 function veDemO(st, nd) {
   const n = demKyTuG3(st.o.value);
   st.demKyTu.textContent = tt.ui.game3.dem_ky_tu.replace("{n}", n).replace("{max}", nd.toi_da_ky_tu);
@@ -108,7 +108,7 @@ function luuNhapG3() {
   ghiNhap("g3", { o, xem: g3.xem });
 }
 
-/** Màn game 3: tên game, hướng dẫn, menu trái + tình huống phải, rồi chân trang chỉ có nút "Nộp bài". */
+/** Màn làm bài game 3: tên game, menu trái + tình huống phải (hướng dẫn nằm ở trang giới thiệu), rồi chân trang chỉ có nút "Nộp bài". */
 function veGame3(nd) {
   const u = tt.ui.game3, loi = h("div", { class: "loi an", role: "alert" });
   g3.o = {}; g3.luu = luuNhapG3;

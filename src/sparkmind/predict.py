@@ -24,14 +24,16 @@ THU_MUC_MODELS = config.ROOT / "models"
 
 
 @lru_cache
-def nap_mo_hinh() -> dict:
+def nap_mo_hinh(thu_muc=None) -> dict:
     """Nạp mô hình và meta MỘT lần (lazy): lần gọi đầu mới đọc file, các lần sau dùng lại bản trong bộ nhớ."""
-    meta = json.loads((THU_MUC_MODELS / "model_b4_meta.json").read_text(encoding="utf-8"))
-    nguong = json.loads((THU_MUC_MODELS / "do_lon.json").read_text(encoding="utf-8"))["nguong"]
+    thu_muc = thu_muc or THU_MUC_MODELS   # chỉ script phân tích mới truyền thư mục khác
+    meta = json.loads((thu_muc / "model_b4_meta.json").read_text(encoding="utf-8"))
+    tep = thu_muc / "do_lon.json"            # lúc đang tạo lại thì thư mục mới chưa có file ngưỡng
+    nguong = json.loads((tep if tep.exists() else THU_MUC_MODELS / "do_lon.json").read_text(encoding="utf-8"))["nguong"]
     mo = {}
     for ten in ("xgb_clf", "xgb_reg"):
         mo[ten] = xgb.Booster()
-        mo[ten].load_model(str(THU_MUC_MODELS / f"{ten.replace('xgb_', 'xgb_b4_')}.json"))
+        mo[ten].load_model(str(thu_muc / f"{ten.replace('xgb_', 'xgb_b4_')}.json"))
     ban = meta["ten_ban_du_lieu"].split()[0]
     phien_ban = f"{meta['ngay']}-b4-{ban}-n{meta['so_dong']}"
     return {"meta": meta, "nguong": nguong, "phien_ban": phien_ban, **mo}

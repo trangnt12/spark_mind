@@ -33,10 +33,14 @@ def _theo_nguoi(db, bang: str, truong: tuple) -> dict:
 
 def doc_nguoi(db) -> list:
     """[(mã ẩn danh, participants, behavior_answers, self_assessment)] của người đủ điều kiện, xếp theo mã ẩn danh."""
-    hanh_vi = _theo_nguoi(db, COL_HANH_VI, TRUONG_HANH_VI)
-    tu_cham = _theo_nguoi(db, COL_TU_DANH_GIA, TRUONG_C)
+    nguoi = db[COL_NGUOI].find(LOC_THAT, {"grade": 1, "gender": 1, "completed_at": 1})
+    return loc_nguoi(nguoi, _theo_nguoi(db, COL_HANH_VI, TRUONG_HANH_VI), _theo_nguoi(db, COL_TU_DANH_GIA, TRUONG_C))
+
+
+def loc_nguoi(nguoi, hanh_vi: dict, tu_cham: dict) -> list:
+    """Giữ người đủ điều kiện; dùng chung cho MongoDB và bản đóng băng h2."""
     kq = []
-    for p in db[COL_NGUOI].find(LOC_THAT, {"grade": 1, "gender": 1, "completed_at": 1}):
+    for p in nguoi:
         hv = hanh_vi.get(p["_id"])
         if p.get("completed_at") and hv and str(hv.get("a4")) in A4_DANG_DUNG:
             kq.append((ma_an_danh(p["_id"]), p, hv, tu_cham.get(p["_id"])))

@@ -62,7 +62,7 @@
 | C1.4 | mã ý trong lưới | C4 | C1.4 |
 | C1.5 | mã ý trong lưới | C5 | C1.5 |
 | C2 | mã câu hỏi | C6 | C2 |
-| \| Tiêu đề | tiêu đề | Khảo sát hành vi sử dụng AI và tư duy sáng tạo của học sinh/sinh viên | Khảo sát hành vi sử dụng AI và tư duy sáng tạo của học sinh, sinh viên |
+| Tiêu đề | tiêu đề | Khảo sát hành vi sử dụng AI và tư duy sáng tạo của học sinh/sinh viên | Khảo sát hành vi sử dụng AI và tư duy sáng tạo của học sinh, sinh viên |
 | A2 | định dạng | Khác  | Khác |
 | B4.5 | phát biểu | Nếu không có AI, tôi vẫn có thể hoàn thành bài tập/công việc tốt như bình thường | Nếu không có AI, tôi vẫn có thể hoàn thành bài tập/công việc tốt như bình thường. |
 | C1.4 | phát biểu | Tôi tự tin vào khả năng sáng tạo của bản thân | Tôi tự tin vào khả năng sáng tạo của bản thân. |
@@ -88,7 +88,7 @@
 ## Bỏ câu kiểm tra chú ý KT1, KT2 (04/12/2026)
 - Hai câu này chỉ nằm trong `content/form_b.json` (khóa `cau_kiem_tra_chu_y`), **web chưa bao giờ hiển thị** và không có câu trả lời nào được lưu. Đã xóa khỏi file; không ảnh hưởng người đã làm.
 
-## Sửa lại câu về IP băm cho đúng code (04/12/2026, vẫn là v2.1, chưa deploy)
+## Sửa lại câu về IP băm cho đúng code (04/12/2026, vẫn là v2.1; đã deploy 22:32 ngày 04/12)
 
 Các dòng "mục đích IP băm" ở bảng v2 -> v2.1 phía trên ghi chữ trung gian, đã được thay bằng chữ dưới đây trước khi deploy.
 
