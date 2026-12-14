@@ -341,3 +341,16 @@ def test_game2_tinh_lai_hai_lan_cung_ket_qua(client):
     lan2 = flags_store.tinh_lai_tat_ca(db)
     assert lan1["theo_co"][CO_G2] == 2 and lan2["doi"] == 0 and lan2["theo_co"] == lan1["theo_co"]
     assert list(db[kho.COL_NGUOI].find({}, {"flags": 1, "flag_count": 1})) == sau1
+
+
+@pytest.mark.parametrize("bai, co_co", [
+    ({"over_time": True}, True),                       # bài cũ: chỉ có over_time
+    ({"nop_tre": True, "over_time": True}, True),      # bài mới: có dấu nop_tre
+    ({"over_time": False}, False),
+    ({}, False),
+])
+def test_nop_tre_game1_tinh_ca_bai_cu_va_khong_sua_bai(bai, co_co):
+    bai = {"answer": {"n_ideas": 2}, "duration_sec": 200, **bai}
+    truoc = json.loads(json.dumps(bai))
+    cac_co = flags.tinh_co(None, None, {1: bai})
+    assert ("nop_tre:game1" in cac_co) is co_co and flags.dem_co(cac_co) == 0 and bai == truoc

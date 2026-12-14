@@ -15,10 +15,17 @@ __pycache__/
 .venv/
 
 # Kết quả sinh ra, tạo lại được bằng một lệnh
+# Dùng outputs/* (không dùng outputs/) thì các ngoại lệ ! bên dưới mới có hiệu lực
+outputs/*
+!outputs/figures/
 outputs/figures/*
-outputs/tables/*
 !outputs/figures/.gitkeep
+!outputs/tables/
+outputs/tables/*
 !outputs/tables/.gitkeep
+# Hai file duy nhất trong outputs/ được git theo dõi
+!outputs/cronbach_alpha.md
+!outputs/study_cleaning.md
 
 # Bảng duyệt tên trường sinh từ dữ liệu người trả lời
 content/school_review.csv

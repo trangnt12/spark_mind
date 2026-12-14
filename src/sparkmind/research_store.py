@@ -120,7 +120,7 @@ def kiem_tra_dong_y(d: dict) -> None:
 def _tiep_tuc(db, ma: dict, email: str) -> str:
     """Mã đã dùng: chỉ cho vào lại nếu cùng email và chưa hoàn thành, trả cùng session_token."""
     nguoi = db[COL_NGUOI].find_one({"code_id": ma["_id"]})
-    if nguoi and nguoi["email"] == email and not nguoi.get("completed_at"):
+    if nguoi and nguoi.get("email") == email and not nguoi.get("completed_at"):   # email có thể đã bị xóa (23/12)
         return nguoi["session_token"]
     raise LoiNghiepVu(409, "Mã này đã được sử dụng.")
 

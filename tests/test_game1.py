@@ -146,14 +146,14 @@ def test_nop_tre_co_dau_va_khong_doi_flag_count(client):
 
 
 def test_bai_cu_khong_co_y_chi_them_co_tham_khao(client):
-    """Bài cũ 0 ý, nộp trễ nhưng chưa có dấu nop_tre: chỉ thêm game1_trong, flag_count không đổi, bài không bị sửa."""
+    """Bài cũ 0 ý, nộp trễ (over_time) nhưng chưa có dấu nop_tre: thêm nop_tre và game1_trong, flag_count không đổi, bài không bị sửa."""
     c, db = client
     bat_dau_cach_day(c, db, 10)
     cu = {"answer": {"ideas": [], "n_ideas": 0}, "duration_sec": 400, "over_time": True, "submitted_at": datetime(2026, 12, 1)}
     db["game_responses"].update_one({}, {"$set": cu})
     truoc = db["game_responses"].find_one()
     kq = flags_store.cap_nhat_co(db, truoc["participant_id"])
-    assert kq == {"flags": ["game1_trong:game1"], "flag_count": 0}
+    assert kq == {"flags": ["nop_tre:game1", "game1_trong:game1"], "flag_count": 0}
     assert db["game_responses"].find_one() == truoc
     assert flags.dem_co(["nop_tre:game1", "game1_trong:game1"]) == 0
 

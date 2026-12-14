@@ -6,7 +6,7 @@ Mỗi cờ là một chuỗi "mã:bước", ví dụ "lam_qua_nhanh:form_b". Cá
   mot_dap_an    : chọn cùng một mức cho mọi câu Likert của khối
   bi_gian_doan  : có khoảng nghỉ dài hoặc ẩn tab lâu (CHỈ THAM KHẢO, không tính vào flag_count)
   game2_chon_het_hoac_khong : (chỉ game 2) chọn tất cả các ý hoặc không chọn ý nào; KHÔNG dùng điểm đúng/sai (CHỈ THAM KHẢO, không tính vào flag_count)
-  nop_tre       : (chỉ game 1) bài có dấu nop_tre, tức nộp quá giờ hơn 15 giây (CHỈ THAM KHẢO, không tính vào flag_count)
+  nop_tre       : (chỉ game 1) bài có dấu nop_tre (bài cũ: over_time), tức nộp quá giờ hơn 15 giây (CHỈ THAM KHẢO, không tính vào flag_count)
   game1_trong   : (chỉ game 1) bài đã nộp có 0 ý; chỉ xảy ra với bài nộp trước khi bắt buộc ít nhất 1 ý (CHỈ THAM KHẢO)
   copy_ai_goc   : (chỉ game 3) bài giữ >= 80% từ của câu gốc AI và có < 40% từ mới (config.CO_COPY_*)
 Dữ liệu thời gian do trình duyệt gửi nên có thể bị giả: chỉ dùng để gắn cờ, không để loại người chơi.
@@ -132,8 +132,9 @@ def co_cua_game3(cac_muc: list, ai_goc: dict | None, tong_giay: float | None = N
 
 
 def co_tham_khao_game1(bai: dict) -> list:
-    """Hai cờ tham khảo của game 1. Bài không có dấu nop_tre (kể cả bài cũ nộp trễ) thì không có cờ nop_tre."""
-    co = ["nop_tre:game1"] if bai.get("nop_tre") else []
+    """Hai cờ tham khảo của game 1. Bài cũ chưa có dấu nop_tre thì xét over_time (cùng ngưỡng trễ hơn 15 giây).
+    Chỉ ĐỌC bản ghi bài làm, không sửa."""
+    co = ["nop_tre:game1"] if bai.get("nop_tre") or bai.get("over_time") else []
     if (bai.get("answer") or {}).get("n_ideas") == 0:
         co.append("game1_trong:game1")
     return co

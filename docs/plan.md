@@ -28,10 +28,11 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 | 3–20/12 | Kiểm tra và sao lưu hằng ngày; viết chương 1 đến 3; viết script chấm AI (chỉ Sonnet 5.5, ngân sách 5 USD; script xong 2/12) trước khoảng 10/12; chốt điểm tổng hợp game. |
 | 20/12 (Chủ nhật) | CẢ HAI HƯỚNG ngừng thu hết ngày: đóng Google Form (hướng 1); `han_dong_huong2` = cuối ngày 20/12; sao lưu. Người hướng 2 bắt đầu trước hạn vẫn làm tiếp trong ân hạn 48 giờ đến hết 22/12 (giữ, chốt 04/12). |
 | trước sáng 21/12 | Ghi xác nhận lại v2 (`reconfirm_consent.py`) cho người đã đủ xác nhận: chỉ người đó mới vào được mẫu chấm. |
+| 21/12 (08:00) | HẠN RÚT DỮ LIỆU. Người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12. |
 | 21/12 (sáng) | Rút mẫu chấm MỘT lần duy nhất theo người, nhãn `that`, đủ điều kiện bài làm VÀ AI chấm được (v2, hoặc v1 đã xác nhận lại); loại 9 người đã chấm thử; ghi tên đợt, seed và số người vào `docs/decisions.md`. Số người **[CHỜ]**. |
 | 23/12 (sáng) | Sao lưu, ĐÓNG BĂNG dữ liệu và mô hình HƯỚNG 1; chạy lại mô hình (notebook 03 và 04 với `NGUON='mongo'`, kiểm định ngoài, có và không có bài bị cờ, `make_contrib_thresholds.py`, `train_b4.py`, cập nhật demo: 6/10, ±10, `model_version`). |
 | 21–27/12 | Chấm tay hướng 2 (người chấm) và chạy điểm AI trên cùng mẫu. |
-| 22/12 (23:59) | Hết ân hạn rút dữ liệu (và hết ân hạn nộp tiếp 48 giờ của hướng 2). Ai rút dữ liệu sau khi rút mẫu: xóa trên web rồi chạy `scripts/replace_withdrawn.py` (README, mục "Khi có người rút dữ liệu"). |
+| 22/12 (23:59) | Hết ân hạn NỘP BÀI (nộp tiếp 48 giờ của hướng 2; hạn đóng trong Cài đặt đã sửa thành 23:59 ngày 20/12, ngày 13/12). Ai rút dữ liệu sau khi rút mẫu: xóa trên web rồi chạy `scripts/replace_withdrawn.py` (README, mục "Khi có người rút dữ liệu"). |
 | 29–30/12 | Tính kappa, so điểm AI với điểm người. |
 | 31/12 | ĐÓNG BĂNG dữ liệu và kết quả chấm HƯỚNG 2; chạy lại kiểm chứng ngoài mẫu. |
 | 28/12–2/1 | Viết kết quả và bàn luận (số hướng 2 cuối cùng điền sau khi đóng băng 31/12). |
@@ -39,7 +40,7 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 | 11/1/2027 | Nộp điện tử về trường. |
 | Tháng 1 (tùy chọn) | Mở hướng 1 trên web (đổi `huong1_url` và dòng "Hướng dẫn dùng Google Form"); xuất CSV Google Form và kiểm tra số lượng TRƯỚC khi xóa form. |
 
-**Đã quyết (29/11, cập nhật 04/12):** bên thu thật được báo "đến 20/12"; `han_dong_huong2` = cuối ngày 20/12; cả hai hướng ngừng thu hết 20/12; giữ ân hạn 48 giờ; đóng băng hướng 1 ngày 23/12; rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn rút dữ liệu hết 23:59 ngày 22/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12; pilot đã đổi nhãn sang `that` (01/12).
+**Đã quyết (29/11, cập nhật 04/12):** bên thu thật được báo "đến 20/12"; `han_dong_huong2` = cuối ngày 20/12; cả hai hướng ngừng thu hết 20/12; giữ ân hạn 48 giờ; đóng băng hướng 1 ngày 23/12; rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn nộp bài đến 23:59 ngày 22/12; hạn rút dữ liệu 08:00 ngày 21/12, người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12; pilot đã đổi nhãn sang `that` (01/12).
 
 **[CHỜ QUYẾT ĐỊNH]** còn lại:
 - Số người trong mẫu chấm (chọn theo thời gian mỗi bài đo ở pilot).

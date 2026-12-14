@@ -37,7 +37,7 @@ Người tham gia ─► participants, behavior_answers, self_assessment, game_r
                       ├─► make_rating_sample.py ─► rating_items ─► ratings (người) và ai_scores (AI, chạy cục bộ)
                       └─► export_h2_features.py ─► outputs/h2_*.csv ─► validate_h2.py (kiểm chứng ngoài mẫu)
 ```
-Lịch: cả hai hướng ngừng thu hết 20/12/2026 (hướng 2 có ân hạn 48 giờ đến hết 22/12); đóng băng hướng 1 ngày 23/12; rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn rút dữ liệu hết 23:59 ngày 22/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12. Mẫu chấm thật chỉ gồm người AI cũng chấm được (consent v2, hoặc v1 đã xác nhận lại). Đợt chấm lưu cả danh sách thứ tự theo seed; ai rút dữ liệu sau đó thì xóa trên web rồi chạy `replace_withdrawn.py` để lấy người dự bị kế tiếp.
+Lịch: cả hai hướng ngừng thu hết 20/12/2026 (hướng 2 đóng 23:59 ngày 20/12, đã sửa trong Cài đặt ngày 13/12, và có ân hạn nộp bài 48 giờ đến hết 22/12); đóng băng hướng 1 ngày 23/12; rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn nộp bài đến 23:59 ngày 22/12; hạn rút dữ liệu 08:00 ngày 21/12, người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12. Mẫu chấm thật chỉ gồm người AI cũng chấm được (consent v2, hoặc v1 đã xác nhận lại). Đợt chấm lưu cả danh sách thứ tự theo seed; ai rút dữ liệu sau đó thì xóa trên web rồi chạy `replace_withdrawn.py` để lấy người dự bị kế tiếp.
 
 ## Khóa chuẩn của một form
 `thoi_gian, A1, A2, A3, A4, B1, B2, B3, B4_1..B4_7, B5, B6, B7, C1..C5, C6, nguon`.

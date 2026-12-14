@@ -9,7 +9,7 @@ from bson import ObjectId
 
 from .admin_registry import TRUONG_CAM
 
-KIEU_KHONG_XUAT = ("email",)    # không bao giờ xuất CSV (docs/decisions.md: email và IP không vào CSV)
+KIEU_KHONG_XUAT = ("email", "hash")    # không bao giờ xuất CSV: email và IP băm (docs/decisions.md)
 MAU_IP = re.compile(r"^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$")
 
 
@@ -114,7 +114,7 @@ def _chong_cong_thuc(v):
 
 
 def tao_csv(dong: list, cfg: dict) -> str:
-    """CSV (UTF-8) từ các dòng đã qua lam_ve. Bỏ cột email; thêm cột _id đầu tiên."""
+    """CSV (UTF-8) từ các dòng đã qua lam_ve. Bỏ cột email và IP băm; thêm cột _id đầu tiên."""
     cot = [(k, n) for k, n, kieu in cfg["cot"] if kieu not in KIEU_KHONG_XUAT]
     out = io.StringIO()
     w = csv.writer(out)

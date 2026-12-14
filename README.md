@@ -25,7 +25,7 @@ Dự đoán năng lực tư duy sáng tạo (tự nhận thức) của học sin
 Tạo tài khoản người chấm (admin: trang Người dùng, vai trò `rater`). Rút mẫu bằng nút ở trang "Mẫu chấm" hoặc bằng script (mặc định chỉ xem, thêm `--apply` để ghi):
 
 ```bash
-# Thay TEN_DOT, SO_NGUOI, SEED bằng giá trị thật (mẫu thật rút MỘT lần sáng 21/12; chấm 21–27/12, kappa 29–30/12, đóng băng 31/12; ân hạn rút dữ liệu hết 23:59 ngày 22/12).
+# Thay TEN_DOT, SO_NGUOI, SEED bằng giá trị thật (mẫu thật rút MỘT lần sáng 21/12; chấm 21–27/12, kappa 29–30/12, đóng băng 31/12; ân hạn nộp bài đến 23:59 ngày 22/12; hạn rút dữ liệu 08:00 ngày 21/12, người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12; hạn đóng hướng 2 trong Cài đặt đã sửa thành 23:59 ngày 20/12, ngày 13/12).
 # Mẫu nhãn that tự loại người đã chấm thử và người AI không được chấm (v1 chưa xác nhận lại v2), và phải chừa ít nhất 1 người dự bị.
 python scripts/make_rating_sample.py --label that --batch TEN_DOT --n-people SO_NGUOI --seed SEED           # chỉ xem
 python scripts/make_rating_sample.py --label that --batch TEN_DOT --n-people SO_NGUOI --seed SEED --apply   # ghi thật
@@ -150,6 +150,7 @@ Trên Git Bash, nếu chữ tiếng Việt in ra bị lỗi `UnicodeEncodeError`
 | `make_codes.py`, `list_codes.py` | Tạo mã, đếm mã | `make_codes` ghi |
 | `compute_flags.py --dry-run` | Tính lại cờ chất lượng | Ghi khi bỏ `--dry-run` |
 | `make_rating_sample.py` | Rút mẫu chấm | Chỉ khi `--apply` |
+| `delete_h2_emails.py --dry-run` (chạy thật ngày 23/12 bằng `--apply`) | Xóa email người tham gia hướng 2, tự sao lưu trước | Chỉ khi `--apply` |
 | `replace_withdrawn.py --batch TEN_DOT` (hoặc `--find-code MA`) | Thay người rút dữ liệu bằng người dự bị kế tiếp | Chỉ khi `--apply` |
 | `ai_score.py`, `ai_vs_human.py` | AI chấm; so AI với người (chỉ máy cá nhân) | `ai_score` ghi khi `--apply` |
 | `export_h2_features.py`, `validate_h2.py` | Kiểm chứng ngoài mẫu hướng 2 | Chỉ đọc |

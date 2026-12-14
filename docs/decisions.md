@@ -470,7 +470,7 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 ## Quyết định ngày 04/12/2026 (thay thế mọi mục cũ nếu mâu thuẫn)
 - **Ngưỡng cờ hiện tại là định nghĩa chính** (hằng `CO_*` trong `config.py`): form B và khối C: câu "nhanh" dưới 1000 ms, cờ khi từ 60% số câu và đo được ít nhất 3 câu; tổng form B dưới 40 giây; khối C dưới 15 giây; game 1 và game 2 dưới 20 giây cả game; game 3 mỗi tình huống dưới 30 giây hoặc cả game dưới 60 giây; `mot_dap_an` (một mức cho mọi câu); `copy_ai_goc` (giữ từ gốc >= 80% VÀ từ mới < 40%). `bi_gian_doan` (180 giây / ẩn tab 120 giây) và `game2_chon_het_hoac_khong` vẫn là cờ tham khảo, giữ nguyên. Chỉ đổi ngưỡng trong phân tích độ nhạy.
 - **Hướng 2 không loại ai vì có cờ.** Báo cáo ba mức (0 cờ, 1 cờ, từ 2 cờ; theo `flag_count`) và phân tích độ nhạy.
-- **Lịch:** cả hai hướng ngừng thu hết ngày 20/12/2026; hướng 2 GIỮ ân hạn nộp tiếp 48 giờ (`han_dong_huong2` = cuối ngày 20/12 thì hết cuối ngày 22/12). Hướng 1 đóng băng dữ liệu và mô hình ngày 23/12. Hướng 2: rút mẫu chấm SÁNG 21/12, người chấm và AI chấm 21–27/12, **ân hạn rút dữ liệu hết 23:59 ngày 22/12**, tính kappa và so AI với người 29–30/12, đóng băng dữ liệu và kết quả chấm ngày 31/12. (Thay: Google Form thu đến hết tháng 12; đóng băng chung sáng 23/12.)
+- **Lịch:** cả hai hướng ngừng thu hết ngày 20/12/2026; hướng 2 GIỮ ân hạn nộp tiếp 48 giờ (`han_dong_huong2` = cuối ngày 20/12 thì hết cuối ngày 22/12). Hướng 1 đóng băng dữ liệu và mô hình ngày 23/12. Hướng 2: rút mẫu chấm SÁNG 21/12, người chấm và AI chấm 21–27/12, **ân hạn nộp bài đến 23:59 ngày 22/12; hạn rút dữ liệu 08:00 ngày 21/12, người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12**, tính kappa và so AI với người 29–30/12, đóng băng dữ liệu và kết quả chấm ngày 31/12. (Thay: Google Form thu đến hết tháng 12; đóng băng chung sáng 23/12.)
 - **Người rút dữ liệu sau khi rút mẫu:** loại họ và thay bằng người kế tiếp trong cùng danh sách thứ tự theo seed, ghi lại số người bị thay. Đã có code, xem mục "Danh sách thứ tự, thay người, mã không cấp lại (04/12/2026)".
 - **18 người tình nguyện ngày 02/12 là người thật.** A4 = 3 (đã từng dùng) không tính là đang dùng AI, giống hướng 1. Pilot đã đổi nhãn sang `that` ngày 01/12.
 - **Mẫu chấm tay:** rút MỘT lần sáng 21/12 từ người nhãn `that` đủ điều kiện bài làm (ít nhất 1 ý game 1 hợp lệ và đủ hai ô game 3) VÀ AI chấm được (consent v2, hoặc v1 đã xác nhận lại v2), để mọi bài chấm tay đều có điểm AI; loại 9 người đã chấm thử. `rating_sample.py` tự lọc cả hai điều kiện (số người bị loại vì chưa có điều khoản AI in ra là `loai_khong_ai` và ghi vào `audit_log`); đợt nhãn `thu`/`pilot` không lọc. Xác nhận lại v2 phải ghi TRƯỚC khi rút mẫu thì người đó mới vào mẫu. Số người trong mẫu **[CHỜ]**.
@@ -529,3 +529,30 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Nhãn:** phiếu thật `that`; làm thử ở `/sus?thu=1` mang nhãn `thu`. Nút "Dọn dữ liệu thử" không đụng `sus_responses`; web không có nút xóa phiếu.
 - **Số trích vào báo cáo:** `python scripts/sus_report.py`.
 - **Giới hạn:** chặn gửi lại chỉ trong phiên trình duyệt, máy chủ không phát hiện một người làm hai lần; người tham gia là tự nguyện nên không đại diện cho mọi người dùng.
+
+## Quyết định ngày 14/12/2026 (đợt sửa cuối trước đóng băng; thay mọi mục cũ nếu mâu thuẫn)
+### Hạn
+- **Ân hạn NỘP BÀI đến 23:59 ngày 22/12. Hạn rút dữ liệu 08:00 ngày 21/12;** người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12. (Các chỗ ghi "ân hạn rút dữ liệu hết 23:59 ngày 22/12" là sai, đã sửa.)
+- Hạn đóng hướng 2 trong trang Cài đặt đã sửa thành 23:59 ngày 20/12 (sửa ngày 13/12).
+
+### Đóng băng và phân tích (một số chưa có code, làm ở đợt 2 và 3)
+1. **Hai lần đóng băng, giờ Việt Nam:** hướng 1 ngày 23/12 (mốc cắt hết 20/12); hướng 2 và điểm chấm ngày 31/12 (mốc cắt hết 22/12).
+2. **AI chấm thẳng từ bài nộp** mọi bài có cho phép AI chấm, không tạo đợt mà người chấm thấy. Q1 chỉ tính người AI chấm được.
+3. **Q1 (Spearman giữa mức RF dự đoán Thấp 0, Trung bình 1, Cao 2 và điểm game)** dùng đúng tiêu chí chọn mẫu (A4, phần B) của bản dữ liệu chính dùng huấn luyện RF, không đặt quy tắc riêng.
+4. Bản 297 là chính; 361 và 231 báo trong phân tích độ nhạy.
+5. Mốc tham chiếu là mức 0/1/2 từ C1–C5; khoảng tin cậy 95% bootstrap 2000 lần, seed 42. Game 1: kết quả chính dùng thứ hạng phần trăm trong cùng đồ vật rồi gộp; kết quả phụ là Spearman riêng từng đồ vật.
+6. Độ trôi chảy đếm ý qua bộ lọc, kể cả ý AI cho X; độ linh hoạt = số nhóm A–H khác nhau, không tính X. Điểm gộp game 3 = trung bình 3 tiêu chí (bỏ X), rồi trung bình 2 tình huống; một tình huống X toàn bộ thì lấy tình huống còn lại; cả hai X thì loại khỏi Q1 game 3.
+7. Kiểm tra độ vững trên mẫu chấm tay: tính độ linh hoạt theo từng người chấm rồi lấy trung bình hai số.
+8. **Độ nhạy, chạy và báo đủ 5 phương án:** 3 bản dữ liệu; có và không có người bị cờ; bỏ 4 biến nền; bỏ mã A1 = 12; giữ và bỏ bài nộp trễ hoặc có dán. KHÔNG đổi ngưỡng nhãn 60/80, KHÔNG đổi ngưỡng cờ.
+9. Thời gian hoàn thành: chỉ hướng 2; trung vị và IQR cho bài khảo sát và từng game, ghi rõ gồm cả thời gian nghỉ.
+
+### Email, sao lưu, mã
+10. **Xóa email hướng 2 ngày 23/12** bằng `scripts/delete_h2_emails.py` (chỉ xóa trường `participants.email`). Sau đó yêu cầu rút dữ liệu chỉ xử lý được bằng **mã tham gia**. Email được giữ trong `backups/`; mọi bảng xuất và phân tích dùng mã tham gia thay email. **Các bản sao lưu còn email phải xóa sau khi hoàn tất đề án và công bố liên quan** (theo bản đồng ý v2), thay cho mốc "sau 31/12" cũ.
+    - Bản sao lưu ngay trước khi xóa nằm ở `backups/truoc_xoa_email/` để `backup_mongo.py` (giữ 14 bản) không tự dọn. Các bản sao lưu hằng ngày cũ hơn vẫn bị dọn theo `--keep`.
+11. `.gitignore` bỏ qua `outputs/`, trừ `cronbach_alpha.md` và `study_cleaning.md`.
+12. Số trong `decisions.md` là nhật ký có ngày, giữ nguyên. Giữ ngưỡng 60/80 và 10,5 trong `content/results_ui.json`.
+
+### Đã làm trong đợt 1 (nhánh `fix/pre-freeze-web`)
+- **Cờ game 1 cho bài cũ:** `nop_tre:game1` xét `nop_tre` HOẶC `over_time` (cùng ngưỡng trễ hơn 15 giây). Vẫn là cờ tham khảo, không sửa bản ghi bài làm. Thay câu ngày 13/12 "bài nộp trễ trước thay đổi này không có dấu". Dry-run 14/12: thêm 2 `nop_tre:game1` (1 nhãn that, 1 nhãn thu) và 3 `game1_trong:game1`, không cờ nào mất, `flag_count` không đổi. **Chưa chạy thật.**
+- **CSV trang quản trị không còn cột IP băm** (trước đó xuất 8 ký tự đầu); trên màn hình vẫn hiện rút gọn.
+- **Xóa email:** dry-run 14/12 đếm 210 bản ghi còn email. Chưa chạy thật.

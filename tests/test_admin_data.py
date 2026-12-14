@@ -203,13 +203,14 @@ def test_chi_tiet_doc_duoc_va_json_tho(db, admin):
 
 # ---------- Xuất CSV ----------
 
-def test_xuat_csv_khong_co_email_va_gioi_han_dong(db, admin, monkeypatch):
+def test_xuat_csv_khong_co_email_ip_bam_va_gioi_han_dong(db, admin, monkeypatch):
     for _ in range(4):
         nap_nguoi(db)
     db["survey_clean"].insert_one({"_id": "x1", "truong_chuan": "=CONG_THUC()", "thoi_gian": utc_now(), "data_label": "that"})
     r = admin.get("/api/admin/data/participants/export.csv")
     assert r.headers["content-type"].startswith("text/csv") and "attachment" in r.headers["content-disposition"]
     assert EMAIL not in r.text and "Email" not in r.text and "TOKEN-BI-MAT" not in r.text and r.headers["x-truncated"] == "false"
+    assert "IP (băm)" not in r.text and "01234567" not in r.text           # không có cột IP băm, kể cả dạng rút gọn
     assert len(list(csv.reader(io.StringIO(r.text.lstrip("﻿"))))) == 5      # 1 dòng tiêu đề + 4 dòng
     assert "'=CONG_THUC()" in admin.get("/api/admin/data/survey_clean/export.csv").text   # chống công thức Excel
     monkeypatch.setattr(reg, "SO_DONG_XUAT_TOI_DA", 3)
