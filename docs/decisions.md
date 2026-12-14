@@ -553,6 +553,7 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 12. Số trong `decisions.md` là nhật ký có ngày, giữ nguyên. Giữ ngưỡng 60/80 và 10,5 trong `content/results_ui.json`.
 
 ### Đã làm trong đợt 1 (nhánh `fix/pre-freeze-web`)
-- **Cờ game 1 cho bài cũ:** `nop_tre:game1` xét `nop_tre` HOẶC `over_time` (cùng ngưỡng trễ hơn 15 giây). Vẫn là cờ tham khảo, không sửa bản ghi bài làm. Thay câu ngày 13/12 "bài nộp trễ trước thay đổi này không có dấu". Dry-run 14/12: thêm 2 `nop_tre:game1` (1 nhãn that, 1 nhãn thu) và 3 `game1_trong:game1`, không cờ nào mất, `flag_count` không đổi. **Chưa chạy thật.**
+- **Cờ game 1 cho bài cũ:** `nop_tre:game1` xét `nop_tre` HOẶC `over_time` (cùng ngưỡng trễ hơn 15 giây). Vẫn là cờ tham khảo, không sửa bản ghi bài làm. Thay câu ngày 13/12 "bài nộp trễ trước thay đổi này không có dấu". Dry-run 14/12: thêm 2 `nop_tre:game1` (1 nhãn that, 1 nhãn thu) và 3 `game1_trong:game1`, không cờ nào mất, `flag_count` không đổi.
+- **Đã chạy thật 14/12:** sao lưu `backups/20261214_114440` trước, rồi `compute_flags.py`; đọc lại: `nop_tre:game1` = 2, `game1_trong:game1` = 3, các cờ khác không đổi, chỉ trường `flags` của 4 người khác bản sao lưu.
 - **CSV trang quản trị không còn cột IP băm** (trước đó xuất 8 ký tự đầu); trên màn hình vẫn hiện rút gọn.
 - **Xóa email:** dry-run 14/12 đếm 210 bản ghi còn email. Chưa chạy thật.
