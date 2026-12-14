@@ -573,3 +573,11 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Tái lập:** `python scripts/reproduce_all.py --du-lieu <bản h1> [--h2 <bản h2>]`. Ghi vào `outputs/reproduce/<ngày_giờ>/`, không đụng `models/`.
 - **Ma trận nhầm lẫn** (`T6d_confusion_*`): cộng dồn các fold của CV 5x10 nên mỗi người được đếm 10 lần; báo cáo theo tỉ lệ % hàng.
 - **Đối chiếu ngày 14/12:** `survey_form1` có 751 form = 460 `excel_import` (trùng file Excel về mã, nội dung, thứ tự) + 291 `google_form` (6/12, 9/12, 12/12). Chỉ 460 form cũ ra đúng 361/297/231; cả 751 form ra 600/487/358. Đây là số tạm, chưa đóng băng.
+
+## AI chấm toàn bộ và điểm game (đợt 3 phần A, 14/12/2026)
+- **Chấm toàn bộ:** `python scripts/ai_score_all.py` (mặc định dry-run; `--apply` mới gọi API). Người được chấm: nhãn `that`, đã hoàn thành, có cho phép AI chấm, còn trong `participants`. Prompt `v1`. Không tạo đợt chấm.
+- **Lưu:** collection `ai_scores`, trường `nguon = "toan_bo"`, nối bài nộp bằng `response_id` + `khoa`; không lưu `participant_id`. Chạy lại bỏ qua mục đã `ok`, chạy lại mục lỗi.
+- **Xóa người / dọn dữ liệu thử** xóa cả điểm AI toàn bộ. Cần deploy bản này trước khi chạy thật 28/12, nếu không nút xóa trên Render để sót điểm.
+- **Đóng băng h2** thêm bảng `ai_scores_toan_bo` (điểm người chấm vẫn ở `ratings`).
+- **Điểm game:** `src/sparkmind/game_scores.py` và `game_score_table.py`. Còn mục chưa chấm thì điểm để trống (khác với X). Thứ hạng phần trăm = hạng trung bình / số người cùng đồ vật (0 đến 1), tính trong đúng những người có trong bảng.
+- **Chạy thử 14/12:** 5 lượt API thật trên một bài nhãn `thu` bịa ra, database giả trong bộ nhớ (Atlas không còn bài nhãn `thu`). Dry-run dữ liệu thật: 215 người, 861 lượt, ước tính 2,64 USD.

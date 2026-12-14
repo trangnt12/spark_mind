@@ -142,7 +142,18 @@ def _loc_bang_con(db, doc: dict, bc: dict) -> dict:
 
 def dem_bang_con(db, cfg: dict, doc: dict) -> dict:
     """{bảng con: số bản ghi sẽ bị xóa theo}. Chỉ ĐỌC (màn xác nhận xóa hiển thị số này)."""
-    return {bc["bang"]: db[bc["bang"]].count_documents(_loc_bang_con(db, doc, bc)) for bc in cfg.get("bang_con", [])}
+    kq = {}
+    for bc in cfg.get("bang_con", []):   # một bảng có thể xuất hiện hai lần (ai_scores) nên cộng dồn
+        kq[bc["bang"]] = kq.get(bc["bang"], 0) + db[bc["bang"]].count_documents(_loc_bang_con(db, doc, bc))
+    return kq
+
+
+def _xoa_bang_con(db, bo_loc: list) -> dict:
+    """bo_loc = [(bảng, bộ lọc)] đã tính sẵn. Trả {bảng: số đã xóa}."""
+    kq = {}
+    for bang, loc in bo_loc:
+        kq[bang] = kq.get(bang, 0) + db[bang].delete_many(loc).deleted_count
+    return kq
 
 
 def lien_quan(db, ten: str, cfg: dict, id_text: str) -> dict:
@@ -160,8 +171,8 @@ def xoa(db, ten: str, cfg: dict, user: dict, id_text: str, xac_nhan: str) -> dic
     if "xoa" in quy:
         quy["xoa"](db, doc)
     # Tính MỌI bộ lọc con trước khi xóa bất cứ gì: scores tìm qua game_responses, nên game_responses chưa được xóa lúc này
-    bo_loc = {bc["bang"]: _loc_bang_con(db, doc, bc) for bc in cfg.get("bang_con", [])}
-    da_xoa_con = {bang: db[bang].delete_many(loc).deleted_count for bang, loc in bo_loc.items()}
+    bo_loc = [(bc["bang"], _loc_bang_con(db, doc, bc)) for bc in cfg.get("bang_con", [])]
+    da_xoa_con = _xoa_bang_con(db, bo_loc)
     db[ten].delete_one({"_id": doc["_id"]})
     chi_tiet = {"tom_tat": lam_ve(doc, cfg, "viewer")}
     if da_xoa_con:

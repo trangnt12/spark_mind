@@ -153,6 +153,7 @@ Trên Git Bash, nếu chữ tiếng Việt in ra bị lỗi `UnicodeEncodeError`
 | `delete_h2_emails.py --dry-run` (chạy thật ngày 23/12 bằng `--apply`) | Xóa email người tham gia hướng 2, tự sao lưu trước | Chỉ khi `--apply` |
 | `replace_withdrawn.py --batch TEN_DOT` (hoặc `--find-code MA`) | Thay người rút dữ liệu bằng người dự bị kế tiếp | Chỉ khi `--apply` |
 | `ai_score.py`, `ai_vs_human.py` | AI chấm; so AI với người (chỉ máy cá nhân) | `ai_score` ghi khi `--apply` |
+| `ai_score_all.py` | AI chấm toàn bộ bài nộp hướng 2 (mặc định `--dry-run`; chỉ máy cá nhân) | Ghi `ai_scores` khi `--apply` |
 | `export_h2_features.py`, `validate_h2.py` | Kiểm chứng ngoài mẫu hướng 2 | Chỉ đọc |
 | `train_b4.py`, `train_rf.py`, `make_contrib_thresholds.py` | Huấn luyện và lưu mô hình vào `models/` | Ghi file mô hình |
 | `freeze_data.py --source h1\|h2 --cutoff "..."` | Đóng băng dữ liệu theo mốc cắt (giờ VN) | Chỉ đọc, ghi file vào `outputs/freeze/` |

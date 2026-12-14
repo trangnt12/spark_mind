@@ -85,7 +85,9 @@ BANG = {
                      # mục chấm đã chép từ bài của người này và điểm của người chấm cho các mục đó (không nằm trong registry)
                      {"bang": "rating_items", "truong": "participant_id", "ngoai_registry": True},
                      {"bang": "ratings", "truong": "item_code", "qua": "rating_items", "qua_truong": "participant_id", "qua_lay": "item_code", "ngoai_registry": True},
-                     {"bang": "ai_scores", "truong": "item_code", "qua": "rating_items", "qua_truong": "participant_id", "qua_lay": "item_code", "ngoai_registry": True}],
+                     {"bang": "ai_scores", "truong": "item_code", "qua": "rating_items", "qua_truong": "participant_id", "qua_lay": "item_code", "ngoai_registry": True},
+                     # điểm AI chấm toàn bộ nối qua bài nộp (cùng bảng ai_scores, khác cách tìm)
+                     {"bang": "ai_scores", "truong": "response_id", "qua": "game_responses", "qua_truong": "participant_id", "ngoai_registry": True}],
     },
     "behavior_answers": {
         "nhom": "huong2", "ten": "Form B (hành vi AI)", "che_do": "readonly", "co_nhan": True,

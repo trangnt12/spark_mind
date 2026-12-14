@@ -44,4 +44,7 @@ def doc_h2(db, moc: datetime) -> tuple:
     ma_muc = [d["item_code"] for d in bang["rating_items"]]
     for ten in ("ratings", "ai_scores"):
         bang[ten] = _theo_thu_tu(db, ten, "item_code", ma_muc)
+    ma_bai = [d["_id"] for d in bang["game_responses"]]   # điểm AI chấm toàn bộ: nối qua bài nộp
+    bang["ai_scores_toan_bo"] = _theo_thu_tu(db, "ai_scores", "response_id", ma_bai,
+                                             lambda d: d.get("nguon") == "toan_bo")
     return bang, bo

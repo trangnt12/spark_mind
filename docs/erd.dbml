@@ -351,7 +351,10 @@ Table ratings {
 // Điểm AI (Claude API) chấm game 1 và game 3. Chạy cục bộ bằng scripts/ai_score.py (src/sparkmind/ai_*.py). TÁCH HẲN khỏi ratings.
 // Không lưu participant_id, email, mã tham gia, IP. Điểm AI không bao giờ hiện cho người chấm; module người chấm không đọc collection này (có test).
 Table ai_scores {
-  item_code varchar [note: 'khớp rating_items.item_code']
+  item_code varchar [note: 'đợt mẫu: khớp rating_items.item_code; chấm toàn bộ: "TB:<response_id>:<khoa>"']
+  nguon varchar [note: '"toan_bo" = chấm thẳng từ bài nộp (scripts/ai_score_all.py); đợt mẫu không có trường này']
+  response_id objectid [note: 'chỉ toan_bo: game_responses.id']
+  khoa varchar [note: 'chỉ toan_bo: "y<số thứ tự ý>" hoặc "g3_t1"|"g3_t2"']
   task varchar [note: '"g1" hoặc "g3"']
   model varchar [note: 'mặc định claude-sonnet-5-5']
   model_version_returned varchar [note: 'tên mô hình API trả về']
