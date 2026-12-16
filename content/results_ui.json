@@ -20,11 +20,11 @@
   "nhan_muc": "Mức tự đánh giá dự đoán",
   "nhan_diem": "Điểm ước lượng (thang 0–100)",
   "diem": {
-    "giai_thich": "Điểm này là điểm tự đánh giá sáng tạo, tính từ 5 câu hỏi trong khảo sát của nghiên cứu.",
+    "giai_thich": "Đây là điểm tự đánh giá mức độ sáng tạo, được tính từ 5 câu hỏi trong khảo sát của nghiên cứu.",
     "khoang": "Khoảng {tu} đến {den} điểm",
     "so_lon": "{tu}–{den}",
     "don_vi": "điểm",
-    "ghi_chu": "Sai số trung bình khoảng {sai_so_noi} điểm, nên chỉ nên xem đây là một khoảng, không phải một con số chính xác."
+    "ghi_chu": "Sai số trung bình khoảng {sai_so_noi} điểm. Vì vậy, kết quả chỉ mang tính ước lượng và nên được hiểu là một khoảng điểm, không phải một con số chính xác."
   },
   "so_mo_hinh": {
     "_ghi_chu": "NƠI DUY NHẤT ghi số của mô hình B4 hiện trên trang kết quả. Khi huấn luyện lại (đóng băng hướng 1 ngày 23/12) chỉ sửa ở đây; tests/test_result_page.py so với models/model_b4_meta.json.",
