@@ -605,3 +605,11 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Không lưu gì:** không ghi thêm database, không lưu gợi ý đã hiện.
 - **Deploy ngày 17/12/2026** (đổi quyết định cũ "sau 23:59 ngày 22/12"): đã thu đủ 300 mã hướng 2, chỉ còn khoảng 10 mã chưa xong. Rủi ro còn lại: người làm xong sau thời điểm này có thể đã thấy gợi ý; khi phân tích, có thể lọc theo giờ hoàn thành.
 - **Giao diện trang kết quả (góp ý cùng ngày, deploy cùng nhánh):** thứ tự là kết quả, gợi ý, Cần lưu ý, Mô hình đã dựa vào đâu; gợi ý, Cần lưu ý và Mô hình đã dựa vào đâu đều mở sẵn, bấm tiêu đề để thu lại (thay quyết định thu gọn mặc định trước đó); nút "Xem lại kết quả" đặt cạnh nút góp ý, ngay trên thẻ cảm ơn; thẻ cảm ơn bỏ phần liên hệ.
+
+## Loại bài gõ quá nhanh ở Game 3 (17/12/2026, mã lý do `toc_do_nhap`)
+- **Tiêu chí:** CẢ HAI ô Game 3 có ít nhất 80 ký tự, tốc độ trên 10 ký tự/giây (theo `thoi_gian_lam` từng ô) và không có lần dán nào. Áp dụng tự động cho mọi người nhãn `that`, không xét tay. Ngưỡng ở `config.py`.
+- **Quy tắc nới** (ít nhất MỘT ô): chỉ để phân tích độ nhạy, KHÔNG đánh dấu.
+- **Người bị loại:** không vào mẫu chấm tay, không vào phân tích chính hướng 2, nhưng VẪN được AI chấm. Không đổi `data_label`, không dùng IP băm.
+- **Lệnh:** `python scripts/find_fast_typing.py` (chỉ đọc, ghi 2 file CSV vào `outputs/`), rồi `python scripts/mark_excluded.py --file outputs/loai_khoi_mau_toc_do.csv [--apply] [--undo]`. Chạy lại cả hai nếu có bài nộp mới. Đánh dấu TRƯỚC khi rút mẫu.
+- **Phân tích hướng 2 cần ba phiên bản** (chưa viết): loại (bản chính, bỏ `loai_khoi_mau = true`), không loại, và theo quy tắc nới (bỏ thêm mã trong `outputs/loai_khoi_mau_toc_do_1o.csv`). Bản đóng băng h2 có `loai_khoi_mau`, `ly_do_loai`, `ma_tham_gia`. **Hiện `analyze_h2.py` và `validate_h2.py` chưa lọc theo trường này.**
+- **AI chấm toàn bộ** chạy sau ngày 22/12, chỉ người đã hoàn thành (kể cả người bị loại).

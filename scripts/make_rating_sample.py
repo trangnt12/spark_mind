@@ -45,7 +45,7 @@ def main(argv=None) -> None:
         sys.exit(f"Không rút được: {e.noi_dung}")
     print(f"{'DRY-RUN (chưa ghi gì)' if kq['dry_run'] else 'ĐÃ GHI'}: đợt {a.batch}, nhãn {a.label}, seed {a.seed}")
     print(f"  {kq['so_nguoi']} người (thiếu {kq['thieu']}); Phần 1: {kq['tong_y1']} ý (trung bình {kq['tb_y1']} ý/người); Phần 2: {kq['tong_bai2']} bài; tổng {kq['tong']} mục")
-    print(f"  Đủ điều kiện: {kq['du_dieu_kien_truoc_loai']} người; loại người đã chấm thử: {kq['loai_cham_thu']}; loại vì AI không được chấm (v1 chưa xác nhận lại): {kq['loai_khong_ai']}; còn {kq['du_dieu_kien']}")
+    print(f"  Đủ điều kiện: {kq['du_dieu_kien_truoc_loai']} người; loại người đã chấm thử: {kq['loai_cham_thu']}; loại vì AI không được chấm (v1 chưa xác nhận lại): {kq['loai_khong_ai']}; loại vì đánh dấu loai_khoi_mau: {kq['loai_khoi_mau']}; còn {kq['du_dieu_kien']}")
     print(f"  Dự bị còn lại sau lần rút này: {kq['du_bi']}")
     if kq["can_du_bi"] and not kq["du_bi"]:
         print("  CẢNH BÁO: không còn người dự bị, mẫu nhãn that sẽ KHÔNG ghi được. Hãy giảm --n-people.")

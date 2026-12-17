@@ -6,6 +6,7 @@ danh sách thứ tự đầy đủ (thu_tu_rut), vị trí đã dùng (vi_tri) v
 Rút bổ sung và thay người (rating_replace.py) lấy tiếp trong đúng danh sách đó: người nộp bài sau lúc rút không vào được đợt.
 Mỗi mục vẫn là một dòng rating_items (ghi ở rating_write.py). Mẫu thật phải chừa ít nhất 1 người dự bị.
 Mẫu thật (nhãn that) mặc định LOẠI người đã chấm thử (họ là bộ chỉnh prompt AI, xem nguoi_da_cham_thu).
+Người đã đánh dấu loai_khoi_mau (scripts/mark_excluded.py) không bao giờ được rút hay dùng để thay.
 Mẫu thật CHỈ lấy người AI cũng chấm được (consent v2, hoặc v1 đã xác nhận lại v2) để mọi bài chấm tay đều có điểm AI; không có cách bỏ qua.
 """
 import json
@@ -97,15 +98,22 @@ def nguoi_ai_cham_duoc(db) -> set:
     return {p["_id"] for p in ds if consent.co_dieu_khoan_ai(p)}
 
 
+def nguoi_bi_loai(db) -> set:
+    """participant_id đã đánh dấu loai_khoi_mau (scripts/mark_excluded.py): không vào mẫu chấm tay, AI vẫn chấm."""
+    return {p["_id"] for p in db[COL_NGUOI].find({"loai_khoi_mau": True}, {"_id": 1})}
+
+
 def _ung_vien_rut(db, nhan: str, loai_cham_thu: bool) -> tuple:
     """(ứng viên được phép rút, số đếm). Chỉ mẫu nhãn that mới loại người đã chấm thử và người AI không được chấm."""
     tat_ca, that = _ung_vien(db, nhan), nhan == config.NHAN_MAC_DINH
     thu = nguoi_da_cham_thu(db) if loai_cham_thu and that else set()
     sau_thu = [u for u in tat_ca if u["pid"] not in thu]
     ai = nguoi_ai_cham_duoc(db) if that else None
-    con = [u for u in sau_thu if ai is None or u["pid"] in ai]
+    co_ai = [u for u in sau_thu if ai is None or u["pid"] in ai]
+    bo = nguoi_bi_loai(db)
+    con = [u for u in co_ai if u["pid"] not in bo]
     return con, {"du_dieu_kien_truoc_loai": len(tat_ca), "loai_cham_thu": len(tat_ca) - len(sau_thu),
-                 "loai_khong_ai": len(sau_thu) - len(con), "du_dieu_kien": len(con)}
+                 "loai_khong_ai": len(sau_thu) - len(co_ai), "loai_khoi_mau": len(co_ai) - len(con), "du_dieu_kien": len(con)}
 
 
 def nguoi_vao_mau_that(db) -> set:
@@ -198,7 +206,8 @@ def _chi_tiet_audit(nhan: str, seed: int, n_nguoi: int, toi_da_y1: int | None, r
     """Nội dung audit_log của một lần rút: chỉ tham số và số đếm."""
     return {"nhan": nhan, "seed": seed, "yeu_cau": {"nguoi": n_nguoi, "toi_da_y1": toi_da_y1},
             "da_rut": {"nguoi": kq["so_nguoi"], "y1": kq["tong_y1"], "bai2": kq["tong_bai2"]}, "thieu": kq["thieu"], "du_bi": kq["du_bi"],
-            "raters": raters, "loai_cham_thu": {"bat": loai, "so_nguoi": kq["loai_cham_thu"]}, "loai_khong_ai": kq["loai_khong_ai"]}
+            "raters": raters, "loai_cham_thu": {"bat": loai, "so_nguoi": kq["loai_cham_thu"]}, "loai_khong_ai": kq["loai_khong_ai"],
+            "loai_khoi_mau": kq["loai_khoi_mau"]}
 
 
 def rut_mau(db, nhan: str, ten_dot: str, n_nguoi: int, toi_da_y1: int | None, seed: int, dry_run: bool = False,

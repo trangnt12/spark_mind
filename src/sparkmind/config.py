@@ -31,6 +31,10 @@ GAME_DA_CO = (1, 2, 3)   # game đã có màn chơi, theo thứ tự chơi (endp
 # Chỉ đổi trong phân tích độ nhạy. Đổi ngưỡng ở đây rồi chạy lại: python scripts/compute_flags.py (xem docs/decisions.md, mục "Cờ chống gian lận")
 CO_NGUONG_CAU_NHANH_MS = 1000        # khoảng cách tới câu trước dưới số này (mili giây) = "câu nhanh"
 CO_TI_LE_CAU_NHANH = 0.6             # tỉ lệ câu nhanh từ mức này trở lên = lam_qua_nhanh
+# Loại khỏi mẫu hướng 2 (mã lý do "toc_do_nhap", quyết định 17/12): gõ Game 3 nhanh bất thường, không dán
+LY_DO_TOC_DO_NHAP = "toc_do_nhap"
+TOC_DO_NHAP_KY_TU_TOI_THIEU = 80        # ô có ít nhất chừng này ký tự mới xét
+TOC_DO_NHAP_KY_TU_GIAY = 10            # ký tự/giây LỚN HƠN mức này là quá nhanh
 CO_SO_CAU_TOI_THIEU = 3              # có ít hơn số câu đo được này thì không xét tỉ lệ câu nhanh (không đủ dữ liệu)
 CO_TONG_GIAY_TOI_THIEU = {"form_b": 40, "khoi_c": 15, "game1": 20, "game2": 20, "game3": 30}   # tổng thời gian một bước dưới số giây này = lam_qua_nhanh (game3: tính cho MỖI tình huống, theo thời gian dùng ô nhập)
 CO_GAME3_TONG_GIAY_TOI_THIEU = 60    # game 3: cả game (server tính từ lúc bắt đầu đến lúc nộp) dưới số giây này cũng = lam_qua_nhanh

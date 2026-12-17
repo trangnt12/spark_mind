@@ -8,7 +8,10 @@ from datetime import datetime
 
 COT_NGUOI = ("_id", "code_id", "source", "grade", "gender", "data_label", "started_at", "completed_at", "consent",
              "consent_at", "consent_version", "consent_text_revision", "consent_reconfirmed", "guardian_consent",
-             "so_lan_sua", "sua_luc", "flags", "flag_count")
+             "so_lan_sua", "sua_luc", "flags", "flag_count",
+             # Loại khỏi mẫu (quyết định 17/12). Phân tích chạy HAI phiên bản: loại (bỏ loai_khoi_mau = true, là bản chính)
+             # và không loại; phiên bản quy tắc nới bỏ thêm các mã trong outputs/loai_khoi_mau_toc_do_1o.csv (nối qua ma_tham_gia).
+             "loai_khoi_mau", "ly_do_loai")
 
 
 def _nguoi(db, moc: datetime) -> tuple:
