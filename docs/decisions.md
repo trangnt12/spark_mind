@@ -560,6 +560,12 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 15. **Mô hình trên web (n = 297) GIỮ NGUYÊN, không huấn luyện lại và không thay trước khi bảo vệ.** `models/` và `so_mo_hinh` trong `content/results_ui.json` không đổi. Mô hình huấn luyện trên bản đóng băng chỉ nằm trong `outputs/reproduce/`, dùng cho đề án.
 16. **Số 460/361/297/231** (và các số mô hình đi kèm) từ nay chỉ còn là **test hồi quy** (`tests/test_freeze.py`, `tests/test_cleaning.py`), không phải số của đề án.
 
+### Chốt thêm 14/12 khi duyệt đợt 3 phần A
+17. **Kappa AI–người dùng điểm AI chấm toàn bộ** (cùng điểm với Q1), tính sau khi chạy ngày 28/12. KHÔNG chấm đợt mẫu riêng (thay các chỗ ghi người chấm và AI cùng chấm mẫu 21–27/12).
+18. **Thứ hạng phần trăm** so trong đúng nhóm đang phân tích (ví dụ nhóm Q1), trong cùng đồ vật.
+19. **Rút mẫu 21/12:** để trống ô "số ý tối đa".
+20. **Ngân sách AI chấm toàn bộ 28/12: tối đa 5 USD, không được vượt.** `ai_score_all.py` cộng tiền theo usage của mọi phản hồi, cộng dồn giữa các lần chạy (sổ `outputs/ai_score_all_cost.jsonl`, không xóa), dừng trước lượt có thể làm tổng vượt `--budget-usd` (mặc định 4,5; không cho đặt quá 5). Lượt hết giờ chờ tính ở mức tối đa. Người trong mẫu chấm tay được chấm trước. Sổ nằm trên máy chạy: chạy 28/12 trên đúng một máy.
+
 ### Đã làm trong đợt 1 (nhánh `fix/pre-freeze-web`)
 - **Cờ game 1 cho bài cũ:** `nop_tre:game1` xét `nop_tre` HOẶC `over_time` (cùng ngưỡng trễ hơn 15 giây). Vẫn là cờ tham khảo, không sửa bản ghi bài làm. Thay câu ngày 13/12 "bài nộp trễ trước thay đổi này không có dấu". Dry-run 14/12: thêm 2 `nop_tre:game1` (1 nhãn that, 1 nhãn thu) và 3 `game1_trong:game1`, không cờ nào mất, `flag_count` không đổi.
 - **Đã chạy thật 14/12:** sao lưu `backups/20261214_114440` trước, rồi `compute_flags.py`; đọc lại: `nop_tre:game1` = 2, `game1_trong:game1` = 3, các cờ khác không đổi, chỉ trường `flags` của 4 người khác bản sao lưu.
@@ -581,3 +587,13 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Đóng băng h2** thêm bảng `ai_scores_toan_bo` (điểm người chấm vẫn ở `ratings`).
 - **Điểm game:** `src/sparkmind/game_scores.py` và `game_score_table.py`. Còn mục chưa chấm thì điểm để trống (khác với X). Thứ hạng phần trăm = hạng trung bình / số người cùng đồ vật (0 đến 1), tính trong đúng những người có trong bảng.
 - **Chạy thử 14/12:** 5 lượt API thật trên một bài nhãn `thu` bịa ra, database giả trong bộ nhớ (Atlas không còn bài nhãn `thu`). Dry-run dữ liệu thật: 215 người, 861 lượt, ước tính 2,64 USD.
+
+## Phân tích hướng 2 (đợt 3 phần B, 14/12/2026)
+- **Lệnh:** `python scripts/reproduce_all.py --du-lieu <bản h1> --h2 <bản h2>` (bảng ở `tables_md/`), hoặc chỉ phần này: `python scripts/analyze_h2.py --du-lieu <bản h1> --h2 <bản h2>`. Bản đóng băng chạy thử thì thư mục có chữ `TEST_`.
+- **Nhóm Q1:** nhãn `that`, đã hoàn thành, A4 = 1 hoặc 2, được AI chấm ĐỦ mọi mục, và `in_chat` (đúng luật lọc hướng 1, gồm cả loại người chọn một mức cho cả khối C hoặc B).
+  - **Trang chốt 14/12:** giữ ĐỦ bộ lọc `in_chat` như bản chính (làm rõ câu "(A4, phần B)" ở mục 3 của quyết định 14/12).
+  - **Lưu ý khi viết đề án:** bộ lọc loại người chọn một mức cho cả khối C dựa trên CHÍNH các câu trả lời C1–C5 dùng làm mốc tham chiếu, nên nhóm Q1 đã được chọn một phần theo mốc đó. Phải nói rõ điều này khi báo cáo Spearman của mốc C1–C5.
+- **RF cho Q1:** học lại trên dữ liệu hướng 1 của bản đóng băng, cùng cấu hình notebook 03; mô hình web không đổi.
+- **Độ nhạy Q1:** mỗi phương án đổi một thứ: bản rộng, bản rất chặt (đổi cả dữ liệu học và nhóm), bỏ người có từ 1 cờ, từ 2 cờ, bỏ 4 biến nền, bỏ mã A1 = 12, bỏ bài game 1/3 nộp trễ hoặc có dán. Câu chữ cũ/mới chỉ áp cho CV hướng 1.
+- **Mẫu chấm tay:** độ linh hoạt và game 3 tính riêng từng người chấm rồi lấy trung bình; chỉ người cả hai đã chấm xong.
+- **Thời gian:** phần C lấy `tong_ms + an_tab_ms` để gồm thời gian nghỉ.

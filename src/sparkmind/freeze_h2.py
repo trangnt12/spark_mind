@@ -47,4 +47,6 @@ def doc_h2(db, moc: datetime) -> tuple:
     ma_bai = [d["_id"] for d in bang["game_responses"]]   # điểm AI chấm toàn bộ: nối qua bài nộp
     bang["ai_scores_toan_bo"] = _theo_thu_tu(db, "ai_scores", "response_id", ma_bai,
                                              lambda d: d.get("nguon") == "toan_bo")
+    cot = ("name", "data_label", "raters", "toi_da_y1", "locked")   # không lấy danh sách người của đợt
+    bang["rating_batches"] = sorted(db["rating_batches"].find({}, {c: 1 for c in cot}), key=lambda d: str(d["name"]))
     return bang, bo

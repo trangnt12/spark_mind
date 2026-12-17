@@ -9,6 +9,7 @@ import time
 from . import config, rating_content as nd
 
 TOOL = "ghi_diem"
+LOI_HET_GIO = "APITimeoutError"   # tên lớp lỗi của thư viện khi hết giờ chờ
 
 
 class LoiAI(Exception):
@@ -43,11 +44,16 @@ def _la_loi_tam_thoi(e: Exception) -> bool:
     return ma == 429 or (isinstance(ma, int) and ma >= 500) or ten in ("APIConnectionError", "APITimeoutError")
 
 
+class HetNganSach(HetGioiHan):
+    """Lượt kế tiếp có thể làm vượt trần tiền: dừng cả lần chạy (ai_budget.py)."""
+
+
 class GiaoTiep:
     """Bọc client: đếm số lần gọi, giới hạn --max-calls, nhớ tham số nào mô hình đã từ chối."""
 
-    def __init__(self, client, max_calls: int, ngu=time.sleep):
+    def __init__(self, client, max_calls: int, ngu=time.sleep, chi_phi=None):
         self.client, self.max_calls, self.ngu = client, max_calls, ngu
+        self.chi_phi, self.het_ngan_sach = chi_phi, False   # ai_budget.SoChiPhi (không bắt buộc)
         self.so_lan_goi = 0
         self.cau_hinh = {m: dict(c) for m, c in config.AI_MODELS.items()}   # bản sao: có thể bị bỏ tham số khi API từ chối
         self.ghi_chu = []   # các tham số đã tự bỏ (in cuối lần chạy để ghi vào docs)
@@ -77,15 +83,32 @@ class GiaoTiep:
         self.ghi_chu.append(f"{model}: API từ chối tham số ({'tool_choice' if 'tool_choice' in chu else 'temperature'}), đã bỏ và thử lại")
         return True
 
+    def _goi_mot_lan(self, kw: dict):
+        """Một lần gọi API: kiểm tra số lần và trần tiền TRƯỚC, ghi chi phí SAU."""
+        if self.so_lan_goi >= self.max_calls:
+            raise HetGioiHan()
+        if self.chi_phi and not self.chi_phi.con_du(kw):
+            self.het_ngan_sach = True
+            raise HetNganSach()
+        self.so_lan_goi += 1
+        try:
+            response = self.client.messages.create(**kw)
+        except Exception as e:
+            if self.chi_phi:
+                self.chi_phi.ghi_loi(kw, e)
+            raise
+        if self.chi_phi:
+            self.chi_phi.ghi_usage(response)
+        return response
+
     def goi(self, model: str, system: str, tool: dict, user: str):
-        """Một lần chấm có thử lại. Trả response. Ném LoiAI hoặc HetGioiHan."""
+        """Một lần chấm có thử lại. Trả response. Ném LoiAI, HetGioiHan hoặc HetNganSach."""
         loi_cuoi, lan_loi_tam = None, 0
         while True:
-            if self.so_lan_goi >= self.max_calls:
-                raise HetGioiHan()
-            self.so_lan_goi += 1
             try:
-                return self.client.messages.create(**self._tham_so(model, system, tool, user))
+                return self._goi_mot_lan(self._tham_so(model, system, tool, user))
+            except HetGioiHan:
+                raise
             except Exception as e:   # noqa: BLE001  (phân loại theo mã trạng thái, không phụ thuộc lớp lỗi của thư viện)
                 if self._bo_tham_so_bi_tu_choi(model, e):
                     continue

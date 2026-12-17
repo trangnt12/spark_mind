@@ -82,6 +82,7 @@ AI_MODELS = {
 }
 AI_MODEL_MAC_DINH = ("claude-sonnet-5-5",)   # mặc định chạy đúng một mô hình
 AI_NGAN_SACH_USD = 5.0                 # ngân sách kế hoạch cho toàn bộ việc AI chấm (docs/decisions.md 29/11)
+AI_TRAN_USD = 4.5                        # AI chấm toàn bộ: dừng khi có thể vượt số này (không bao giờ quá AI_NGAN_SACH_USD)
 AI_MAX_CALLS_MAC_DINH = 100            # số lần gọi API tối đa trong MỘT lần chạy
 AI_NOTE_TOI_DA = 200                   # độ dài tối đa ghi chú của AI
 AI_MAX_TOKENS = 4000                   # trần token đầu ra mỗi lần gọi (gồm cả token suy nghĩ)
