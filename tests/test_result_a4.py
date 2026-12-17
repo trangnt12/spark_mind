@@ -47,5 +47,5 @@ def test_node_trang_chi_cam_on_va_nut_xem_lai():
   console.log(JSON.stringify({ ve, lop: [...lop] }));
 })();
 """)
-    assert kq["ve"][-1] == ["the cam-on", "khung-xem-lai", "lien-ket-sus an"] and "man-ket-qua" in kq["lop"]
+    assert kq["ve"][-1] == ["hang-nut-cuoi", "the cam-on"] and "man-ket-qua" in kq["lop"]
     assert json.dumps(kq["ve"]).count("the-kq") == 0

@@ -1,6 +1,6 @@
 // Trang kết quả dùng chung cho demo và nghiên cứu. Dùng lại h(), hienThi(), tieuDe()... của app.js.
 // Mọi chữ lấy từ /api/content/results-ui (tt.kq) và /api/content/form-b (tt.fb); file này không viết cứng chữ.
-// Không khen/chê, không gắn nhãn "yếu/giỏi", không gợi ý hành động nhân quả.
+// Không khen/chê, không gắn nhãn "yếu/giỏi". Gợi ý thói quen chỉ để tham khảo (kq.goi_y từ máy chủ), không khẳng định nhân quả.
 "use strict";
 
 // ---------- Tính số hiển thị ----------
@@ -28,10 +28,10 @@ function theMuc(kq) {
   const doan = Object.keys(u.ten_muc).map((m) => h("div", { class: "doan" + (m === kq.muc ? " chon" : "") },
     h("span", { class: "do tuong-chay" }), h("small", {}, u.ten_ngan[m])));   // nhãn ngắn để nằm trên 1 dòng trong cột hẹp
   // Thứ bậc chữ: nhãn nhỏ -> kết quả to -> thanh -> một câu mô tả -> ghi chú nhỏ mờ ở cuối
-  return h("div", { class: "the the-kq" }, h("h2", { class: "nhan-the" }, u.nhan_muc),
+  return h("div", { class: "the the-kq" }, h("h2", { class:   "nhan-the" }, u.nhan_muc),
     h("p", { class: "so-lon" }, u.ten_muc[kq.muc]),
     h("div", { class: "thanh-muc", role: "img", "aria-label": u.ten_muc[kq.muc] }, doan),
-    h("p", { class: "mo-ta" }, u.mo_ta_muc[kq.muc]),
+    // h("p", { class: "mo-ta muc-tu-danh-gia-mo-ta" }, u.mo_ta_muc[kq.muc]),
     h("p", { class: "ghi-nho" }, u.ghi_chu_muc));   // dòng nhỏ nhắc đây chỉ là ước lượng
 }
 
@@ -67,28 +67,42 @@ function theXacSuat(kq) {
     h("p", { class: "ghi-nho" }, u.xac_suat.ghi_chu));
 }
 
-// ---------- d. Cần lưu ý ----------
+// ---------- d. Cần lưu ý (mở sẵn) ----------
 
 function theLuuY() {
   const u = tt.kq.gioi_han;
-  return h("div", { class: "the luu-y", role: "note" }, h("h2", {}, u.tieu_de),
-    h("ul", { class: "ds-luu-y" }, u.doan.map((d) => h("li", {}, thaySo(d)))));   // mỗi ý trong gioi_han.doan (results_ui.json) là một đầu dòng
+  return h("details", { class: "the dong-gop luu-y", open: true },
+    h("summary", {}, h("span", { class: "tieu-de-dg" }, u.tieu_de)),
+    h("ul", { class: "ds-luu-y" }, u.doan.map((d) => h("li", {}, thaySo(d)))));   // mỗi ý trong gioi_han.doan là một đầu dòng
 }
 
-// ---------- e. Mô hình đã dựa vào đâu? (thu gọn mặc định) ----------
+// ---------- e. Mô hình đã dựa vào đâu? (mở sẵn) ----------
 
-/** Khối thu gọn mặc định (bấm mới mở): 4 gạch đầu dòng ngắn từ results_ui.json (dong_gop.gach). */
+/** Khối mở sẵn (bấm vào tiêu đề để thu lại): 4 gạch đầu dòng ngắn từ results_ui.json (dong_gop.gach). */
 function mucDongGop() {
   const u = tt.kq;
-  return h("details", { class: "the dong-gop" },
+  return h("details", { class: "the dong-gop", open: true },
     h("summary", {}, h("span", { class: "tieu-de-dg" }, u.nhan_dong_gop), h("small", {}, u.dong_gop.mo_ta)),
     h("ul", { class: "ds-luu-y ds-mo-hinh" }, u.dong_gop.gach.map((g) => h("li", {}, thaySo(g)))));
 }
 
-/** Nút nổi bật "Xem lại kết quả bài làm" (chỉ ở trang tổng kết, dưới thẻ khả năng của từng mức). */
-function theNutXemLai() {
-  return h("div", { class: "khung-xem-lai" },
-    h("button", { type: "button", class: "nut-xem-lai", onclick: () => manXemLai() }, tt.ui.xem_lai.nut_xem_lai));
+// ---------- f. Gợi ý thói quen dùng AI (máy chủ đã chọn sẵn, chữ từ suggestions_v1.json) ----------
+
+/** Thẻ gợi ý, mở sẵn (bấm vào tiêu đề để thu lại). Không có goi_y (không có câu trả lời B4) thì không hiện gì. */
+function theGoiY(goiY) {
+  if (!goiY) return [];
+  const dong = (m) => h("li", {}, h("span", { class: "bt-goi-y", "aria-hidden": "true" }, m.bieu_tuong),
+    h("div", {}, h("p", {}, m.noi_dung), h("small", {}, m.nguon)));
+  return h("details", { class: "the dong-gop the-goi-y", open: true },
+    h("summary", {}, h("span", { class: "tieu-de-dg" }, goiY.bieu_tuong + " " + goiY.tieu_de)),
+    h("p", { class: "ghi-chu dong-gop-ghi-chu" }, goiY.ghi_chu), h("ul", { class: "ds-goi-y" }, goiY.muc.map(dong)));
+}
+
+/** Hàng nút cuối trang: "Xem lại kết quả" (chỉ luồng nghiên cứu) đặt cạnh nút góp ý (lienKet, chỉ hiện khi phiếu đang mở). */
+function hangNutCuoi(coXemLai, lienKet) {
+  const xemLai = coXemLai
+    ? h("button", { type: "button", class: "nut-xem-lai", onclick: () => manXemLai() }, tt.ui.xem_lai.nut_xem_lai) : [];
+  return h("div", { class: "hang-nut-cuoi" }, xemLai, lienKet);
 }
 
 // ---------- Liên kết tới phiếu SUS (chỉ hiện khi quản trị đang mở phiếu) ----------
@@ -113,12 +127,12 @@ function chayThanh() {
   requestAnimationFrame(() => requestAnimationFrame(() => cac.forEach((e) => e.classList.add("chay"))));
 }
 
-/** Hiện trang kết quả. tuyChon: { buoc, duoiDiem: khối chèn ngay dưới thẻ xác suất các mức, cuoiTrang: khối thêm ở cuối trang,
+/** Hiện trang kết quả. tuyChon: { buoc, xemLai: có nút xem lại bài, cuoiTrang: khối thêm ở cuối trang,
  *  nutChinh + khiBam: nút ở chân trang (demo có, trang tổng kết không có) }. */
 function manKetQua(kq, tuyChon) {
   const nut = tuyChon.nutChinh ? [khungNut(h("button", { type: "button", onclick: tuyChon.khiBam }, tuyChon.nutChinh))] : [];
-  hienThi(tuyChon.buoc, tieuDe("ket_qua", tt.kq.tieu_de), theMuc(kq), theDiem(kq), theXacSuat(kq), tuyChon.duoiDiem || [],
-    theLuuY(), mucDongGop(), tuyChon.cuoiTrang || [], lienKetSus(), nut);
+  hienThi(tuyChon.buoc, tieuDe("ket_qua", tt.kq.tieu_de), theMuc(kq), theDiem(kq), theXacSuat(kq), theGoiY(kq.goi_y),
+    theLuuY(), mucDongGop(), hangNutCuoi(tuyChon.xemLai, lienKetSus()), tuyChon.cuoiTrang || [], nut);
   danhDauGioiThieu();
   document.body.classList.add("man-ket-qua");   // CSS: tiêu đề tối đa 18px trên điện thoại
   chayThanh();
@@ -126,13 +140,11 @@ function manKetQua(kq, tuyChon) {
 
 // ---------- Luồng nghiên cứu: trang tổng kết cuối gọi /api/research/result ----------
 
-/** Thẻ cảm ơn ở CUỐI trang tổng kết (không có ở trang xem lại). Chữ từ research_ui.json (mục "hoan_thanh");
- *  email là liên kết mailto: dạng nút to dễ bấm trên điện thoại. */
+/** Thẻ cảm ơn ở CUỐI trang tổng kết (không có ở trang xem lại). Chữ từ research_ui.json (mục "hoan_thanh"). */
 function theCamOn() {
   const u = tt.ui.hoan_thanh;
   return h("section", { class: "the cam-on" }, h("span", { class: "cam-on-bt", "aria-hidden": "true" }, u.bieu_tuong),
-    h("h2", {}, u.tieu_de), h("p", { class: "mo-ta" }, u.mo_ta),
-    h("a", { class: "nut-mail", href: "mailto:" + u.email }, u.email), h("p", { class: "cam-on-chuc" }, u.chuc));
+    h("h2", {}, u.tieu_de), h("p", { class: "mo-ta" }, u.mo_ta), h("p", { class: "cam-on-chuc" }, u.chuc));
 }
 
 /** Chưa có kết quả: 409 (chưa xong các phần) là chuyện bình thường nên hiện thông báo, không phải lỗi đỏ. */
@@ -147,18 +159,18 @@ function manChuaCoKetQua(r) {
 
 /** Trang tổng kết của người KHÔNG đang dùng AI (A4 = 3, 4): chỉ thẻ cảm ơn và nút xem lại, không dự đoán, không báo lỗi. */
 function manChiCamOn() {
-  hienThi(TONG_BUOC, theCamOn(), theNutXemLai(), lienKetSus());
+  hienThi(TONG_BUOC, hangNutCuoi(true, lienKetSus()), theCamOn());
   danhDauGioiThieu();
   document.body.classList.add("man-ket-qua");
 }
 
 /** TRANG TỔNG KẾT cuối của người tham gia. Máy chủ chỉ trả kết quả khi participants đã có completed_at (nếu chưa thì 409).
- *  F5 hoặc nhập lại mã sau khi hoàn thành đều về đây. Nút "Xem lại kết quả bài làm" nằm dưới thẻ khả năng từng mức; cuối trang là thẻ cảm ơn. */
+ *  F5 hoặc nhập lại mã sau khi hoàn thành đều về đây. Cuối trang là hàng nút xem lại và góp ý, rồi thẻ cảm ơn. */
 async function manHoanThanh() {
   datMan("tong_ket");
   hienThi(TONG_BUOC, h("div", { class: "the" }, h("p", { class: "mo-ta", role: "status" }, tt.kq.dang_tinh)));
   const r = await goiApi("/api/research/result", undefined, { "X-Session-Token": tt.token });
   if (r.status !== 200) manChuaCoKetQua(r);
   else if (r.du_lieu.co_du_doan === false) manChiCamOn();
-  else manKetQua(r.du_lieu, { buoc: TONG_BUOC, duoiDiem: [theNutXemLai()], cuoiTrang: [theCamOn()] });
+  else manKetQua(r.du_lieu, { buoc: TONG_BUOC, xemLai: true, cuoiTrang: [theCamOn()] });
 }

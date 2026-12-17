@@ -597,3 +597,11 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Độ nhạy Q1:** mỗi phương án đổi một thứ: bản rộng, bản rất chặt (đổi cả dữ liệu học và nhóm), bỏ người có từ 1 cờ, từ 2 cờ, bỏ 4 biến nền, bỏ mã A1 = 12, bỏ bài game 1/3 nộp trễ hoặc có dán. Câu chữ cũ/mới chỉ áp cho CV hướng 1.
 - **Mẫu chấm tay:** độ linh hoạt và game 3 tính riêng từng người chấm rồi lấy trung bình; chỉ người cả hai đã chấm xong.
 - **Thời gian:** phần C lấy `tong_ms + an_tab_ms` để gồm thời gian nghỉ.
+
+## Thư viện gợi ý thói quen dùng AI, bản v1 (14/12/2026, nhánh `feature/suggestions`)
+- **Tính năng:** cuối trang kết quả (demo và trang tổng kết hướng 2) hiện khu vực "Gợi ý thói quen sử dụng AI chủ động". Chữ, ngưỡng và nguồn ở `content/suggestions_v1.json`; hàm chọn ở `src/sparkmind/suggestions.py`; máy chủ trả trong `goi_y`. Đổi câu chữ hay ngưỡng thì tạo bản v2.
+- **Quy tắc cố định:** dùng điểm gốc B4 (1–5), không đảo chiều. Ưu tiên: B4.3 ≥ 4, B4.6 ≥ 4, B4.5 ≤ 2, B4.4 ≤ 2, B4.2 ≤ 2, B4.7 ≤ 2, B4.1 ≤ 2. Hiện tối đa 3; không câu nào thỏa thì hiện gợi ý chung. Không có câu trả lời B4 thì không hiện. Người không đang dùng AI (A4 = 3, 4) không có trang dự đoán nên cũng không có gợi ý.
+- **Không nhân quả:** gợi ý lấy từ khuyến nghị trong các nghiên cứu, không rút ra từ mô hình hay SHAP, không bảo đảm làm tăng năng lực sáng tạo.
+- **Không lưu gì:** không ghi thêm database, không lưu gợi ý đã hiện.
+- **Deploy ngày 17/12/2026** (đổi quyết định cũ "sau 23:59 ngày 22/12"): đã thu đủ 300 mã hướng 2, chỉ còn khoảng 10 mã chưa xong. Rủi ro còn lại: người làm xong sau thời điểm này có thể đã thấy gợi ý; khi phân tích, có thể lọc theo giờ hoàn thành.
+- **Giao diện trang kết quả (góp ý cùng ngày, deploy cùng nhánh):** thứ tự là kết quả, gợi ý, Cần lưu ý, Mô hình đã dựa vào đâu; gợi ý, Cần lưu ý và Mô hình đã dựa vào đâu đều mở sẵn, bấm tiêu đề để thu lại (thay quyết định thu gọn mặc định trước đó); nút "Xem lại kết quả" đặt cạnh nút góp ý, ngay trên thẻ cảm ơn; thẻ cảm ơn bỏ phần liên hệ.

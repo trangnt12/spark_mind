@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Chữ cho trang kết quả (web/result.js) và thông báo lỗi của /api/predict/demo, /api/research/result. Giữ giọng trung tính: chỉ nói về 'mức tự đánh giá sáng tạo', không khen chê, không khuyên theo kiểu nguyên nhân. {cau} và {giay} do server thay vào; {tu}, {den}, {p}, {gia_tri} do trang web thay vào. {dung} và {sai_so_noi} (xem so_mo_hinh) do trang web thay vào mọi chỗ nhắc số của mô hình.",
+  "_ghi_chu": "Chữ cho trang kết quả (web/result.js) và thông báo lỗi của /api/predict/demo, /api/research/result. Giữ giọng trung tính: chỉ nói về 'mức tự đánh giá sáng tạo', không khen chê. Gợi ý thói quen (suggestions_v1.json) chỉ để tham khảo, không khẳng định nhân quả. {cau} và {giay} do server thay vào; {tu}, {den}, {p}, {gia_tri} do trang web thay vào. {dung} và {sai_so_noi} (xem so_mo_hinh) do trang web thay vào mọi chỗ nhắc số của mô hình.",
   "tieu_de": "Kết quả ước lượng mức tự đánh giá sáng tạo",
   "ten_muc": {
     "Thap": "Mức thấp",
@@ -16,15 +16,15 @@
     "Trung_binh": "Dựa trên các câu trả lời, mô hình ước lượng bạn nhiều khả năng thuộc nhóm tự đánh giá sáng tạo ở mức trung bình trong dữ liệu khảo sát.",
     "Cao": "Dựa trên các câu trả lời, mô hình ước lượng bạn nhiều khả năng thuộc nhóm tự đánh giá sáng tạo ở mức cao trong dữ liệu khảo sát."
   },
-  "ghi_chu_muc": "Đây chỉ là ước lượng, mô hình có thể sai khá nhiều. Kéo xuống xem phần Cần lưu ý.",
+  "ghi_chu_muc": "Kết quả chỉ mang tính tham khảo, độ chính xác có thể chưa cao. Vui lòng kéo xuống đọc mục “Cần lưu ý” trước khi sử dụng kết quả.",
   "nhan_muc": "Mức tự đánh giá dự đoán",
   "nhan_diem": "Điểm ước lượng (thang 0–100)",
   "diem": {
-    "giai_thich": "Điểm này là điểm tự đánh giá sáng tạo, tính từ 5 câu hỏi trong khảo sát của nghiên cứu.",
+    "giai_thich": "Đây là điểm tự đánh giá mức độ sáng tạo, được tính từ 5 câu hỏi trong khảo sát của nghiên cứu.",
     "khoang": "Khoảng {tu} đến {den} điểm",
     "so_lon": "{tu}–{den}",
     "don_vi": "điểm",
-    "ghi_chu": "Sai số trung bình khoảng {sai_so_noi} điểm, nên chỉ nên xem đây là một khoảng, không phải một con số chính xác."
+    "ghi_chu": "Sai số trung bình khoảng {sai_so_noi} điểm. Vì vậy, kết quả chỉ mang tính ước lượng và nên được hiểu là một khoảng điểm, không phải một con số chính xác."
   },
   "so_mo_hinh": {
     "_ghi_chu": "NƠI DUY NHẤT ghi số của mô hình B4 hiện trên trang kết quả. Khi huấn luyện lại (đóng băng hướng 1 ngày 23/12) chỉ sửa ở đây; tests/test_result_page.py so với models/model_b4_meta.json.",
@@ -40,7 +40,7 @@
   },
   "nhan_dong_gop": "Mô hình đã dựa vào đâu?",
   "dong_gop": {
-    "mo_ta": "Bấm để xem ngắn gọn mô hình dựa vào đâu.",
+    "mo_ta": "",
     "gach": [
       "Dựa trên câu trả lời của hàng trăm bạn học sinh, sinh viên đã tự đánh giá mức sáng tạo của mình.",
       "Chỉ dùng 7 câu về cách bạn tương tác với AI để ước lượng.",
