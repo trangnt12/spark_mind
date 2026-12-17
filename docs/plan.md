@@ -30,7 +30,7 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 | trước sáng 21/12 | Ghi xác nhận lại v2 (`reconfirm_consent.py`) cho người đã đủ xác nhận: chỉ người đó mới vào được mẫu chấm. |
 | 21/12 (08:00) | HẠN RÚT DỮ LIỆU. Người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12. |
 | 21/12 (sáng) | Rút mẫu chấm MỘT lần duy nhất theo người, nhãn `that`, đủ điều kiện bài làm VÀ AI chấm được (v2, hoặc v1 đã xác nhận lại); loại 9 người đã chấm thử; ghi tên đợt, seed và số người vào `docs/decisions.md`. Số người **[CHỜ]**. |
-| 23/12 (sáng) | Sao lưu, ĐÓNG BĂNG dữ liệu và mô hình HƯỚNG 1; chạy `freeze_data.py` rồi `reproduce_all.py` (xem "Danh sách đóng băng" cuối file; kiểm định ngoài, có và không có bài bị cờ, `make_contrib_thresholds.py`, `train_b4.py`, ~~cập nhật demo: 6/10, ±10, `model_version`~~ nay: KHÔNG thay mô hình trên web, quyết định 14/12). |
+| ~~23/12 (sáng)~~ 17/12 ✅ | (Đã làm sớm ngày 17/12, mốc cắt 17/12 17:07) Sao lưu, ĐÓNG BĂNG dữ liệu và mô hình HƯỚNG 1; chạy `freeze_data.py` rồi `reproduce_all.py` (xem "Danh sách đóng băng" cuối file; kiểm định ngoài, có và không có bài bị cờ, `make_contrib_thresholds.py`, `train_b4.py`, ~~cập nhật demo: 6/10, ±10, `model_version`~~ nay: KHÔNG thay mô hình trên web, quyết định 14/12). |
 | 21–27/12 | Chấm tay hướng 2 (người chấm). AI chấm thẳng từ bài nộp mọi bài có cho phép AI chấm (game 1 và 3; quyết định 14/12, code chưa làm). |
 | 22/12 (23:59) | Hết ân hạn NỘP BÀI (nộp tiếp 48 giờ của hướng 2; hạn đóng trong Cài đặt đã sửa thành 23:59 ngày 20/12, ngày 13/12). Ai rút dữ liệu sau khi rút mẫu: xóa trên web rồi chạy `scripts/replace_withdrawn.py` (README, mục "Khi có người rút dữ liệu"). |
 | 29–30/12 | Tính kappa, so điểm AI với điểm người. |
@@ -40,7 +40,7 @@ Việc để sau: tạo mã thật theo lô, đặt `han_dong_huong2`, mở thu 
 | 11/1/2027 | Nộp điện tử về trường. |
 | Tháng 1 (tùy chọn) | Mở hướng 1 trên web (đổi `huong1_url` và dòng "Hướng dẫn dùng Google Form"); xuất CSV Google Form và kiểm tra số lượng TRƯỚC khi xóa form. |
 
-**Đã quyết (29/11, cập nhật 04/12):** bên thu thật được báo "đến 20/12"; `han_dong_huong2` = cuối ngày 20/12; cả hai hướng ngừng thu hết 20/12; giữ ân hạn 48 giờ; đóng băng hướng 1 ngày 23/12; rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn nộp bài đến 23:59 ngày 22/12; hạn rút dữ liệu 08:00 ngày 21/12, người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12; pilot đã đổi nhãn sang `that` (01/12).
+**Đã quyết (29/11, cập nhật 04/12):** bên thu thật được báo "đến 20/12"; `han_dong_huong2` = cuối ngày 20/12; cả hai hướng ngừng thu hết 20/12; giữ ân hạn 48 giờ; đóng băng hướng 1 ~~ngày 23/12~~ (nay: đã đóng băng 17/12, mốc cắt 17/12 17:07); rút mẫu chấm sáng 21/12, chấm 21–27/12, ân hạn nộp bài đến 23:59 ngày 22/12; hạn rút dữ liệu 08:00 ngày 21/12, người hoàn thành sau mốc này rút được đến trước khi chốt ngày 31/12, kappa 29–30/12, đóng băng hướng 2 ngày 31/12; pilot đã đổi nhãn sang `that` (01/12).
 
 **[CHỜ QUYẾT ĐỊNH]** còn lại:
 - Số người trong mẫu chấm (chọn theo thời gian mỗi bài đo ở pilot).
@@ -106,13 +106,14 @@ Lý do đổi (23/11, nay đã bị thay): thu hướng 2 mở sớm hơn (1/12 
 | 2–3/1/2027 | Gửi thầy bản gần hoàn chỉnh |
 | 11/1/2027 | Nộp điện tử về trường |
 
-## Danh sách đóng băng mô hình hướng 1 (sáng 23/12; cập nhật 14/12)
+## Danh sách đóng băng mô hình hướng 1 (ĐÃ LÀM ngày 17/12, thay lịch sáng 23/12)
+Bản chính thức: `outputs/freeze/h1_20261217_20261217_170854` (mốc cắt 17/12 17:07 giờ VN, 1041 phiếu, `chinh_thuc: true`).
 Làm theo thứ tự, mỗi bước chạy xong mới sang bước sau:
 1. `python scripts/backup_mongo.py`.
-2. `python scripts/freeze_data.py --source h1 --cutoff "2026-12-20 23:59"`. Xem `chinh_thuc: true`, ghi lại tên thư mục.
+2. `python scripts/freeze_data.py --source h1 --cutoff "2026-12-17 17:07"`. Xem `chinh_thuc: true`, ghi lại tên thư mục.
 3. `python scripts/reproduce_all.py --du-lieu outputs/freeze/<bản h1>`: ra toàn bộ bảng, hình, mô hình trong `outputs/reproduce/<ngày_giờ>/`. Đọc số, đọc lại phần chữ diễn giải.
 4. KHÔNG chép mô hình mới vào `models/`: web giữ mô hình n = 297 đến sau khi bảo vệ (quyết định 14/12). `content/results_ui.json` không đổi.
 5. Ghi số thật của đề án vào `docs/decisions.md` (lấy từ `ket_qua.json` và các bảng của lần chạy), gồm bảng độ nhạy câu chữ `T12_sensitivity_wording.csv`.
 6. Chạy `python -m pytest tests -q`, rồi commit. Không cần deploy.
 
-Ngày 31/12 (hướng 2): `freeze_data.py --source h2 --cutoff "2026-12-22 23:59"`, rồi `reproduce_all.py --du-lieu <bản h1 ngày 23/12> --h2 <bản h2>`.
+Ngày 31/12 (hướng 2): `freeze_data.py --source h2 --cutoff "2026-12-22 23:59"`, rồi `reproduce_all.py --du-lieu outputs/freeze/h1_20261217_20261217_170854 --h2 <bản h2>`.

@@ -1,8 +1,8 @@
 """Đóng băng dữ liệu: đọc MongoDB (CHỈ ĐỌC), áp mốc cắt (giờ Việt Nam), ghi vào outputs/freeze/ kèm manifest.
 
-  python scripts/freeze_data.py --source h1 --cutoff "2026-12-20 23:59"           # chạy thật ngày 23/12
+  python scripts/freeze_data.py --source h1 --cutoff "2026-12-17 17:07"           # bản chính thức, đã chạy 17/12
   python scripts/freeze_data.py --source h2 --cutoff "2026-12-22 23:59"           # chạy thật ngày 31/12
-  python scripts/freeze_data.py --source h1 --cutoff "2026-12-20 23:59" --thu     # chạy thử (thư mục có chữ TEST_)
+  python scripts/freeze_data.py --source h1 --cutoff "2026-12-17 17:07" --thu     # chạy thử (thư mục có chữ TEST_)
 
 Chạy trước mốc cắt thì bản tự được đánh dấu KHÔNG chính thức. Không ghi gì vào database, không ghi đè bản cũ.
 File trong outputs/ không lên GitHub. Không chứa email, IP (hướng 2 có mã tham gia).

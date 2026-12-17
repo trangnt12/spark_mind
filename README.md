@@ -176,7 +176,7 @@ python -m pytest tests -q                    # kiểm tra
 
 ```bash
 export PYTHONUTF8=1
-python scripts/freeze_data.py --source h1 --cutoff "2026-12-20 23:59"      # ngày 23/12 (thêm --thu nếu chỉ chạy thử)
+python scripts/freeze_data.py --source h1 --cutoff "2026-12-17 17:07"      # ĐÃ CHẠY 17/12 (bản chính thức h1; thêm --thu nếu chỉ chạy thử)
 python scripts/reproduce_all.py --du-lieu outputs/freeze/<thư mục vừa in> # không ghi vào models/
 python scripts/reproduce_all.py                                           # không có bản đóng băng: chạy trên file Excel gốc
 ```

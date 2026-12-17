@@ -618,3 +618,27 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - Công tắc BẬT: nút "Bắt đầu khảo sát" ở `/huong-1` vào `/huong-1/khao-sat` (cùng tab); các dòng "Hướng 1 dùng Google Form" được đổi thành câu của bản web (`content/landing_ui.json` > `huong1_web`). Công tắc TẮT hoặc không đọc được `/api/status`: như cũ, mở `huong1_url`.
 - Link Google Form đã gửi đi vẫn nhận bài cho tới khi đóng form; phân biệt hai kênh bằng `survey_form1.nguon` (`google_form` / `web`).
 - Logo SparkMind ở mọi trang người dùng là liên kết về trang chủ.
+
+## Đóng băng CHÍNH THỨC Hướng 1 ngày 17/12/2026 (thay lịch 23/12 và mốc cắt 20/12 ở mục 14/12, điểm 1 và 13)
+- **Quyết định của Trang:** đã đủ dữ liệu; Google Form ngừng nhận câu trả lời, web Hướng 1 đã tắt (`huong1_web_mo = false`). **Hướng 2 không đổi** (mốc cắt hết 22/12, đóng băng 31/12).
+- **Bản chính thức:** `outputs/freeze/h1_20261217_20261217_170854`; mốc cắt **17/12/2026 17:07** (giờ VN); chạy 17:08:54; commit `5134b95`; `chinh_thuc: true`.
+- **SHA-256** (`survey_form1.jsonl`): `bb38d8bdd40a762040ca82254e4c29f74565b4164ed040437be14bcc0c685e91`.
+- **Số phiếu:** 1041 = 460 `excel_import` + 581 `google_form` (6/12 20:13 đến 16/12 13:22); 0 `web`; 7 phiếu có cờ `trung_mau` (không loại).
+- **Sao lưu trước khi đóng băng:** `backups/20261217_170133`.
+- **Tái lập:** `python scripts/reproduce_all.py --du-lieu outputs/freeze/h1_20261217_20261217_170854`; kết quả ở `outputs/reproduce/20261217_170904`.
+- **Lọc:** 1041 → 943 (dùng AI) → 820 (rộng) → **672 (chính)** → 493 (rất chặt).
+- **Nhãn bản chính (672):** Thấp 264 (39,3%), Trung bình 235 (35,0%), Cao 173 (25,7%).
+- **Macro-F1, bản chính, CV 5x10** (trung bình ± SD; khoảng 95% bootstrap trên 50 fold, chỉ để tham khảo vì các fold không độc lập):
+
+| Mô hình | Macro-F1 | Khoảng 95% |
+|---|---|---|
+| Random Forest | 0,684 ± 0,039 | 0,673–0,695 |
+| XGBoost | 0,671 ± 0,040 | 0,660–0,682 |
+| Logistic Regression | 0,666 ± 0,037 | 0,655–0,676 |
+| Nền: theo tỉ lệ | 0,316 ± 0,040 | 0,305–0,327 |
+| Nền: nhãn phổ biến nhất | 0,188 ± 0,001 | 0,188–0,188 |
+
+- **Mô hình chính theo luật 04/12: Random Forest** (hơn XGBoost 0,012; khoảng 95% của hiệu 0,005–0,021). Báo cáo cả hai.
+- **Độ nhạy theo bản (RF / XGBoost):** rộng 0,691 / 0,667; rất chặt 0,629 / 0,601.
+- **Độ nhạy câu chữ (RF, chữ cũ / chữ mới; T12):** rộng 0,677 / 0,672; chính 0,659 / 0,694; rất chặt 0,632 / 0,566. Hai nhóm khác cả thời điểm và cách thu nên chênh lệch không quy riêng cho câu chữ.
+- **Web không đổi:** không chép mô hình mới vào `models/`, không sửa `content/results_ui.json`, không deploy (quyết định 14/12, điểm 15).
