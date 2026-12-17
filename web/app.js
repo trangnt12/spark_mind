@@ -487,6 +487,7 @@ function oChonTruong(cau) {
   const chon = (t) => {
     if (!t) { tt.tl.A3 = ""; o.value = ""; vao(true); o.focus(); return; }
     tt.tl.A3 = t.ten; o.value = t.ten; ds.classList.add("an"); o.blur();
+    boDauLoi({ target: o });                    // chọn từ danh sách không phát sự kiện input/change nên tự bỏ dấu lỗi
   };
   o.addEventListener("focus", () => { if (!tt.tl.truongKhac) { o.select(); veDanhSach(ds, "", chon); } });
   o.addEventListener("input", () => {

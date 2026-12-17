@@ -69,7 +69,7 @@ function theHuong(u, khoa, nhanKhoa, uuTien) {
 
 /** Khối hai hướng tham gia. Hướng 2 đóng (huong2_mo = false) thì "Đã đóng"; huong1_url trống thì "Sắp mở". */
 function khoiHaiHuong(u) {
-  const khoa1 = !diaChiHopLe(ND.ui.huong1_url), khoa2 = huong2Dong();
+  const khoa1 = !(ND.ui.huong1_web_mo || diaChiHopLe(ND.ui.huong1_url)), khoa2 = huong2Dong();
   return khoi("ban-se-lam-gi", "xanh", h("h2", { class: "giua" }, u.tieu_de), h("p", { class: "lp-dan giua" }, u.mo_ta),
     h("div", { class: "lp-luoi-2 deu" }, theHuong(u.huong1, khoa1, u.huong1.sap_mo, "huong1"), theHuong(u.huong2, khoa2, u.huong2.da_dong, "huong2")));
 }

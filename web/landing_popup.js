@@ -18,7 +18,7 @@ function theLuaChon(u, nut, khoa) {
 
 /** Hướng 1 chọn được khi có huong1_url hợp lệ; chưa có thì "Sắp mở". */
 function luaChonHuong1() {
-  const u = ND.ui.popup.huong1, khoa = !diaChiHopLe(ND.ui.huong1_url);
+  const u = ND.ui.popup.huong1, khoa = !(ND.ui.huong1_web_mo || diaChiHopLe(ND.ui.huong1_url));
   return theLuaChon(u, nutLuaChon(u, "/huong-1", khoa && ND.ui.hai_huong.huong1.sap_mo, "huong1"), khoa);
 }
 

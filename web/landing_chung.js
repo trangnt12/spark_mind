@@ -44,6 +44,19 @@ function bieuTuong(ten, lop = "") {
   return svg;
 }
 
+/** Công tắc khảo sát web hướng 1 đang bật: đổi mọi dòng nói "dùng Google Form" sang câu của bản web và đánh dấu nd.huong1_web_mo. */
+function chuTheoCongTac(nd, trangThai) {
+  if (!trangThai || !trangThai.huong1_web_mo) return nd;
+  const { cau_google_form: cu, cau_web: moi } = nd.huong1_web;
+  const doi = (x) => {
+    if (x === cu) return moi;
+    if (Array.isArray(x)) return x.map(doi);
+    if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, doi(v)]));
+    return x;
+  };
+  return { ...doi(nd), huong1_web: nd.huong1_web, huong1_web_mo: true };
+}
+
 /** Dải banner đầu trang giới thiệu: logo trong vòng tròn và tiêu đề (cùng kiểu màn chào hướng 2). */
 function banner(chu) {
   const vong = h("div", { class: "bieu-tuong", "aria-hidden": "true" }, h("div", { class: "nghieng" }, bieuTuong("bd-logo", "logo logo-lon")));

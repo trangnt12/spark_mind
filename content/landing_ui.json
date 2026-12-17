@@ -2,6 +2,12 @@
   "_ghi_chu": "Mọi chữ của trang chủ (đường dẫn /), popup chọn hướng và trang /huong-1 nằm ở file này (một chỗ). Chỗ nào còn [TODO] là Trang cần điền.",
   "ten_he_thong": "SparkMind",
   "huong1_url": "https://forms.gle/7Qx29MKnVx2c2x1d6",
+  "huong1_web": {
+    "url": "/huong-1/khao-sat",
+    "cau_google_form": "Hướng 1 dùng Google Form, dữ liệu do Google xử lý theo chính sách của họ.",
+    "cau_web": "Hướng 1 làm trực tiếp trên trang web này, dữ liệu do hệ thống của đề tài lưu trữ."
+  },
+  "_ghi_chu_huong1_web": "Dùng khi admin bật công tắc khảo sát web hướng 1: nút Bắt đầu mở url này và mọi dòng cau_google_form được đổi thành cau_web. Công tắc tắt thì dùng huong1_url.",
   "_ghi_chu_huong1_url": "[TODO] Trang điền: link Google Form của hướng 1 (bắt đầu bằng https://). Để trống thì thẻ hướng 1 hiện 'Sắp mở'. Sau này đổi sang web hướng 1 chỉ cần sửa dòng này.",
   "dong_y_url": "",
   "_ghi_chu_dong_y_url": "[TODO] Trang điền: địa chỉ văn bản đồng ý tham gia (bắt đầu bằng https://). Để trống thì không hiện liên kết.",

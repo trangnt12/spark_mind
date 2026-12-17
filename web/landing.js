@@ -56,8 +56,8 @@ function hienThongBao(chu) {
 async function khoiDong() {
   const [ui, st] = await Promise.all([goiApi("/api/content/landing"), goiApi("/api/status")]);
   if (ui.status !== 200) { goc.textContent = "Không tải được nội dung. Bạn tải lại trang sau vài giây."; return; }   // chưa có chữ từ máy chủ nên chỉ dòng này viết sẵn
-  ND.ui = ui.du_lieu;
   ND.tt = st.status === 200 ? st.du_lieu : null;     // không đọc được công tắc: coi như mở, máy chủ vẫn tự chặn khi cần
+  ND.ui = chuTheoCongTac(ui.du_lieu, ND.tt);
   if (ND.tt) hienThongBao(ND.tt.thong_bao);
   veDauTrang();
   veTrang();

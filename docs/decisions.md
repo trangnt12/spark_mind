@@ -613,3 +613,8 @@ Code: `src/sparkmind/rating_sample.py` (rút mẫu), `rating_bai.py` (bài của
 - **Lệnh:** `python scripts/find_fast_typing.py` (chỉ đọc, ghi 2 file CSV vào `outputs/`), rồi `python scripts/mark_excluded.py --file outputs/loai_khoi_mau_toc_do.csv [--apply] [--undo]`. Chạy lại cả hai nếu có bài nộp mới. Đánh dấu TRƯỚC khi rút mẫu.
 - **Phân tích hướng 2 cần ba phiên bản** (chưa viết): loại (bản chính, bỏ `loai_khoi_mau = true`), không loại, và theo quy tắc nới (bỏ thêm mã trong `outputs/loai_khoi_mau_toc_do_1o.csv`). Bản đóng băng h2 có `loai_khoi_mau`, `ly_do_loai`, `ma_tham_gia`. **Hiện `analyze_h2.py` và `validate_h2.py` chưa lọc theo trường này.**
 - **AI chấm toàn bộ** chạy sau ngày 22/12, chỉ người đã hoàn thành (kể cả người bị loại).
+
+## Hướng 1 theo công tắc `huong1_web_mo` (17/12/2026; thay câu "Từ tháng 1 phải đổi `huong1_url`" ở mục 26/11)
+- Công tắc BẬT: nút "Bắt đầu khảo sát" ở `/huong-1` vào `/huong-1/khao-sat` (cùng tab); các dòng "Hướng 1 dùng Google Form" được đổi thành câu của bản web (`content/landing_ui.json` > `huong1_web`). Công tắc TẮT hoặc không đọc được `/api/status`: như cũ, mở `huong1_url`.
+- Link Google Form đã gửi đi vẫn nhận bài cho tới khi đóng form; phân biệt hai kênh bằng `survey_form1.nguon` (`google_form` / `web`).
+- Logo SparkMind ở mọi trang người dùng là liên kết về trang chủ.
